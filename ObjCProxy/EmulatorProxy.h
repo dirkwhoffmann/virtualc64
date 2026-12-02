@@ -44,6 +44,7 @@ NS_SWIFT_UI_ACTOR
 @class AudioPortProxy;
 @class EmulatorProxy;
 @class C64Proxy;
+@class CapsuleProxy;
 @class CIAProxy;
 @class Constants;
 @class ControlPortProxy;
@@ -324,6 +325,8 @@ NSString *EventSlotName(EventSlot slot);
 - (void)loadWorkspace:(NSURL *)url exception:(ExceptionWrapper *)ex;
 - (void)saveWorkspace:(NSURL *)url exception:(ExceptionWrapper *)ex;
 - (void)saveWorkspaceAsync:(NSURL *)url;
+- (void)loadWorkspaceFromCapsule:(CapsuleProxy *)capsule exception:(ExceptionWrapper *)ex;
+- (void)saveWorkspaceAsyncToCapsule:(CapsuleProxy *)capsule;
 - (void)saveSnapshotAsync:(NSURL *)url compressor:(Compressor)c;
 
 - (BOOL) getMessage:(Message *)msg exception:(ExceptionWrapper *)ex;
@@ -733,6 +736,24 @@ NSString *EventSlotName(EventSlot slot);
 
 - (void)setPath:(NSURL *)path;
 - (NSInteger)writeToFile:(NSURL *)path exception:(ExceptionWrapper *)ex;
+
+@end
+
+
+//
+// Capsule
+//
+
+@interface CapsuleProxy : Proxy { }
+
++ (instancetype)createWithUrl:(NSURL *)url name:(NSString *)name exception:(ExceptionWrapper *)ex;
++ (instancetype)openWithUrl:(NSURL *)url exception:(ExceptionWrapper *)ex;
+
+@property (readonly) NSURL *url;
+@property (readonly) NSURL *workspaceUrl;
+@property (readonly) NSURL *startupUrl;
+@property (readonly) NSString *name;
+@property (readonly) BOOL isC64;
 
 @end
 

@@ -14,6 +14,7 @@
 // #import "Images/DiskImage.h"
 #import "Media/RomFile.h"
 #import "Images/FloppyDiskImage.h"
+#import "Images/Capsule/CapsuleFile.h"
 #import "FileSystems/CBM/FileSystem.h"
 #import "Texture.h"
 #import "MediaError.h"
@@ -1431,6 +1432,87 @@ static NSString *padded(const string &dump, NSInteger pads)
 
 
 //
+// Capsule
+//
+
+@implementation CapsuleProxy
+
+- (retro::vault::CapsuleFile *)capsule
+{
+    return (retro::vault::CapsuleFile *)obj;
+}
+
++ (instancetype)createWithUrl:(NSURL *)url name:(NSString *)name exception:(ExceptionWrapper *)ex
+{
+    using namespace retro::vault;
+
+    try {
+
+        auto capsule = std::make_unique<CapsuleFile>(CapsuleFile::Create, [url fileSystemRepresentation]);
+
+        auto &manifest = capsule->getManifest();
+        manifest.name = [name UTF8String];
+        manifest.platform = Platform::C64;
+        capsule->persist();
+
+        return [[self alloc] initWith:capsule.release()];
+
+    } catch (const std::exception &error) { [ex save:error]; }
+    return nil;
+}
+
++ (instancetype)openWithUrl:(NSURL *)url exception:(ExceptionWrapper *)ex
+{
+    using namespace retro::vault;
+
+    try {
+
+        auto capsule = std::make_unique<CapsuleFile>(CapsuleFile::Open, [url fileSystemRepresentation]);
+        return [[self alloc] initWith:capsule.release()];
+
+    } catch (const std::exception &error) { [ex save:error]; }
+    return nil;
+}
+
+- (void)dealloc
+{
+    delete [self capsule];
+}
+
+- (NSURL *)url
+{
+    return [NSURL fileURLWithPath:@([self capsule]->getSourcePath().c_str())];
+}
+
+- (NSURL *)workspaceUrl
+{
+    auto path = [self capsule]->root() / retro::vault::CapsuleFile::workspaceDir;
+    return [NSURL fileURLWithPath:@(path.c_str())];
+}
+
+- (NSURL *)startupUrl
+{
+    auto &startup = [self capsule]->getManifest().startup;
+    if (startup.empty()) return nil;
+
+    auto path = [self capsule]->root() / retro::vault::CapsuleFile::workspaceDir / startup;
+    return [NSURL fileURLWithPath:@(path.c_str())];
+}
+
+- (NSString *)name
+{
+    return @([self capsule]->getManifest().name.c_str());
+}
+
+- (BOOL)isC64
+{
+    return [self capsule]->getManifest().isC64();
+}
+
+@end
+
+
+//
 // Snapshot
 //
 
@@ -1835,6 +1917,20 @@ static NSString *padded(const string &dump, NSInteger pads)
 - (void)saveWorkspaceAsync:(NSURL *)url
 {
     [self c64]->saveWorkspaceAsync([url fileSystemRepresentation]);
+}
+
+- (void)loadWorkspaceFromCapsule:(CapsuleProxy *)capsule exception:(ExceptionWrapper *)ex
+{
+    try { [self c64]->loadWorkspace(*(retro::vault::CapsuleFile *)capsule->obj); }
+    catch (std::exception &stdex) { [ex save:stdex]; }
+}
+
+- (void)saveWorkspaceAsyncToCapsule:(CapsuleProxy *)capsule
+{
+    /* The capsule is used on the emulator thread. The caller keeps the proxy
+     * alive until the WORKSPACE_SAVED message has arrived.
+     */
+    [self c64]->saveWorkspaceAsync(*(retro::vault::CapsuleFile *)capsule->obj);
 }
 
 - (void)saveSnapshotAsync:(NSURL *)url compressor:(Compressor)c

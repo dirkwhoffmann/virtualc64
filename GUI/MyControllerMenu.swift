@@ -273,6 +273,22 @@ extension MyController: NSMenuItemValidation {
         })
     }
 
+    @IBAction func importWorkspaceAction(_ sender: Any!) {
+
+        myOpenPanel.configure(types: [ .workspace ], prompt: "Import")
+        myOpenPanel.open(for: window, { result in
+
+            if result == .OK, let url = self.myOpenPanel.url {
+
+                do {
+                    try self.mydocument.importWorkspace(url: url)
+                } catch {
+                    self.showAlert(.cantOpen(url: url), error: error, async: true)
+                }
+            }
+        })
+    }
+
     //
     // Action methods (Machine menu)
     //

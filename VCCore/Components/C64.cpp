@@ -1820,6 +1820,9 @@ C64::updateWorkspace(retro::vault::CapsuleFile &capsule)
 {
     using namespace retro::vault;
 
+    // Refuse before the old workspace is removed
+    if (capsule.isReadOnly()) throw utl::Error(0, "The virtual machine is read-only.");
+
     auto folder = capsule.root() / CapsuleFile::workspaceDir;
     fs::remove_all(folder);
     writeWorkspace(folder);
@@ -1840,7 +1843,7 @@ void
 C64::hibernate(retro::vault::CapsuleFile &capsule, bool snapshot, bool workspace)
 {
     // Refuse before anything is done
-    if (snapshot && capsule.isReadOnly()) throw utl::Error(0, "The virtual machine is read-only.");
+    if ((snapshot || workspace) && capsule.isReadOnly()) throw utl::Error(0, "The virtual machine is read-only.");
 
     // Each part is persisted and reported when it is done
     if (workspace) {

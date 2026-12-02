@@ -209,12 +209,6 @@ class MediaManager {
     // Workspaces, Snapshots, Scripts
     //
 
-    func loadWorkspace(url: URL, options: [Option] = []) throws {
-        
-        loginfo(.media, "url = \(url)")
-        try emu?.c64.loadWorkspace(url: url)
-    }
-    
     func loadSnapshot(url: URL, options: [Option] = []) throws {
         
         loginfo(.media, "url = \(url)")
@@ -307,7 +301,6 @@ class MediaManager {
         do { try insertDisk(url: url, drive: DRIVE8); return } catch { }
         do { try attachCartridge(url: url); return } catch { }
         do { try insertTape(url: url); return } catch { }
-        do { try loadWorkspace(url: url); return } catch { }
         do { try loadSnapshot(url: url); return } catch { }
         do { try runScript(url: url); return } catch { }
     }

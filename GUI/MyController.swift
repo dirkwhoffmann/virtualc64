@@ -342,8 +342,20 @@ extension MyController {
                 virtualKeyboard = nil
                 
                 if let url = mydocument.launchURL {
-                    
-                    mm.process(url: url)
+
+                    switch url.pathExtension.lowercased() {
+
+                    case "capsule":
+                        do { try mydocument.loadCapsule() } catch {
+                            showAlert(.cantOpen(url: url), error: error, async: true)
+                        }
+                    case "vc64":
+                        do { try mydocument.importWorkspace(url: url) } catch {
+                            showAlert(.cantOpen(url: url), error: error, async: true)
+                        }
+                    default:
+                        mm.process(url: url)
+                    }
                     mydocument.launchURL = nil
                 }
 

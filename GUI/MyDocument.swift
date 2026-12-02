@@ -11,6 +11,7 @@ import UniformTypeIdentifiers
 
 extension UTType {
 
+    static let capsule = UTType("de.dirkwhoffmann.capsule")!
     static let workspace = UTType("de.dirkwhoffmann.retro.vc64")!
     static let snapshot = UTType("de.dirkwhoffmann.retro.vcsnap")!
     static let retrosh = UTType("de.dirkwhoffmann.retro.retrosh")!
@@ -40,6 +41,9 @@ class MyDocument: NSDocument {
 
     // Gateway to the core emulator
     var emu: EmulatorProxy?
+
+    // The capsule this document is stored in (nil if it has not been saved yet)
+    private(set) var capsule: CapsuleProxy?
 
     // Resumed when the core has finished saving a workspace
     private var workspaceSaved: CheckedContinuation<AppError?, Never>?
@@ -121,6 +125,22 @@ class MyDocument: NSDocument {
     override open func read(from url: URL, ofType typeName: String) throws {
 
         loginfo(.media)
+
+        /* Only capsules are opened as documents. The workspace is loaded once
+         * the emulator has powered up (see MyController).
+         */
+        if typeName == UTType.capsule.identifier {
+
+            do {
+                let opened = try CapsuleProxy.open(url: url)
+
+                // Documents are read on the main thread (concurrent reading is not enabled)
+                MainActor.assumeIsolated { capsule = opened }
+
+            } catch let error as AppError {
+                throw NSError(error: error)
+            }
+        }
     }
 
     override open func revert(toContentsOf url: URL, ofType typeName: String) throws {
@@ -128,8 +148,12 @@ class MyDocument: NSDocument {
         loginfo(.media)
 
         do {
-            try mm.loadWorkspace(url: url)
+            capsule = try CapsuleProxy.open(url: url)
+            try loadCapsule()
+            fileModificationDate = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+
         } catch let error as AppError {
+
             throw NSError(error: error)
         }
     }
@@ -142,24 +166,41 @@ class MyDocument: NSDocument {
 
         loginfo(.media, "url = \(url)")
 
-        if typeName == "de.dirkwhoffmann.retro.vc64" {
+        if typeName == UTType.capsule.identifier {
 
-            // Save the workspace. The emulator thread does the work, so
-            // everything the GUI adds to the bundle has to wait until the core
-            // reports completion.
+            /* Write into the open capsule if it is the destination. Otherwise
+             * (first save, Save As, Save To), create a new one. Creating
+             * replaces whatever is stored under the URL, which must never
+             * happen to the capsule that is currently in use.
+             */
+            let target: CapsuleProxy
+            do {
+                if let capsule = capsule, capsule.url.standardizedFileURL == url.standardizedFileURL {
+                    target = capsule
+                } else {
+                    target = try CapsuleProxy.create(url: url, name: url.deletingPathExtension().lastPathComponent)
+                }
+            } catch let error as AppError {
+                throw NSError(error: error)
+            }
+
+            // Save the workspace. The emulator thread does the work and uses
+            // the capsule until the core reports completion.
             if let emu = emu {
                 let error = await withCheckedContinuation { (continuation: CheckedContinuation<AppError?, Never>) in
                     workspaceSaved = continuation
-                    emu.c64.saveWorkspaceAsync(url)
+                    emu.c64.saveWorkspaceAsync(toCapsule: target)
                 }
                 if let error = error { throw NSError(error: error) }
             }
 
-            // Save a plist file containing the machine properties
-            saveMachineDescription(to: url.appendingPathComponent("machine.plist"))
+            // Save To writes a copy and leaves the document where it is
+            if saveOperation == .saveToOperation { return }
 
-            // Update the document's title and save status
+            // Update the document's capsule, title and save status
+            self.capsule = target
             self.fileURL = url
+            self.fileModificationDate = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
             self.windowForSheet?.title = url.deletingPathExtension().lastPathComponent
             self.updateChangeCount(.changeCleared)
         }
@@ -172,55 +213,42 @@ class MyDocument: NSDocument {
         workspaceSaved = nil
     }
 
-    func saveMachineDescription(to url: URL) {
-
-        guard let emu = emu else { return }
-
-        var dictionary: [String: Any] = [:]
-
-        let vicRev = VICIIRev(rawValue: emu.get(.VICII_REVISION))
-        let basic = emu.c64.getRomTraits(.C64_BASIC)
-        let kernal = emu.c64.getRomTraits(.C64_KERNAL)
-        let char = emu.c64.getRomTraits(.C64_CHAR)
-        let vc1541 = emu.c64.getRomTraits(.C64_VC1541)
-
-        // Collect some info about the emulated machine
-        dictionary["VICII"] = vicRev
-        dictionary["BasicRom"] = String(cString: basic.title)
-        dictionary["KernalRom"] = String(cString: kernal.title)
-        dictionary["CharRom"] = String(cString: char.title)
-        dictionary["VC1541Rom"] = String(cString: vc1541.title)
-        dictionary["Version"] = EmulatorProxy.version()
-        do {
-
-            let data = try PropertyListSerialization.data(fromPropertyList: dictionary, format: .xml, options: 0)
-            try data.write(to: url)
-
-        } catch { }
-    }
-
     //
     // Handling workspaces
     //
 
-    func processWorkspaceFile(url: URL, force: Bool = false) throws {
+    // Loads the workspace stored in the document's capsule and runs its startup script
+    func loadCapsule() throws {
 
-        // Load workspace
+        guard let capsule = capsule else { return }
+
+        try emu?.c64.loadWorkspace(capsule: capsule)
+        noteMediaFiles(in: capsule.workspaceUrl)
+
+        // The script is queued behind the workspace script, so it runs on the loaded machine
+        if let script = capsule.startupUrl { try emu?.retroShell.executeScript(url: script) }
+    }
+
+    // Imports a workspace bundle (.vc64) into this document
+    func importWorkspace(url: URL) throws {
+
         try emu?.c64.loadWorkspace(url: url)
+        noteMediaFiles(in: url)
 
-        // Update the document's title and save status
-        self.fileURL = url
-        self.windowForSheet?.title = url.deletingPathExtension().lastPathComponent
-        self.updateChangeCount(.changeCleared)
+        // The imported machine is not stored in this document yet
+        self.updateChangeCount(.changeDone)
+    }
 
-        // Scan directory for additional media files
+    // Adds the media files of a workspace folder to the recently used lists
+    private func noteMediaFiles(in folder: URL) {
+
         let supportedTypes: [String : FileType] =
         ["g64": .G64, "crt": .CRT, "tap": .TAP]
         let exclude = ["drive8", "drive9", "basic", "kernal", "char", "vc1541"]
 
-        let contents = try FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: nil)
+        guard let contents = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) else { return }
         for file in contents {
-            if !exclude.contains(url.deletingPathExtension().lastPathComponent) {
+            if !exclude.contains(file.deletingPathExtension().lastPathComponent) {
                 if let type = supportedTypes[file.pathExtension.lowercased()] {
                     mm.noteNewRecentlyOpenedURL(file, type: type)
                 }

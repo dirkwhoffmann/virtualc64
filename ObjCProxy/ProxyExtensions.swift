@@ -44,6 +44,37 @@ extension C64Proxy {
         saveWorkspace(url, exception: exc)
         if let _ = exc.fault { throw AppError(exc) }
     }
+
+    func loadWorkspace(capsule: CapsuleProxy) throws {
+
+        let exc = ExceptionWrapper()
+        loadWorkspace(fromCapsule: capsule, exception: exc)
+        if let _ = exc.fault { throw AppError(exc) }
+    }
+}
+
+extension CapsuleProxy {
+
+    // Creates a new capsule for a C64 on disk
+    static func create(url: URL, name: String) throws -> CapsuleProxy {
+
+        let exc = ExceptionWrapper()
+        let result = CapsuleProxy.create(with: url, name: name, exception: exc)
+        if let _ = exc.fault { throw AppError(exc) }
+        guard let capsule = result else { throw AppError(what: "Failed to create \(url.path).") }
+        return capsule
+    }
+
+    // Opens an existing capsule, refusing those of other platforms
+    static func open(url: URL) throws -> CapsuleProxy {
+
+        let exc = ExceptionWrapper()
+        let result = CapsuleProxy.open(with: url, exception: exc)
+        if let _ = exc.fault { throw AppError(exc) }
+        guard let capsule = result else { throw AppError(what: "Failed to open \(url.path).") }
+        if !capsule.isC64 { throw AppError(what: "\(url.lastPathComponent) does not contain a C64.") }
+        return capsule
+    }
 }
 
 //

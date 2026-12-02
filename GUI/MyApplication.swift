@@ -209,9 +209,12 @@ class MyAppDelegate: NSObject, NSApplicationDelegate {
 
     /* Cocoa opens files given on the command line by itself, unless it takes
      * them for the value of a preceding option (e.g. after --exec=command).
-     * The file is opened here unless that has already happened.
+     * The file is opened here unless Cocoa has already tried (successfully
+     * or not, as a second attempt would report a failure twice).
      */
     private func openLaunchFile(_ url: URL) {
+
+        if myDocumentController.requestedURLs.contains(url) { return }
 
         let isOpen = NSDocumentController.shared.documents.contains { doc in
             let docUrl = doc.fileURL ?? (doc as? MyDocument)?.launchURL

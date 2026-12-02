@@ -188,6 +188,12 @@
                                     <action selector="importScriptAction:" target="-1" id="dBf-W1-X97"/>
                                 </connections>
                             </menuItem>
+                            <menuItem title="Import Workspace..." id="wKs-3p-Imp">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="importWorkspaceAction:" target="-1" id="wKs-3p-Act"/>
+                                </connections>
+                            </menuItem>
                             <menuItem isSeparatorItem="YES" id="3it-CX-KQy">
                                 <modifierMask key="keyEquivalentModifierMask" command="YES"/>
                             </menuItem>
