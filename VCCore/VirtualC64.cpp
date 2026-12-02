@@ -13,7 +13,7 @@
 #include "vcconfig.h"
 #include "VirtualC64.h"
 #include "Emulator.h"
-#include "SVMFile.h"
+#include "CapsuleFile.h"
 
 namespace vc64 {
 
@@ -737,26 +737,26 @@ C64API::saveWorkspaceAsync(const fs::path &path) const
 }
 
 void
-C64API::loadWorkspace(retro::vault::SVMFile &svm)
+C64API::loadWorkspace(retro::vault::CapsuleFile &capsule)
 {
     VC64_PUBLIC
     emu->call([&]{
-        c64->loadWorkspace(svm);
+        c64->loadWorkspace(capsule);
     });
 }
 
 void
-C64API::saveWorkspace(retro::vault::SVMFile &svm) const
+C64API::saveWorkspace(retro::vault::CapsuleFile &capsule) const
 {
     VC64_PUBLIC_SUSPEND
-    c64->saveWorkspace(svm);
+    c64->saveWorkspace(capsule);
 }
 
 void
-C64API::saveWorkspaceAsync(retro::vault::SVMFile &svm) const
+C64API::saveWorkspaceAsync(retro::vault::CapsuleFile &capsule) const
 {
     VC64_PUBLIC
-    emu->put(Command(Cmd::SAVE_WORKSPACE, i64(0), i64(&svm)));
+    emu->put(Command(Cmd::SAVE_WORKSPACE, i64(0), i64(&capsule)));
 }
 
 std::unique_ptr<Snapshot>
@@ -809,17 +809,17 @@ C64API::saveSnapshotAsync(const fs::path &path, Compressor compressor) const
 }
 
 void
-C64API::saveSnapshot(retro::vault::SVMFile &svm, Compressor compressor) const
+C64API::saveSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor) const
 {
     VC64_PUBLIC_SUSPEND
-    c64->saveSnapshot(svm, compressor);
+    c64->saveSnapshot(capsule, compressor);
 }
 
 void
-C64API::saveSnapshotAsync(retro::vault::SVMFile &svm, Compressor compressor) const
+C64API::saveSnapshotAsync(retro::vault::CapsuleFile &capsule, Compressor compressor) const
 {
     VC64_PUBLIC
-    emu->put(Command(Cmd::SAVE_SNAPSHOT, i64(compressor), i64(&svm)));
+    emu->put(Command(Cmd::SAVE_SNAPSHOT, i64(compressor), i64(&capsule)));
 }
 
 void
@@ -837,17 +837,17 @@ C64API::hibernateAsync(const fs::path &path, bool snapshot, bool workspace) cons
 }
 
 void
-C64API::hibernate(retro::vault::SVMFile &svm, bool snapshot, bool workspace) const
+C64API::hibernate(retro::vault::CapsuleFile &capsule, bool snapshot, bool workspace) const
 {
     VC64_PUBLIC_SUSPEND
-    c64->hibernate(svm, snapshot, workspace);
+    c64->hibernate(capsule, snapshot, workspace);
 }
 
 void
-C64API::hibernateAsync(retro::vault::SVMFile &svm, bool snapshot, bool workspace) const
+C64API::hibernateAsync(retro::vault::CapsuleFile &capsule, bool snapshot, bool workspace) const
 {
     VC64_PUBLIC
-    emu->put(Command(Cmd::HIBERNATE, i64(snapshot) | i64(workspace) << 1, i64(&svm)));
+    emu->put(Command(Cmd::HIBERNATE, i64(snapshot) | i64(workspace) << 1, i64(&capsule)));
 }
 
 void

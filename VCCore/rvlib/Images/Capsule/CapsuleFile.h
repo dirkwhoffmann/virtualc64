@@ -16,26 +16,26 @@
 
 namespace retro::vault {
 
-/* This class represents a Silicium Virtual Machine file. Such a file holds all
- * assets of a virtual machine, including configuration files, ROMs, media
- * images, and snapshots. A central component is the manifest, a JSON document
- * describing the other files as well as the machine itself.
+/* This class represents a capsule. A capsule holds all assets of a virtual
+ * machine, including configuration files, ROMs, media images, and snapshots.
+ * A central component is the manifest, a JSON document describing the other
+ * files as well as the machine itself.
  *
- * Structure of an SVM:
+ * Structure of a capsule:
  *
- *  SVM
- *   |- manifest.json
+ *  Capsule
+ *   |- capsule.json
  *   |- workspace (folder)
  *   |- snapshots (folder)
  *
- * An SVM is a directory named *.svm, and nothing else -- it is its own root().
+ * A capsule is a directory named *.capsule, and nothing else -- it is its own root().
  * Opening one costs nothing, persist() writes the manifest in place, and the
  * tree on disk is at all times the machine: there is no second copy of it to
  * unpack, repack, or lose in a crash.
  *
- * Earlier versions also stored a machine as a ZIP archive, so that an SVM
+ * Earlier versions also stored a machine as a ZIP archive, so that a capsule
  * would be a single file rather than a folder. Finder does that part on its
- * own now -- Silicium's Info.plist declares the .svm type as a package, and
+ * own now -- the apps' Info.plists declare the .capsule type as a package, and
  * utl::setPackageBit() marks the folder for Macs where it is not installed --
  * and the archive cost more than it was worth: root() had to unpack the whole
  * machine before a caller could read one file from it, and persist() repacked
@@ -43,15 +43,15 @@ namespace retro::vault {
  * the entire disk image.
  */
 
-class SVMFile : public AnyImage {
+class CapsuleFile : public AnyImage {
 
   public:
 
     static constexpr auto workspaceDir = "workspace";
     static constexpr auto snapshotDir = "snapshots";
 
-    // The suffix an SVM is named by
-    static constexpr auto suffix = ".svm";
+    // The suffix a capsule is named by
+    static constexpr auto suffix = ".capsule";
 
   private:
 
@@ -73,19 +73,19 @@ class SVMFile : public AnyImage {
     static optional<ImageInfo> about(const fs::path &path);
 
     // Creates an object from scratch
-    SVMFile(CreateTag, const fs::path &path);
+    CapsuleFile(CreateTag, const fs::path &path);
 
     // Creates an object from an existing file
-    SVMFile(OpenTag, const fs::path &path);
+    CapsuleFile(OpenTag, const fs::path &path);
 
     // Creates an object from a copy of an existing file
-    SVMFile(CloneTag, const fs::path &path, const fs::path &clone);
+    CapsuleFile(CloneTag, const fs::path &path, const fs::path &clone);
 
     // Default constructor (defaults to Open)
-    SVMFile(const fs::path &path) : SVMFile(Open, path) { }
+    CapsuleFile(const fs::path &path) : CapsuleFile(Open, path) { }
 
-    SVMFile(const SVMFile&) = delete;
-    SVMFile& operator=(const SVMFile&) = delete;
+    CapsuleFile(const CapsuleFile&) = delete;
+    CapsuleFile& operator=(const CapsuleFile&) = delete;
 
     /* No destructor. The tree on disk is the machine, not a working copy of
      * it, so there is nothing to write back and nothing to clean up.
@@ -109,7 +109,7 @@ class SVMFile : public AnyImage {
     }
 
     ImageType type() const noexcept override { return ImageType::VM; }
-    ImageFormat format() const noexcept override { return ImageFormat::SVM; }
+    ImageFormat format() const noexcept override { return ImageFormat::CAPSULE; }
     std::vector<string> describeImage() const noexcept override;
     void save() override { persist(); }
 
@@ -120,7 +120,7 @@ class SVMFile : public AnyImage {
 
   public:
 
-    /* An SVM has no bytes in memory to hash, so its identity stands in: the
+    /* A capsule has no bytes in memory to hash, so its identity stands in: the
      * UUID says which machine, the generation which revision of it.
      */
     u64 hash(HashAlgorithm algorithm) const override;
@@ -144,10 +144,10 @@ class SVMFile : public AnyImage {
 
   public:
 
-    // Returns the path of the SVM on disk
+    // Returns the path of the capsule on disk
     const fs::path &getSourcePath() const { return path; }
 
-    // Returns the root of the SVM's file tree, which is the SVM itself
+    // Returns the root of the capsule's file tree, which is the capsule itself
     const fs::path &root() const { return path; }
 
     // Writes the manifest back to the file tree

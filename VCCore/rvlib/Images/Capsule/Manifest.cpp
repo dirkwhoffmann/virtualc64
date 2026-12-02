@@ -131,7 +131,7 @@ Manifest::dump(std::ostream &os, const SnapshotInfo &info) const
 void
 Manifest::load(fs::path path)
 {
-    if (fs::is_directory(path)) path /= "manifest.json";
+    if (fs::is_directory(path)) path /= fileName;
 
     if (!fs::exists(path)) {
         throw utl::IOError(utl::IOError::FILE_NOT_FOUND, path);
@@ -190,6 +190,10 @@ Manifest::load(std::istream &stream)
     *this = Manifest();
 
     try {
+
+        if (parse<string>(data, "format") != formatId) {
+            throw utl::IOError(utl::IOError::JSON_ERROR, "Not a capsule manifest.");
+        }
 
         uuid        = parse<string>(data, "uuid");
         version     = parse<string>(data, "version");
@@ -273,10 +277,11 @@ Manifest::save(fs::path path) const
     };
 
     // Add a default file name if a path is provided
-    if (fs::is_directory(path)) path /= "manifest.json";
+    if (fs::is_directory(path)) path /= fileName;
 
     json data;
 
+    data["format"]     = formatId;
     data["uuid"]       = uuid.toString();
     data["version"]    = version;
     data["platform"]   = PlatformEnum::key(platform);

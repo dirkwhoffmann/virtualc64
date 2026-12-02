@@ -9,7 +9,7 @@
 
 #include "rvconfig.h"
 #include "rvbase.h"
-#include "SVMFile.h"
+#include "CapsuleFile.h"
 #include "Manifest.h"
 #include "Images/ImageTypes.h"
 #include "Images/ImageError.h"
@@ -24,29 +24,30 @@ namespace retro::vault {
     namespace fs = std::filesystem;
     using utl::IOError;
 
-    /* An SVM is identified by its suffix alone: a directory named *.svm.
-     * This never has to look inside and never has to stat.
+    /* A capsule is identified by its suffix alone: a directory named
+     * *.capsule. This never has to look inside and never has to stat.
      *
      * A directory carrying an extension is valid on every platform we build
      * for: it is the macOS bundle convention (.app, .rtfd), and Win32 forbids
      * only a *trailing* period, not an interior one.
      *
      * As with any other format here, this classifies without validating. A
-     * '.svm' holding no manifest is reported as an SVM and then fails to open
-     * with VM_NO_MANIFEST, which says more than "unknown file type" would.
+     * '.capsule' holding no manifest is reported as a capsule and then fails
+     * to open with VM_NO_MANIFEST, which says more than "unknown file type"
+     * would.
      */
     optional<ImageInfo>
-    SVMFile::about(const fs::path &path)
+    CapsuleFile::about(const fs::path &path)
     {
-        if (utl::uppercased(path.extension().string()) == ".SVM") {
-            return {{ ImageType::VM, ImageFormat::SVM }};
+        if (utl::lowercased(path.extension().string()) == suffix) {
+            return {{ ImageType::VM, ImageFormat::CAPSULE }};
         }
 
         return {};
     }
 
     std::vector<string>
-    SVMFile::describeImage() const noexcept
+    CapsuleFile::describeImage() const noexcept
     {
         return {
             manifest.name.empty() ? "Virtual Machine" : manifest.name,
@@ -57,26 +58,26 @@ namespace retro::vault {
     }
 
     u64
-    SVMFile::hash(HashAlgorithm algorithm) const
+    CapsuleFile::hash(HashAlgorithm algorithm) const
     {
         const auto id = manifest.uuid.toString() + "@" + std::to_string(manifest.generation);
         return Hashable::hash((const u8 *)id.data(), isize(id.size()), algorithm);
     }
 
-    SVMFile::SVMFile(CreateTag, const fs::path &path) {
+    CapsuleFile::CapsuleFile(CreateTag, const fs::path &path) {
         init(Create, path);
     }
 
-    SVMFile::SVMFile(OpenTag, const fs::path &path) {
+    CapsuleFile::CapsuleFile(OpenTag, const fs::path &path) {
         init(Open, path);
     }
 
-    SVMFile::SVMFile(CloneTag, const fs::path &path, const fs::path &clone) {
+    CapsuleFile::CapsuleFile(CloneTag, const fs::path &path, const fs::path &clone) {
         init(Clone, path, clone);
     }
 
     void
-    SVMFile::init(SVMFile::CreateTag, const fs::path &path) {
+    CapsuleFile::init(CapsuleFile::CreateTag, const fs::path &path) {
 
         // The suffix is what every later reader classifies this machine by,
         // so it is not the caller's to get wrong
@@ -92,8 +93,8 @@ namespace retro::vault {
         if (ec) throw utl::IOError(utl::IOError::DIR_CANT_CREATE, this->path);
 
         /* Ask Finder to show the tree as a single file. The exported UTI in
-         * Silicium's Info.plist says the same thing, but only to Macs where
-         * Silicium is installed; the flag is carried by the folder itself and
+         * the apps' Info.plists say the same thing, but only to Macs where
+         * one of them is installed; the flag is carried by the folder itself and
          * survives the copy to a machine that has never seen it.
          */
         utl::setPackageBit(this->path);
@@ -108,7 +109,7 @@ namespace retro::vault {
     }
 
     void
-    SVMFile::init(SVMFile::OpenTag, const fs::path &path) {
+    CapsuleFile::init(CapsuleFile::OpenTag, const fs::path &path) {
         this->path = path;
 
         std::error_code ec;
@@ -130,10 +131,10 @@ namespace retro::vault {
             throw ImageError(ImageError::VM_CANT_OPEN);
         }
 
-        /* An SVM is a directory, and only a directory.
+        /* A capsule is a directory, and only a directory.
          *
          * about() classifies by the suffix alone, so anything at all can
-         * arrive here wearing a '.svm'. The one case worth naming is a ZIP
+         * arrive here wearing a '.capsule'. The one case worth naming is a ZIP
          * archive: that was a supported backing until the format was reduced
          * to folders, and a machine left over from then is a file, not a
          * tree. Every path below assumes it can walk the root, so this is
@@ -147,11 +148,11 @@ namespace retro::vault {
     }
 
     void
-    SVMFile::init(CloneTag, const fs::path &path, const fs::path &clonePath) {
-        // Open the source SVM
-        SVMFile src(path);
+    CapsuleFile::init(CloneTag, const fs::path &path, const fs::path &clonePath) {
+        // Open the source capsule
+        CapsuleFile src(path);
 
-        // Create this SVM. init(Create) settles the clone's suffix, so
+        // Create this capsule. init(Create) settles the clone's suffix, so
         // getSourcePath() -- not clonePath -- is the name it ends up under.
         init(Create, clonePath);
 
@@ -160,7 +161,7 @@ namespace retro::vault {
                  fs::copy_options::recursive | fs::copy_options::overwrite_existing);
 
         // Update the manifest
-        manifest.load(root() / "manifest.json");
+        manifest.load(root() / Manifest::fileName);
 
         // Assign a new UUID to distinguish the clone from the source
         manifest.uuid = utl::UUID::v4();
@@ -169,12 +170,12 @@ namespace retro::vault {
         manifest.meta.reset();
         manifest.readOnly = false;
 
-        // Write changes back to the SVM
+        // Write changes back to the capsule
         persist();
     }
 
     void
-    SVMFile::persist()
+    CapsuleFile::persist()
     {
         // Only proceed if we have write permission
         if (isReadOnly()) throw ImageError(ImageError::VM_READ_ONLY);
@@ -190,27 +191,30 @@ namespace retro::vault {
          * belongs -- callers write their assets straight into root() -- so
          * this is the whole of it.
          */
-        manifest.save(root() / "manifest.json");
+        manifest.save(root() / Manifest::fileName);
     }
 
     void
-    SVMFile::readManifest()
+    CapsuleFile::readManifest()
     {
-        manifest = Manifest(root() / "manifest.json");
+        const auto file = root() / Manifest::fileName;
+
+        if (!fs::exists(file)) throw ImageError(ImageError::VM_NO_MANIFEST);
+        manifest = Manifest(file);
     }
 
     bool
-    SVMFile::isOutdated() const
+    CapsuleFile::isOutdated() const
     {
         try {
-            return Manifest(root() / "manifest.json").generation > manifest.generation;
+            return Manifest(root() / Manifest::fileName).generation > manifest.generation;
         } catch (const std::exception &) {
             return false;
         }
     }
 
     void
-    SVMFile::tidyUp()
+    CapsuleFile::tidyUp()
     {
         std::error_code ec;
         const auto workspace = root() / workspaceDir;

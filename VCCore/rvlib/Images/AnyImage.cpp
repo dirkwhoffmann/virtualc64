@@ -10,15 +10,15 @@
 #include "rvconfig.h"
 #include "Images/AnyImage.h"
 #include "Images/DiskImage.h"
-#include "Images/SVM/SVMFile.h"
+#include "Images/Capsule/CapsuleFile.h"
 #include "utl/io.h"
 
 namespace retro::vault {
 
-/* SVMs are probed first.
+/* Capsules are probed first.
  *
- * Not for precedence -- no disk format claims a '.svm', since every one of
- * them tests its own suffix before anything else -- but because an SVM is the
+ * Not for precedence -- no disk format claims a '.capsule', since every one of
+ * them tests its own suffix before anything else -- but because a capsule is the
  * only image that IS a *directory*, and the disk probes go on to size and read
  * the path as a regular file. Asking the cheapest and most specific question
  * first keeps a folder from ever reaching them.
@@ -26,16 +26,17 @@ namespace retro::vault {
 optional<ImageInfo>
 AnyImage::about(const fs::path& url)
 {
-    if (auto info = SVMFile::about(url)) return info;
+    if (auto info = CapsuleFile::about(url)) return info;
     if (auto info = DiskImage::about(url)) return info;
     return {};
 }
 
 /* Note that this can throw rather than answer nullptr, and deliberately so.
- * SVMFile::about accepts a '.svm' on its suffix alone (reading the manifest
- * to answer "what is this" is what about() exists to avoid), so a corrupt
- * machine is only diagnosed when the constructor reads its manifest. Letting
- * VM_NO_MANIFEST out beats reporting a broken machine as an unknown file type.
+ * CapsuleFile::about accepts a '.capsule' on its suffix alone (reading the
+ * manifest to answer "what is this" is what about() exists to avoid), so a
+ * corrupt machine is only diagnosed when the constructor reads its manifest.
+ * Letting VM_NO_MANIFEST out beats reporting a broken machine as an unknown
+ * file type.
  * DiskImage::tryMake behaves the same way -- HDFFile::about throws on a .hdf
  * of the wrong size.
  */
@@ -50,7 +51,7 @@ AnyImage::compressorFor(const fs::path& path) noexcept
 std::unique_ptr<AnyImage>
 AnyImage::tryMake(const fs::path& path)
 {
-    if (SVMFile::about(path).has_value()) return std::make_unique<SVMFile>(path);
+    if (CapsuleFile::about(path).has_value()) return std::make_unique<CapsuleFile>(path);
     if (auto img = DiskImage::tryMake(path)) return img;
     return nullptr;
 }

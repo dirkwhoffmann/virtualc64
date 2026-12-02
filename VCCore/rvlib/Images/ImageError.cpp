@@ -82,11 +82,11 @@ ImageError::ImageError(long code, const string &s) : utl::Error(code)
             set_msg("Missing emulator core.");
             break;
 
-        case NO_SVM:
+        case NO_CAPSULE:
             if (msg.empty()) {
-                set_msg("SVM file not found.");
+                set_msg("Capsule not found.");
             } else {
-                set_msg("SVM file not found: " + msg);
+                set_msg("Capsule not found: " + msg);
             }
             break;
 

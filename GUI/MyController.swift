@@ -201,13 +201,6 @@ extension MyController {
             renderer.onboarding.open(delay: 1.0)
         }
         
-        // Pass in command line arguments as a RetroShell script
-        var script = ""
-        for arg in myAppDelegate.argv where arg.hasPrefix("-") {
-            script = script + arg.dropFirst() + "\n"
-        }
-        if !script.isEmpty { emu?.retroShell.execute(script) }
-        
         // Update toolbar
         toolbar.validateVisibleItems()
         
@@ -352,6 +345,14 @@ extension MyController {
                     
                     mm.process(url: url)
                     mydocument.launchURL = nil
+                }
+
+                /* Run the --exec commands, in the first machine only. They are
+                 * queued behind the workspace script (if any), so they apply on
+                 * top of the loaded configuration.
+                 */
+                for command in myAppDelegate.takeLaunchCommands() {
+                    emu?.retroShell.execute(command)
                 }
             }
             

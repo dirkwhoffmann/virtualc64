@@ -91,13 +91,13 @@ enum class ImageFormat : long
     DMS,
     EXE,
     D64,
-    SVM
+    CAPSULE
 };
 
 struct ImageFormatEnum : utl::Reflectable<ImageFormatEnum, ImageFormat>
 {
     static constexpr long minVal = 0;
-    static constexpr long maxVal = long(ImageFormat::SVM);
+    static constexpr long maxVal = long(ImageFormat::CAPSULE);
 
     static const char *_key(ImageFormat value)
     {
@@ -114,7 +114,7 @@ struct ImageFormatEnum : utl::Reflectable<ImageFormatEnum, ImageFormat>
             case ImageFormat::DMS:     return "DMS";
             case ImageFormat::EXE:     return "EXE";
             case ImageFormat::D64:     return "D64";
-            case ImageFormat::SVM:     return "SVM";
+            case ImageFormat::CAPSULE:     return "CAPSULE";
         }
         return "???";
     }
@@ -133,7 +133,7 @@ struct ImageFormatEnum : utl::Reflectable<ImageFormatEnum, ImageFormat>
             case ImageFormat::DMS:     return "Disk Masher System";
             case ImageFormat::EXE:     return "Amiga Executable";
             case ImageFormat::D64:     return "C64 Floppy Disk";
-            case ImageFormat::SVM:     return "Silicium Virtual Machine";
+            case ImageFormat::CAPSULE:     return "Retro Capsule";
         }
         return "???";
     }

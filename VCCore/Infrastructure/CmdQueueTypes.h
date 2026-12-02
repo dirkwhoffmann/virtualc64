@@ -55,7 +55,7 @@ enum class Cmd : long
     INSPECTION_TARGET,      ///< Sets the auto-inspection mask
     SAVE_WORKSPACE,         ///< Save the workspace to a folder (path attached)
     SAVE_SNAPSHOT,          ///< Save a snapshot to a file (path attached, value = compressor)
-    HIBERNATE,              ///< Hibernate into an SVM (path attached, value = bit 0: snapshot, bit 1: workspace)
+    HIBERNATE,              ///< Hibernate into a capsule (path attached, value = bit 0: snapshot, bit 1: workspace)
     FLASH,                  ///< Flash a file into memory (path attached, value = item)
     
     // CPU

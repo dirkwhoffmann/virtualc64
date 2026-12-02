@@ -19,7 +19,7 @@
 #include "OpenRoms.h"
 #include "utl/abilities/Hashable.h"
 #include "utl/chrono.h"
-#include "SVMFile.h"
+#include "CapsuleFile.h"
 #include <algorithm>
 #include <format>
 #include <queue>
@@ -1343,7 +1343,7 @@ C64::processCommand(const Command &cmd)
             try {
 
                 if (cmd.value2) {
-                    hibernate(*reinterpret_cast<retro::vault::SVMFile *>(cmd.value2), cmd.value & 1, cmd.value & 2);
+                    hibernate(*reinterpret_cast<retro::vault::CapsuleFile *>(cmd.value2), cmd.value & 1, cmd.value & 2);
                 } else {
                     hibernate(cmd.str, cmd.value & 1, cmd.value & 2);
                 }
@@ -1367,14 +1367,14 @@ C64::processCommand(const Command &cmd)
             try {
 
                 if (cmd.type == Cmd::SAVE_WORKSPACE) {
-                    // An SVM that is already open travels as a pointer, otherwise as a path
+                    // A capsule that is already open travels as a pointer, otherwise as a path
                     if (cmd.value2) {
-                        saveWorkspace(*reinterpret_cast<retro::vault::SVMFile *>(cmd.value2));
+                        saveWorkspace(*reinterpret_cast<retro::vault::CapsuleFile *>(cmd.value2));
                     } else {
                         saveWorkspace(cmd.str);
                     }
                 } else if (cmd.value2) {
-                    saveSnapshot(*reinterpret_cast<retro::vault::SVMFile *>(cmd.value2), Compressor(cmd.value));
+                    saveSnapshot(*reinterpret_cast<retro::vault::CapsuleFile *>(cmd.value2), Compressor(cmd.value));
                 } else {
                     saveSnapshot(cmd.str, Compressor(cmd.value));
                 }
@@ -1800,31 +1800,31 @@ C64::writeWorkspace(const fs::path &path)
 }
 
 void
-C64::loadWorkspace(retro::vault::SVMFile &svm)
+C64::loadWorkspace(retro::vault::CapsuleFile &capsule)
 {
-    loadWorkspace(svm.root() / retro::vault::SVMFile::workspaceDir);
+    loadWorkspace(capsule.root() / retro::vault::CapsuleFile::workspaceDir);
 }
 
 void
-C64::saveWorkspace(retro::vault::SVMFile &svm)
+C64::saveWorkspace(retro::vault::CapsuleFile &capsule)
 {
-    updateWorkspace(svm);
-    svm.persist();
+    updateWorkspace(capsule);
+    capsule.persist();
 
     // Inform the GUI
     msgQueue.put(Msg::WORKSPACE_SAVED);
 }
 
 void
-C64::updateWorkspace(retro::vault::SVMFile &svm)
+C64::updateWorkspace(retro::vault::CapsuleFile &capsule)
 {
     using namespace retro::vault;
 
-    auto folder = svm.root() / SVMFile::workspaceDir;
+    auto folder = capsule.root() / CapsuleFile::workspaceDir;
     fs::remove_all(folder);
     writeWorkspace(folder);
 
-    svm.getManifest().screenshot = "preview.png";
+    capsule.getManifest().screenshot = "preview.png";
 }
 
 void
@@ -1832,28 +1832,28 @@ C64::hibernate(const fs::path &path, bool snapshot, bool workspace)
 {
     using namespace retro::vault;
 
-    SVMFile svm(SVMFile::Open, path);
-    hibernate(svm, snapshot, workspace);
+    CapsuleFile capsule(CapsuleFile::Open, path);
+    hibernate(capsule, snapshot, workspace);
 }
 
 void
-C64::hibernate(retro::vault::SVMFile &svm, bool snapshot, bool workspace)
+C64::hibernate(retro::vault::CapsuleFile &capsule, bool snapshot, bool workspace)
 {
     // Refuse before anything is done
-    if (snapshot && svm.isReadOnly()) throw utl::Error(0, "The virtual machine is read-only.");
+    if (snapshot && capsule.isReadOnly()) throw utl::Error(0, "The virtual machine is read-only.");
 
     // Each part is persisted and reported when it is done
     if (workspace) {
 
-        updateWorkspace(svm);
-        svm.persist();
+        updateWorkspace(capsule);
+        capsule.persist();
         msgQueue.put(Msg::WORKSPACE_SAVED);
     }
 
     if (snapshot) {
 
-        updateSnapshot(svm, Compressor::LZ4);
-        svm.persist();
+        updateSnapshot(capsule, Compressor::LZ4);
+        capsule.persist();
         msgQueue.put(Msg::SNAPSHOT_SAVED);
     }
 
@@ -1862,26 +1862,26 @@ C64::hibernate(retro::vault::SVMFile &svm, bool snapshot, bool workspace)
 }
 
 void
-C64::saveSnapshot(retro::vault::SVMFile &svm, Compressor compressor)
+C64::saveSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor)
 {
-    updateSnapshot(svm, compressor);
-    svm.persist();
+    updateSnapshot(capsule, compressor);
+    capsule.persist();
 
     // Inform the GUI
     msgQueue.put(Msg::SNAPSHOT_SAVED);
 }
 
 void
-C64::updateSnapshot(retro::vault::SVMFile &svm, Compressor compressor)
+C64::updateSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor)
 {
     using namespace retro::vault;
 
-    if (svm.isReadOnly()) throw utl::Error(0, "The virtual machine is read-only.");
+    if (capsule.isReadOnly()) throw utl::Error(0, "The virtual machine is read-only.");
 
     /* Bring the snapshot folder into being. Nothing else creates it, and the
-     * first snapshot of an SVM is exactly the case where it is not there yet.
+     * first snapshot of a capsule is exactly the case where it is not there yet.
      */
-    auto folder = svm.root() / SVMFile::snapshotDir;
+    auto folder = capsule.root() / CapsuleFile::snapshotDir;
     fs::create_directories(folder);
 
     SnapshotInfo info {};
@@ -1897,7 +1897,7 @@ C64::updateSnapshot(retro::vault::SVMFile &svm, Compressor compressor)
     videoPort.saveTexture(folder / info.screenshot, 104, 487, 16, vic.pal() ? 299 : 249);
     Snapshot(*this, compressor).writeToFile(folder / info.binary);
 
-    svm.getManifest().appendSnapshot(info);
+    capsule.getManifest().appendSnapshot(info);
 }
 
 void
