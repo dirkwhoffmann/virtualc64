@@ -785,6 +785,27 @@ C64API::loadSnapshotAsync(const fs::path &path)
 }
 
 void
+C64API::loadSnapshotAsync(const utl::UUID &uuid)
+{
+    VC64_PUBLIC
+    emu->callAsync([this, uuid]{ c64->loadSnapshot(uuid); });
+}
+
+void
+C64API::linkCapsule(retro::vault::CapsuleFile &capsule)
+{
+    VC64_PUBLIC
+    emu->call([&]{ c64->linkCapsule(capsule); });
+}
+
+void
+C64API::unlinkCapsule()
+{
+    VC64_PUBLIC
+    emu->call([&]{ c64->unlinkCapsule(); });
+}
+
+void
 C64API::loadSnapshot(const fs::path &path)
 {
     VC64_PUBLIC

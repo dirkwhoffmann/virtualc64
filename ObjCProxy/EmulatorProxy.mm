@@ -1509,6 +1509,11 @@ static NSString *padded(const string &dump, NSInteger pads)
     return [self capsule]->getManifest().isC64();
 }
 
+- (BOOL)isReadOnly
+{
+    return [self capsule]->isReadOnly();
+}
+
 @end
 
 

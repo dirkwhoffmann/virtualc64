@@ -78,6 +78,13 @@ RpcServer::didStart()
 }
 
 void
+RpcServer::didConnect()
+{
+    // Announce the state the client may have missed
+    reportState();
+}
+
+void
 RpcServer::send(const string &payload)
 {
     transport().send(payload);
@@ -150,6 +157,12 @@ RpcServer::process(const string &payload, bool blocking)
             }
         }
 
+        // Notifications from the client (requests without an id)
+        if (!request.contains("id")) {
+
+            processNotification(request["method"], request.value("params", json()));
+        }
+
         // Any other method is not handled by the core
         return { };
 
@@ -173,6 +186,62 @@ RpcServer::process(const string &payload, bool blocking)
         };
         return response.dump();
     }
+}
+
+bool
+RpcServer::processNotification(const string &method, const json &params)
+{
+    if (method == "loadSnapshot") {
+
+        // Notifications are never answered. A malformed one is ignored.
+        try {
+
+            auto uuid = utl::UUID::fromString(params.get<string>());
+            emulator.callAsync([this, uuid]{ c64.loadSnapshot(uuid); });
+
+        } catch (const std::exception &) { }
+
+        return true;
+    }
+
+    if (method == "capsuleChanged") {
+
+        emulator.callAsync([this]{ c64.reloadManifest(); });
+        return true;
+    }
+
+    return false;
+}
+
+void
+RpcServer::reportState()
+{
+    auto state =
+    emulator.isRunning() ? ExecState::RUNNING :
+    emulator.isPaused()  ? ExecState::PAUSED  :
+    emulator.isHalted()  ? ExecState::HALTED  : ExecState::OFF;
+
+    notify("vmState", ExecStateEnum::key(state));
+}
+
+void
+RpcServer::reportCapsuleChange(const string &kind, const string &uuid)
+{
+    json params = { {"kind", kind} };
+    if (!uuid.empty()) params["uuid"] = uuid;
+
+    notify("persist", nullptr);
+    notify("capsuleChanged", params);
+}
+
+void
+RpcServer::notify(const string &method, const json &params)
+{
+    json packet = { {"jsonrpc", "2.0"}, {"method", method} };
+    if (!params.is_null()) packet["params"] = params;
+
+    // A notification must never disturb the caller (e.g., a state change)
+    try { send(packet.dump() + "\n"); } catch (const std::exception &) { }
 }
 
 optional<string>

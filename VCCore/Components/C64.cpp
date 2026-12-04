@@ -1151,6 +1151,7 @@ C64::_powerOn()
     
     hardReset();
     msgQueue.put(Msg::POWER, 1);
+    remoteManager.rpcServer.reportState();
 }
 
 void
@@ -1159,6 +1160,7 @@ C64::_powerOff()
     logmsg(LOG_RUN, "_powerOff\n");
 
     msgQueue.put(Msg::POWER, 0);
+    remoteManager.rpcServer.reportState();
 }
 
 void
@@ -1168,6 +1170,7 @@ C64::_run()
     // assert(cpu.inFetchPhase());
 
     msgQueue.put(Msg::RUN);
+    remoteManager.rpcServer.reportState();
 }
 
 void
@@ -1180,6 +1183,7 @@ C64::_pause()
     flags = 0;
 
     msgQueue.put(Msg::PAUSE);
+    remoteManager.rpcServer.reportState();
 }
 
 void
@@ -1188,6 +1192,7 @@ C64::_halt()
     logmsg(LOG_RUN, "_halt\n");
 
     msgQueue.put(Msg::SHUTDOWN);
+    remoteManager.rpcServer.reportState();
 }
 
 void
@@ -1810,6 +1815,7 @@ C64::saveWorkspace(retro::vault::CapsuleFile &capsule)
 {
     updateWorkspace(capsule);
     capsule.persist();
+    reportCapsuleChange(capsule, "workspace");
 
     // Inform the GUI
     msgQueue.put(Msg::WORKSPACE_SAVED);
@@ -1850,13 +1856,15 @@ C64::hibernate(retro::vault::CapsuleFile &capsule, bool snapshot, bool workspace
 
         updateWorkspace(capsule);
         capsule.persist();
+        reportCapsuleChange(capsule, "workspace");
         msgQueue.put(Msg::WORKSPACE_SAVED);
     }
 
     if (snapshot) {
 
-        updateSnapshot(capsule, Compressor::LZ4);
+        auto uuid = updateSnapshot(capsule, Compressor::LZ4);
         capsule.persist();
+        reportCapsuleChange(capsule, "snapshot", uuid);
         msgQueue.put(Msg::SNAPSHOT_SAVED);
     }
 
@@ -1867,14 +1875,15 @@ C64::hibernate(retro::vault::CapsuleFile &capsule, bool snapshot, bool workspace
 void
 C64::saveSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor)
 {
-    updateSnapshot(capsule, compressor);
+    auto uuid = updateSnapshot(capsule, compressor);
     capsule.persist();
+    reportCapsuleChange(capsule, "snapshot", uuid);
 
     // Inform the GUI
     msgQueue.put(Msg::SNAPSHOT_SAVED);
 }
 
-void
+utl::UUID
 C64::updateSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor)
 {
     using namespace retro::vault;
@@ -1901,6 +1910,22 @@ C64::updateSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor)
     Snapshot(*this, compressor).writeToFile(folder / info.binary);
 
     capsule.getManifest().appendSnapshot(info);
+    return info.uuid;
+}
+
+void
+C64::reloadManifest()
+{
+    if (linkedCapsule) linkedCapsule->readManifest();
+}
+
+void
+C64::reportCapsuleChange(const retro::vault::CapsuleFile &capsule,
+                         const string &kind, const utl::UUID &uuid)
+{
+    if (&capsule == linkedCapsule) {
+        remoteManager.rpcServer.reportCapsuleChange(kind, uuid ? uuid.toString() : "");
+    }
 }
 
 void
@@ -1971,6 +1996,30 @@ C64::loadSnapshot(const fs::path &path)
         msgQueue.put(Msg::SNAPSHOT_RESTORED, std::current_exception());
         throw;
     }
+}
+
+void
+C64::loadSnapshot(const utl::UUID &uuid)
+{
+    fs::path path;
+
+    try {
+
+        if (!linkedCapsule) throw utl::Error(0, "No capsule is linked to the machine.");
+
+        auto *info = linkedCapsule->getManifest().lookupSnapshot(uuid);
+        if (!info) throw utl::Error(0, "The requested snapshot could not be found.");
+
+        path = linkedCapsule->root() / retro::vault::CapsuleFile::snapshotDir / info->binary;
+
+    } catch (...) {
+
+        // Inform the GUI (the exception is also passed on to the caller)
+        msgQueue.put(Msg::SNAPSHOT_RESTORED, std::current_exception());
+        throw;
+    }
+
+    loadSnapshot(path);
 }
 
 void

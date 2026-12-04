@@ -27,15 +27,16 @@ namespace retro::vault {
  *   |- capsule.json
  *   |- workspace (folder)
  *   |- snapshots (folder)
+ *   |- screenshots (folder, not listed in the manifest)
  *
- * A capsule is a directory named *.capsule, and nothing else -- it is its own root().
+ * A capsule is a directory named *.rcap, and nothing else -- it is its own root().
  * Opening one costs nothing, persist() writes the manifest in place, and the
  * tree on disk is at all times the machine: there is no second copy of it to
  * unpack, repack, or lose in a crash.
  *
  * Earlier versions also stored a machine as a ZIP archive, so that a capsule
  * would be a single file rather than a folder. Finder does that part on its
- * own now -- the apps' Info.plists declare the .capsule type as a package, and
+ * own now -- the apps' Info.plists declare the .rcap type as a package, and
  * utl::setPackageBit() marks the folder for Macs where it is not installed --
  * and the archive cost more than it was worth: root() had to unpack the whole
  * machine before a caller could read one file from it, and persist() repacked
@@ -49,9 +50,10 @@ class CapsuleFile : public AnyImage {
 
     static constexpr auto workspaceDir = "workspace";
     static constexpr auto snapshotDir = "snapshots";
+    static constexpr auto screenshotDir = "screenshots";
 
     // The suffix a capsule is named by
-    static constexpr auto suffix = ".capsule";
+    static constexpr auto suffix = ".rcap";
 
   private:
 

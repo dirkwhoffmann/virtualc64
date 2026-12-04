@@ -14,6 +14,7 @@
 
 #include "C64Types.h"
 #include "utl/hints.h"
+#include "utl/types/UUID.h"
 #include "MsgQueue.h"
 #include "Thread.h"
 
@@ -222,6 +223,11 @@ private:
 
     typedef struct { Cycle trigger; i64 payload; } Alarm;
     std::vector<Alarm> alarms;
+
+    /* The capsule the machine is linked to (see linkCapsule). It is owned
+     * by the GUI, which unlinks it before it lets go of it.
+     */
+    retro::vault::CapsuleFile *linkedCapsule = nullptr;
 
 
     //
@@ -681,6 +687,34 @@ private:
 
 
     //
+    // Linking a capsule
+    //
+
+public:
+
+    /* Tells the machine which capsule it belongs to. The capsule must stay
+     * alive until it is unlinked or replaced by another one.
+     */
+    void linkCapsule(retro::vault::CapsuleFile &capsule) { linkedCapsule = &capsule; }
+    void unlinkCapsule() { linkedCapsule = nullptr; }
+
+    /* Re-reads the manifest of the linked capsule. Called when another
+     * process (Silicium's Hub) has rewritten it. Only the manifest is re-read,
+     * as the Hub changes bookkeeping only. Files the manifest no longer
+     * mentions are swept by the next persist().
+     */
+    void reloadManifest();
+
+private:
+
+    /* Tells the RPC client (Silicium's Hub) that a capsule has been written,
+     * provided it is the linked one. The UUID names the added snapshot.
+     */
+    void reportCapsuleChange(const retro::vault::CapsuleFile &capsule,
+                             const string &kind, const utl::UUID &uuid = {});
+
+
+    //
     // Handling workspaces
     //
 
@@ -710,8 +744,10 @@ private:
     // Replaces the workspace of a capsule and notes it in the manifest
     void updateWorkspace(retro::vault::CapsuleFile &capsule);
 
-    // Adds a snapshot, including a screenshot, to a capsule and notes it in the manifest
-    void updateSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor);
+    /* Adds a snapshot, including a screenshot, to a capsule and notes it in
+     * the manifest. Returns the UUID of the new snapshot.
+     */
+    utl::UUID updateSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor);
 
 public:
 
@@ -730,9 +766,10 @@ public:
     std::unique_ptr<Snapshot> takeSnapshotNew(Compressor compressor, isize delay = 0, bool repeat = false);
     Snapshot *takeSnapshot(Compressor compressor, isize delay = 0, bool repeat = false);
 
-    // Loads a snapshot from a file
+    // Loads a snapshot from a file, or from the linked capsule
     void loadSnapshot(const fs::path &path);
     void loadSnapshot(const Snapshot &file);
+    void loadSnapshot(const utl::UUID &uuid);
 
     // Saves a snapshot to a file
     void saveSnapshot(const fs::path &path, Compressor compressor);

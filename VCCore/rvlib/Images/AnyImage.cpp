@@ -17,7 +17,7 @@ namespace retro::vault {
 
 /* Capsules are probed first.
  *
- * Not for precedence -- no disk format claims a '.capsule', since every one of
+ * Not for precedence -- no disk format claims a '.rcap', since every one of
  * them tests its own suffix before anything else -- but because a capsule is the
  * only image that IS a *directory*, and the disk probes go on to size and read
  * the path as a regular file. Asking the cheapest and most specific question
@@ -32,7 +32,7 @@ AnyImage::about(const fs::path& url)
 }
 
 /* Note that this can throw rather than answer nullptr, and deliberately so.
- * CapsuleFile::about accepts a '.capsule' on its suffix alone (reading the
+ * CapsuleFile::about accepts a '.rcap' on its suffix alone (reading the
  * manifest to answer "what is this" is what about() exists to avoid), so a
  * corrupt machine is only diagnosed when the constructor reads its manifest.
  * Letting VM_NO_MANIFEST out beats reporting a broken machine as an unknown

@@ -162,6 +162,25 @@ class MyDocument: NSDocument {
     // Saving
     //
 
+    /* Save (from the menu or the "save changes?" sheet) can't write into a
+     * read-only capsule. Ask for a new location instead, as Save As does.
+     */
+    override func save(withDelegate delegate: Any?,
+                       didSave didSaveSelector: Selector?,
+                       contextInfo: UnsafeMutableRawPointer?) {
+
+        if capsule?.isReadOnly == true {
+            runModalSavePanel(for: .saveAsOperation,
+                              delegate: delegate,
+                              didSave: didSaveSelector,
+                              contextInfo: contextInfo)
+        } else {
+            super.save(withDelegate: delegate,
+                       didSave: didSaveSelector,
+                       contextInfo: contextInfo)
+        }
+    }
+
     override func save(to url: URL, ofType typeName: String, for saveOperation: NSDocument.SaveOperationType) async throws {
 
         loginfo(.media, "url = \(url)")
@@ -194,16 +213,20 @@ class MyDocument: NSDocument {
                 if let error = error { throw NSError(error: error) }
             }
 
-            // Save To writes a copy and leaves the document where it is
-            if saveOperation == .saveToOperation { return }
+            /* Let Cocoa do its bookkeeping (file URL and file identity,
+             * modification date, change count, title). Its write step is
+             * skipped, as the capsule has been written already (see writeSafely).
+             */
+            try await super.save(to: url, ofType: typeName, for: saveOperation)
 
-            // Update the document's capsule, title and save status
-            self.capsule = target
-            self.fileURL = url
-            self.fileModificationDate = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
-            self.windowForSheet?.title = url.deletingPathExtension().lastPathComponent
-            self.updateChangeCount(.changeCleared)
+            // Save To writes a copy and leaves the document where it is
+            if saveOperation != .saveToOperation { self.capsule = target }
         }
+    }
+
+    // The core writes capsules in place (see save(to:ofType:for:))
+    override func writeSafely(to url: URL, ofType typeName: String, for saveOperation: NSDocument.SaveOperationType) throws {
+
     }
 
     // Called by the controller when the core has finished saving a workspace

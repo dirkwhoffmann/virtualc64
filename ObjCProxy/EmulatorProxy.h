@@ -754,6 +754,7 @@ NSString *EventSlotName(EventSlot slot);
 @property (readonly) NSURL *startupUrl;
 @property (readonly) NSString *name;
 @property (readonly) BOOL isC64;
+@property (readonly) BOOL isReadOnly;
 
 @end
 

@@ -25,14 +25,14 @@ namespace retro::vault {
     using utl::IOError;
 
     /* A capsule is identified by its suffix alone: a directory named
-     * *.capsule. This never has to look inside and never has to stat.
+     * *.rcap. This never has to look inside and never has to stat.
      *
      * A directory carrying an extension is valid on every platform we build
      * for: it is the macOS bundle convention (.app, .rtfd), and Win32 forbids
      * only a *trailing* period, not an interior one.
      *
      * As with any other format here, this classifies without validating. A
-     * '.capsule' holding no manifest is reported as a capsule and then fails
+     * '.rcap' holding no manifest is reported as a capsule and then fails
      * to open with VM_NO_MANIFEST, which says more than "unknown file type"
      * would.
      */
@@ -134,7 +134,7 @@ namespace retro::vault {
         /* A capsule is a directory, and only a directory.
          *
          * about() classifies by the suffix alone, so anything at all can
-         * arrive here wearing a '.capsule'. The one case worth naming is a ZIP
+         * arrive here wearing a '.rcap'. The one case worth naming is a ZIP
          * archive: that was a supported backing until the format was reduced
          * to folders, and a machine left over from then is a file, not a
          * tree. Every path below assumes it can walk the root, so this is

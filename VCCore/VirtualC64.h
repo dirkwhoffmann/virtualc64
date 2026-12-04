@@ -16,6 +16,7 @@
 #include "VirtualC64Types.h"
 #include "CoreError.h"
 #include "Snapshot.h"
+#include "utl/types/UUID.h"
 #include <array>
 #include <functional>
 #include "FileSystems/CBM/FSTypes.h"
@@ -1917,6 +1918,31 @@ public:
      *  (SNAPSHOT_RESTORED). If the request failed, the message carries the exception.
      */
     void loadSnapshotAsync(const std::filesystem::path &path);
+
+    /** @brief  Loads a snapshot of the linked capsule asynchronously
+     *
+     *  @param  uuid    The snapshot's UUID in the capsule's manifest
+     *
+     *  Success and failure are both reported by the SNAPSHOT_RESTORED
+     *  message. The request fails if no capsule is linked or if the capsule
+     *  has no snapshot with this UUID.
+     */
+    void loadSnapshotAsync(const utl::UUID &uuid);
+
+    /** @brief  Links the machine to the capsule it belongs to
+     *
+     *  @param  capsule     The capsule
+     *
+     *  @note   The capsule must stay alive until it is unlinked or replaced
+     *          by another one. The RPC client (Silicium's Hub) is notified
+     *          whenever it is written, and may ask to restore one of its
+     *          snapshots.
+     */
+    void linkCapsule(retro::vault::CapsuleFile &capsule);
+
+    /** @brief  Unlinks the capsule (see linkCapsule)
+     */
+    void unlinkCapsule();
 
     /** @brief  Saves a snapshot to disk
      *

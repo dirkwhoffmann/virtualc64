@@ -17,6 +17,7 @@
 #include "StdioTransport.h"
 #include "TcpTransport.h"
 #include "HttpTransport.h"
+#include "json_fwd.h"
 
 namespace vc64 {
 
@@ -72,6 +73,33 @@ public:
 
     void send(const string &payload) override;
 
+
+    //
+    // Notifying the client
+    //
+
+    /* Besides answering requests, the server keeps its client informed with
+     * JSON-RPC notifications (requests without an id). Silicium's Hub
+     * launches the emulator with the server on the stdio transport and
+     * tracks the machine with them. Notifications are dropped while no client
+     * is connected. The current state is announced again on connection.
+     */
+
+public:
+
+    // Reports the execution state ("vmState")
+    void reportState();
+
+    /* Reports that the linked capsule has been written ("persist", followed
+     * by "capsuleChanged"). 'kind' is "workspace" or "snapshot". For a
+     * snapshot, 'uuid' names the snapshot that has been added.
+     */
+    void reportCapsuleChange(const string &kind, const string &uuid = "");
+
+private:
+
+    void notify(const string &method, const nlohmann::json &params);
+
 private:
 
 
@@ -80,6 +108,7 @@ private:
     //
 
     void didStart() override;
+    void didConnect() override;
     void didReceive(const string &payload) override;
     void didReceive(const struct httplib::Request &req, struct httplib::Response &res) override;
 
@@ -101,6 +130,16 @@ private:
 
     // Processes a received command, returning the response if one is available immediately
     optional<string> process(const string &payload, bool blocking);
+
+    /* Processes a notification of the client:
+     *
+     *   loadSnapshot <uuid>: Restores a snapshot of the linked capsule.
+     *   capsuleChanged:      Re-reads the manifest of the linked capsule.
+     *
+     * Returns false if the method is unknown to the core. Such notifications
+     * are left to the GUI, which receives all traffic (Msg::SRV_RECEIVE).
+     */
+    bool processNotification(const string &method, const nlohmann::json &params);
 
     // Executes a RetroShell command asynchroneously (non blocking)
     optional<string> execNonBlocking(const string &command, isize id);
