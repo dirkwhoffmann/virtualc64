@@ -27,6 +27,20 @@ struct Meta {
     string description {};
 };
 
+/* A screenshot stored in the capsule's screenshots folder. The file is named
+ * after the date the screenshot was taken (see CapsuleFile::addScreenshot),
+ * which keeps the folder readable in Finder. The UUID is what identifies the
+ * screenshot, so it stays the same if the file is renamed.
+ */
+struct ScreenshotInfo {
+
+    utl::UUID uuid;
+    string name;
+    time_t created = 0;
+    time_t modified = 0;
+    fs::path file;
+};
+
 struct Manifest {
 
     // The name of the manifest file inside a capsule
@@ -82,6 +96,9 @@ struct Manifest {
      */
     SnapshotPool snapshots;
 
+    // Screenshots, newest first (as the snapshots)
+    std::vector<ScreenshotInfo> screenshots;
+
 
     //
     // Initializing
@@ -100,6 +117,7 @@ struct Manifest {
 
     void dump(std::ostream &os) const;
     void dump(std::ostream &os, const SnapshotInfo &info) const;
+    void dump(std::ostream &os, const ScreenshotInfo &info) const;
 
 
     //
@@ -140,6 +158,21 @@ struct Manifest {
     bool removeSnapshot(isize nr) { return snapshots.remove(nr); }
     bool removeFirstSnapshot() { return snapshots.removeFirst(); }
     bool removeLastSnapshot() { return snapshots.removeLast(); }
+
+
+    //
+    // Managing screenshots
+    //
+
+    isize numScreenshots() const { return isize(screenshots.size()); }
+
+    ScreenshotInfo *lookupScreenshot(utl::UUID uuid);
+    const ScreenshotInfo *lookupScreenshot(utl::UUID uuid) const;
+
+    // Inserts a screenshot, keeping the list sorted by date (newest first)
+    void appendScreenshot(const ScreenshotInfo &info);
+
+    bool removeScreenshot(utl::UUID uuid);
 
 
     //

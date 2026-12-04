@@ -12,6 +12,7 @@
 #include "Manifest.h"
 #include "utl/io.h"
 #include "json.h"
+#include <algorithm>
 #include <ctime>
 #include <fstream>
 
@@ -109,6 +110,8 @@ Manifest::dump(std::ostream &os) const
 
     for (const auto &info : snapshots.get())
         dump(os, info);
+    for (const auto &info : screenshots)
+        dump(os, info);
 }
 
 void
@@ -126,6 +129,48 @@ Manifest::dump(std::ostream &os, const SnapshotInfo &info) const
     os << "    binary             : " << (info.binary.empty() ? "<none>" : info.binary.string()) << "\n";
 
     os << "}\n";
+}
+
+void
+Manifest::dump(std::ostream &os, const ScreenshotInfo &info) const
+{
+    os << "Screenshot {\n";
+
+    os << "    uuid             : " << info.uuid.toString() << "\n";
+    os << "    name             : " << info.name << "\n";
+    os << "    created          : " << info.created << "\n";
+    os << "    modified         : " << info.modified << "\n";
+    os << "    file             : " << (info.file.empty() ? "<none>" : info.file.string()) << "\n";
+
+    os << "}\n";
+}
+
+ScreenshotInfo *
+Manifest::lookupScreenshot(utl::UUID uuid)
+{
+    for (auto &info : screenshots) if (info.uuid == uuid) return &info;
+    return nullptr;
+}
+
+const ScreenshotInfo *
+Manifest::lookupScreenshot(utl::UUID uuid) const
+{
+    for (auto &info : screenshots) if (info.uuid == uuid) return &info;
+    return nullptr;
+}
+
+void
+Manifest::appendScreenshot(const ScreenshotInfo &info)
+{
+    auto it = std::find_if(screenshots.begin(), screenshots.end(),
+                           [&](const ScreenshotInfo &other) { return other.created < info.created; });
+    screenshots.insert(it, info);
+}
+
+bool
+Manifest::removeScreenshot(utl::UUID uuid)
+{
+    return std::erase_if(screenshots, [&](const ScreenshotInfo &info) { return info.uuid == uuid; }) > 0;
 }
 
 void
@@ -175,6 +220,18 @@ Manifest::load(std::istream &stream)
         snapshot.binary     = parse<string>(item, "binary", "");
 
         return snapshot;
+    };
+
+    auto parseScreenshot = [&](const json &item) -> ScreenshotInfo {
+
+        ScreenshotInfo screenshot {};
+        screenshot.uuid     = parse<string>(item, "uuid");
+        screenshot.name     = parse<string>(item, "name", "");
+        screenshot.created  = parse<time_t>(item, "created");
+        screenshot.modified = parse<time_t>(item, "modified", screenshot.created);
+        screenshot.file     = parse<string>(item, "file");
+
+        return screenshot;
     };
 
     json data;
@@ -253,6 +310,38 @@ Manifest::load(std::istream &stream)
                 snapshots.insert(snapshot);
             }
         }
+
+        if (data.contains("screenshots") && !data["screenshots"].is_null()) {
+            for (const auto &item : data["screenshots"]) {
+
+                ScreenshotInfo screenshot {};
+
+                try {
+
+                    screenshot = parseScreenshot(item);
+
+                } catch (const std::exception &e) {
+
+                    printf("Skipping malformed screenshot entry: %s\n", e.what());
+                    continue;
+                }
+
+                if (screenshot.file.empty()) {
+                    printf("Skipping screenshot %s: no file.\n", screenshot.uuid.toString().c_str());
+                    continue;
+                }
+                if (screenshot.uuid.isZero()) {
+                    printf("Skipping screenshot: nil uuid.\n");
+                    continue;
+                }
+                if (lookupScreenshot(screenshot.uuid)) {
+                    printf("Skipping screenshot %s: duplicate uuid.\n", screenshot.uuid.toString().c_str());
+                    continue;
+                }
+
+                appendScreenshot(screenshot);
+            }
+        }
     } catch (const std::exception &e) {
         throw utl::IOError(utl::IOError::JSON_ERROR, e.what());
     }
@@ -272,6 +361,18 @@ Manifest::save(fs::path path) const
         data["modified"]   = snapshot.modified;
         data["binary"]     = snapshot.binary.string();
         data["screenshot"] = snapshot.screenshot.string();
+
+        return data;
+    };
+
+    auto screenshotToJson = [](const ScreenshotInfo &screenshot) {
+        json data;
+
+        data["uuid"]       = screenshot.uuid.toString();
+        data["name"]       = screenshot.name;
+        data["created"]    = screenshot.created;
+        data["modified"]   = screenshot.modified;
+        data["file"]       = screenshot.file.string();
 
         return data;
     };
@@ -313,6 +414,14 @@ Manifest::save(fs::path path) const
     }
     if (!array.empty()) {
         data["snapshots"] = array;
+    }
+
+    json shots = json::array();
+    for (const auto &screenshot : screenshots) {
+        shots.push_back(screenshotToJson(screenshot));
+    }
+    if (!shots.empty()) {
+        data["screenshots"] = shots;
     }
 
     // Write to disk

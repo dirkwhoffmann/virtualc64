@@ -16,7 +16,10 @@
 #include "utl/chrono.h"
 #include "utl/io.h"
 #include "utl/support.h"
+#include <chrono>
+#include <ctime>
 #include <format>
+#include <fstream>
 #include <set>
 
 namespace retro::vault {
@@ -213,12 +216,115 @@ namespace retro::vault {
         }
     }
 
+    // File types the screenshots folder may contain
+    static bool
+    isScreenshotFile(const fs::path &path)
+    {
+        static const std::set<string> types = { ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".gif", ".bmp" };
+        return types.contains(utl::lowercased(path.extension().string()));
+    }
+
+    fs::path
+    CapsuleFile::screenshotPath(const ScreenshotInfo &info) const
+    {
+        return root() / screenshotDir / info.file;
+    }
+
+    ScreenshotInfo
+    CapsuleFile::addScreenshot(const u8 *data, isize size, const string &extension)
+    {
+        if (isReadOnly()) throw ImageError(ImageError::VM_READ_ONLY);
+
+        const auto folder = root() / screenshotDir;
+        const auto now = std::time(nullptr);
+
+        std::error_code ec;
+        fs::create_directories(folder, ec);
+        if (ec) throw utl::IOError(utl::IOError::DIR_CANT_CREATE, folder);
+
+        // Name the file after the date (colons are not allowed in Finder)
+        char date[32];
+        const auto local = utl::Time::local(now);
+        std::strftime(date, sizeof(date), "%Y-%m-%d %H.%M.%S", &local);
+
+        const auto suffix = extension.empty() ? string("") : "." + extension;
+        fs::path file = string(date) + suffix;
+        for (isize nr = 2; fs::exists(folder / file, ec); nr++) {
+            file = std::format("{} ({}){}", date, nr, suffix);
+        }
+
+        // Write the image
+        {
+            std::ofstream stream(folder / file, std::ios::binary);
+            if (!stream.is_open()) throw utl::IOError(utl::IOError::FILE_CANT_WRITE, folder / file);
+            stream.write((const char *)data, std::streamsize(size));
+            if (!stream) throw utl::IOError(utl::IOError::FILE_CANT_WRITE, folder / file);
+        }
+
+        // List it in the manifest
+        ScreenshotInfo info {
+            .uuid = utl::UUID::v4(),
+            .name = "",
+            .created = now,
+            .modified = now,
+            .file = file
+        };
+        // The new screenshot is the newest, also among those of the same second
+        manifest.screenshots.insert(manifest.screenshots.begin(), info);
+        persist();
+
+        return info;
+    }
+
+    void
+    CapsuleFile::removeScreenshot(utl::UUID uuid)
+    {
+        if (isReadOnly()) throw ImageError(ImageError::VM_READ_ONLY);
+
+        if (auto *info = manifest.lookupScreenshot(uuid)) {
+
+            /* Delete the file first. A file without an entry would be listed
+             * again by the next persist() (see tidyUp).
+             */
+            std::error_code ec;
+            fs::remove(screenshotPath(*info), ec);
+            if (ec) throw utl::IOError(utl::IOError::FILE_CANT_WRITE, screenshotPath(*info));
+
+            manifest.removeScreenshot(uuid);
+            persist();
+        }
+    }
+
+    void
+    CapsuleFile::copyScreenshots(const CapsuleFile &source)
+    {
+        if (isReadOnly()) throw ImageError(ImageError::VM_READ_ONLY);
+
+        const auto &list = source.getManifest().screenshots;
+        if (list.empty()) return;
+
+        const auto to = root() / screenshotDir;
+        fs::create_directories(to);
+
+        for (const auto &info : list) {
+
+            fs::copy_file(source.screenshotPath(info), to / info.file, fs::copy_options::overwrite_existing);
+            // Replace an entry describing the same screenshot or the same file
+            std::erase_if(manifest.screenshots, [&](const ScreenshotInfo &other) {
+                return other.uuid == info.uuid || other.file == info.file;
+            });
+            manifest.appendScreenshot(info);
+        }
+        persist();
+    }
+
     void
     CapsuleFile::tidyUp()
     {
         std::error_code ec;
         const auto workspace = root() / workspaceDir;
         const auto snapshots = root() / snapshotDir;
+        const auto screenshots = root() / screenshotDir;
 
         auto present = [&](const fs::path &base, const fs::path &file) {
 
@@ -261,6 +367,53 @@ namespace retro::vault {
 
             logmsg(LOG_WARN, "Dropping missing startup script '%s'.\n", manifest.startup.string().c_str());
             manifest.startup.clear();
+        }
+
+        // Remove screenshots with a missing file
+        std::erase_if(manifest.screenshots, [&](const ScreenshotInfo &info) {
+
+            if (present(screenshots, info.file)) return false;
+
+            logmsg(LOG_WARN, "Dropping screenshot %s: '%s' is missing.\n",
+                     info.uuid.toString().c_str(), info.file.string().c_str());
+            return true;
+        });
+
+        /* List the images in the screenshots folder the manifest doesn't know
+         * about. Older versions stored screenshots without listing them, and
+         * users may drop in images themselves. Unlike unreferenced snapshot
+         * files, these are kept: an image is useful without an entry.
+         */
+        if (fs::is_directory(screenshots, ec)) {
+
+            std::set<fs::path> listed;
+            for (const auto &info : manifest.screenshots) listed.insert(info.file);
+
+            for (const auto &entry : fs::directory_iterator(screenshots, ec)) {
+
+                if (!entry.is_regular_file() || !isScreenshotFile(entry.path())) continue;
+
+                const auto file = entry.path().filename();
+                if (listed.contains(file)) continue;
+
+                // Date the screenshot by the file's modification time
+                auto created = std::time(nullptr);
+                if (auto ftime = fs::last_write_time(entry.path(), ec); !ec) {
+
+                    auto sys = std::chrono::system_clock::now() + (ftime - fs::file_time_type::clock::now());
+                    created = std::chrono::system_clock::to_time_t(
+                        std::chrono::time_point_cast<std::chrono::system_clock::duration>(sys));
+                }
+
+                logmsg(LOG_INFO, "Adding unlisted screenshot '%s'.\n", file.string().c_str());
+                manifest.appendScreenshot({
+                    .uuid = utl::UUID::v4(),
+                    .name = "",
+                    .created = created,
+                    .modified = created,
+                    .file = file
+                });
+            }
         }
 
         // Remove orphaned snapshot binaries

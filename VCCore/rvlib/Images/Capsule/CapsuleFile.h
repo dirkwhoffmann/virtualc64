@@ -27,7 +27,7 @@ namespace retro::vault {
  *   |- capsule.json
  *   |- workspace (folder)
  *   |- snapshots (folder)
- *   |- screenshots (folder, not listed in the manifest)
+ *   |- screenshots (folder)
  *
  * A capsule is a directory named *.rcap, and nothing else -- it is its own root().
  * Opening one costs nothing, persist() writes the manifest in place, and the
@@ -160,6 +160,30 @@ class CapsuleFile : public AnyImage {
 
     // True if another process has updated the manifest in the file tree
     bool isOutdated() const;
+
+
+    //
+    // Managing screenshots
+    //
+
+  public:
+
+    // Returns the location of a screenshot file
+    fs::path screenshotPath(const ScreenshotInfo &info) const;
+
+    /* Stores an encoded image (e.g., a PNG file) in the screenshots folder
+     * and lists it in the manifest. The file is named after the current date
+     * and time (e.g., "2026-12-03 15.44.00.png"). Screenshots taken within
+     * the same second get a number ("2026-12-03 15.44.00 (2).png").
+     * 'extension' is the file extension without the dot.
+     */
+    ScreenshotInfo addScreenshot(const u8 *data, isize size, const string &extension);
+
+    // Deletes a screenshot file and removes it from the manifest
+    void removeScreenshot(utl::UUID uuid);
+
+    // Copies the screenshots of another capsule into this one (UUIDs are kept)
+    void copyScreenshots(const CapsuleFile &source);
 
 private:
 
