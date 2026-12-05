@@ -349,6 +349,9 @@ protected:
     long parseNum(const Arguments &argv, const string &key, long fallback) const;
 
     u16 parseAddr(const string &argv) const;
+
+    // Parses a CRC32 checksum, which is always hexadecimal ("9E4253EC", "0x..." or "$...")
+    u32 parseCRC32(const string &argv) const;
     u16 parseAddr(const string &argv, long fallback) const;
     u16 parseAddr(const Arguments &argv, const string &key) const;
     u16 parseAddr(const Arguments &argv, const string &key, long fallback) const;

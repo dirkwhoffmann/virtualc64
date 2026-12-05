@@ -341,19 +341,18 @@ C64::_didReset(bool hard)
 void
 C64::initialize()
 {
-    auto load = [&](const fs::path &path) {
+    // Installs the Roms the user defaults name by checksum (see loadRomCRC32)
+    for (auto key : { "BASIC_CRC", "CHAR_CRC", "KERNAL_CRC", "VC1541_CRC" }) {
 
-        logmsg(LOG_RUN, "Trying to load Rom from %s...\n", path.string().c_str());
+        auto crc = Emulator::defaults.getRaw(key);
+        if (crc == "") continue;
 
-        try { loadRom(path); } catch (std::exception& e) {
+        logmsg(LOG_RUN, "Trying to load Rom with CRC32 %s...\n", crc.c_str());
+
+        try { loadRomCRC32(u32(std::stoul(crc, nullptr, 16))); } catch (std::exception& e) {
             logmsg(LOG_WARN, "Error: %s\n", e.what());
         }
-    };
-
-    if (auto path = Emulator::defaults.getRaw("BASIC_PATH");  path != "") load(path);
-    if (auto path = Emulator::defaults.getRaw("CHAR_PATH");   path != "") load(path);
-    if (auto path = Emulator::defaults.getRaw("KERNAL_PATH"); path != "") load(path);
-    if (auto path = Emulator::defaults.getRaw("VC1541_PATH"); path != "") load(path);
+    }
 
     CoreComponent::initialize();
 }
@@ -1748,12 +1747,18 @@ C64::writeWorkspace(const fs::path &path)
         }
     };
 
-    auto exportRom = [&](RomType type, string name) {
+    /* Roms are stored under their checksum and installed by checksum, which
+     * lets the config script name the Rom it needs.
+     */
+    auto exportRom = [&](RomType type) {
 
         if (hasRom(type)) {
 
-            saveRom(type, path / name);
-            ss << "try mem load rom " << name << "\n";
+            auto crc = romCRC32(type);
+            auto file = romFileName(crc);
+            fs::create_directories(path / file.parent_path());
+            saveRom(type, path / file);
+            ss << "try mem load rom crc=" << std::format("{:08X}", crc) << "\n";
         }
     };
 
@@ -1778,10 +1783,10 @@ C64::writeWorkspace(const fs::path &path)
 
     // Export ROMs
     ss << "\n# ROMs\n\n";
-    exportRom(RomType::C64_BASIC, "basic.rom");
-    exportRom(RomType::C64_KERNAL, "kernal.rom");
-    exportRom(RomType::C64_CHAR, "char.rom");
-    exportRom(RomType::C64_VC1541, "vc1541.rom");
+    exportRom(RomType::C64_BASIC);
+    exportRom(RomType::C64_KERNAL);
+    exportRom(RomType::C64_CHAR);
+    exportRom(RomType::C64_VC1541);
 
     // Export media
     ss << "\n# Floppy disks\n\n";
@@ -2429,6 +2434,35 @@ C64::saveRom(RomType type, const fs::path &path)
         default:
             fatalError;
     }
+}
+
+fs::path
+C64::romFileName(u32 crc)
+{
+    return fs::path("roms") / std::format("{:08x}.rom", crc);
+}
+
+fs::path
+C64::locateRom(u32 crc) const
+{
+    // Look in the roms folder of the current search path
+    auto path = host.makeAbsolute(romFileName(crc));
+    if (fs::exists(path)) return path;
+
+    // Look among the Roms located by the Rom manager
+    auto &manager = retro::vault::RomManager::shared();
+    if (auto found = manager.getRomCRC32(crc)) return *found;
+
+    // Name the missing Rom as precisely as possible
+    auto traits = manager.resolveCRC32(crc);
+    auto name = std::format("CRC32 {:08X}", crc);
+    throw CoreError(CoreError::ROM_NOT_FOUND, traits ? string(traits->title) + " (" + name + ")" : name);
+}
+
+void
+C64::loadRomCRC32(u32 crc)
+{
+    loadRom(locateRom(crc));
 }
 
 void 

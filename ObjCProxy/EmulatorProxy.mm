@@ -13,6 +13,7 @@
 #import "Drive.h"
 // #import "Images/DiskImage.h"
 #import "Media/RomFile.h"
+#import "Roms/RomManager.h"
 #import "Images/FloppyDiskImage.h"
 #import "Images/RVM/RVMFile.h"
 #import "FileSystems/CBM/FileSystem.h"
@@ -1968,6 +1969,16 @@ static NSString *padded(const string &dump, NSInteger pads)
 + (NSString *)keyForOption:(NSInteger)opt
 {
     return @(OptEnum::key(Opt(opt)));
+}
+
++ (void)addRomFolder:(NSURL *)url
+{
+    retro::vault::RomManager::shared().addFolder([url fileSystemRepresentation]);
+}
+
++ (NSInteger)scanRomFolders
+{
+    return retro::vault::RomManager::shared().scanFolders();
 }
 
 @synthesize audioPort;

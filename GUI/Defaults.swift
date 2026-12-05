@@ -16,17 +16,7 @@ import Carbon.HIToolbox
 @MainActor
 extension DefaultsProxy {
     
-    func resetSearchPaths() {
-        
-        set("BASIC_PATH", UserDefaults.basicRomUrl!.path)
-        set("CHAR_PATH", UserDefaults.charRomUrl!.path)
-        set("KERNAL_PATH", UserDefaults.kernalRomUrl!.path)
-        set("VC1541_PATH", UserDefaults.vc1541RomUrl!.path)
-    }
-    
     func load(url: URL) throws {
-        
-        resetSearchPaths()
         
         let exc = ExceptionWrapper()
         load(url, exception: exc)
@@ -211,17 +201,74 @@ extension UserDefaults {
         
         return romUrl(name: String(format: "%08x", fingerprint) + ".rom")
     }
+
+    static func romUrl(crc32: UInt32) -> URL? {
+
+        return romUrl(fingerprint: Int(crc32))
+    }
+
+    // The user defaults keys naming the installed Roms by checksum
+    static let romKeys: [(RomType, String)] = [
+        (.C64_BASIC, "BASIC_CRC"), (.C64_CHAR, "CHAR_CRC"),
+        (.C64_KERNAL, "KERNAL_CRC"), (.C64_VC1541, "VC1541_CRC")
+    ]
+
+    /* Registers and scans the Rom library. The emulator looks up the Roms the
+     * user defaults name by checksum, so this must happen before the first
+     * emulator instance is created.
+     */
+    static func setupRomLibrary() {
+
+        struct Once { @MainActor static var done = false }
+        if Once.done { return }
+        Once.done = true
+
+        guard let folder = try? URL.appSupportFolder("Roms") else { return }
+
+        migrateLegacyRoms()
+        EmulatorProxy.addRomFolder(folder)
+        let count = EmulatorProxy.scanRomFolders()
+        loginfo(.lifetime, "Found \(count) Roms in \(folder.path)")
+    }
+
+    /* Older releases kept the installed Roms in basic.bin, char.bin,
+     * kernal.bin and vc1541.bin. They are moved into the library and
+     * referenced by checksum. (The old *_PATH keys vanish by themselves, as
+     * loading drops unknown keys.)
+     */
+    private static func migrateLegacyRoms() {
+
+        let fm = FileManager.default
+        let defaults = EmulatorProxy.defaults!
+        let legacy = ["BASIC_CRC": "basic.bin", "CHAR_CRC": "char.bin",
+                      "KERNAL_CRC": "kernal.bin", "VC1541_CRC": "vc1541.bin"]
+
+        for (_, key) in romKeys {
+
+            guard let name = legacy[key], let url = romUrl(name: name),
+                  let data = try? Data(contentsOf: url) else { continue }
+
+            let crc = data.crc32
+            guard let target = romUrl(crc32: crc) else { continue }
+
+            loginfo(.defaults, "Migrating \(url.path) to \(target.path)")
+            if fm.fileExists(atPath: target.path) {
+                try? fm.removeItem(at: url)
+            } else {
+                try? fm.moveItem(at: url, to: target)
+            }
+            if defaults.getString(key) == "" {
+                defaults.setKey(key, value: String(format: "%08X", crc))
+                defaults.save()
+            }
+        }
+    }
     
     static func mediaUrl(name: String) -> URL? {
         
         let folder = try? URL.appSupportFolder("Media")
         return folder?.appendingPathComponent(name)
     }
-    
-    static var basicRomUrl: URL? { return romUrl(name: "basic.bin") }
-    static var charRomUrl: URL? { return romUrl(name: "char.bin") }
-    static var kernalRomUrl: URL? { return romUrl(name: "kernal.bin") }
-    static var vc1541RomUrl: URL? { return romUrl(name: "vc1541.bin") }
 }
 
 //
@@ -686,56 +733,51 @@ extension Configuration {
 
     func loadRomUserDefaults() {
 
-        func load(_ url: URL?, type: RomType) {
-
-            guard let url = url else { return }
-            try? emu?.loadRom(type, url: url)
-        }
-        
         loginfo(.defaults)
 
-        if let emu = emu {
+        guard let emu = emu else { return }
+        let defaults = EmulatorProxy.defaults!
 
-            emu.suspend()
-            load(UserDefaults.basicRomUrl, type: .C64_BASIC)
-            load(UserDefaults.charRomUrl, type: .C64_CHAR)
-            load(UserDefaults.kernalRomUrl, type: .C64_KERNAL)
-            load(UserDefaults.vc1541RomUrl, type: .C64_VC1541)
-            emu.resume()
+        emu.suspend()
+        defer { emu.resume() }
+
+        for (type, key) in UserDefaults.romKeys {
+
+            guard let crc = UInt32(defaults.getString(key), radix: 16),
+                  let url = UserDefaults.romUrl(crc32: crc) else { continue }
+            try? emu.loadRom(type, url: url)
         }
     }
 
     func saveRomUserDefaults() throws {
-        
+
         loginfo(.defaults)
-        
-        var url: URL?
-        
-        func save(_ type: vc64.RomType) throws {
-            
-            if url == nil { throw AppError(what: "Failed to save ROM. Missing URL.") }
-            try? FileManager.default.removeItem(at: url!)
-            try emu?.saveRom(type, url: url!)
-        }
-        
-        if let emu = emu {
-            
-            emu.suspend()
-            
-            do {
-                url = UserDefaults.basicRomUrl;  try save(.C64_BASIC)
-                url = UserDefaults.charRomUrl;   try save(.C64_CHAR)
-                url = UserDefaults.kernalRomUrl; try save(.C64_KERNAL)
-                url = UserDefaults.vc1541RomUrl; try save(.C64_VC1541)
-                
-            } catch {
-                
-                emu.resume()
-                throw error
+
+        guard let emu = emu else { return }
+        let defaults = EmulatorProxy.defaults!
+
+        emu.suspend()
+        defer { emu.resume() }
+
+        // Roms are referenced by checksum and kept in the Rom library
+        var added = false
+        for (type, key) in UserDefaults.romKeys {
+
+            let crc = emu.c64.getRomTraits(type).crc
+            if crc == 0 { defaults.setKey(key, value: ""); continue }
+
+            guard let url = UserDefaults.romUrl(crc32: crc) else {
+                throw AppError(what: "Failed to save ROM. Missing URL.")
             }
-            
-            emu.resume()
+            if !FileManager.default.fileExists(atPath: url.path) {
+                try emu.saveRom(type, url: url)
+                added = true
+            }
+            defaults.setKey(key, value: String(format: "%08X", crc))
         }
+        if added { EmulatorProxy.scanRomFolders() }
+
+        defaults.save()
     }
 }
 

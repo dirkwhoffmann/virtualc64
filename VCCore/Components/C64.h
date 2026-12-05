@@ -820,6 +820,19 @@ public:
     void loadRom(const fs::path &path, RomType type);
     void loadRom(const RomFile &file);
 
+    /* Installs a Rom by checksum. The Rom is searched in the roms folder of
+     * the current search path (the workspace, when a workspace is loaded),
+     * then among the Roms the Rom manager has located on disk. Throws
+     * ROM_NOT_FOUND if neither has it.
+     */
+    void loadRomCRC32(u32 crc);
+
+    // Returns the file holding the Rom with the given checksum (see loadRomCRC32)
+    fs::path locateRom(u32 crc) const;
+
+    // Returns the name a Rom is stored under in a workspace ("roms/<crc32>.rom")
+    static fs::path romFileName(u32 crc);
+
     // Erases an installed Rom or all Roms
     void deleteRom(RomType type);
     void deleteRoms();

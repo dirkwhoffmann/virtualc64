@@ -63,6 +63,7 @@ struct CoreError : public utl::Error {
     static constexpr long ROM_KERNAL_MISSING    = 602; ///< No Kernal Rom installed
     static constexpr long ROM_DRIVE_MISSING     = 603; ///< No Floppy Drive Rom installed
     static constexpr long ROM_MEGA65_MISMATCH   = 604; ///< MEGA65 Roms have different version numbers
+    static constexpr long ROM_NOT_FOUND         = 605; ///< A Rom with the requested checksum is not available
     
     // Drives
     static constexpr long DRV_UNCONNECTED       = 700; ///< Floppy drive is not connected
@@ -105,6 +106,7 @@ struct CoreError : public utl::Error {
             case ROM_KERNAL_MISSING:    return "ROM_KERNAL_MISSING";
             case ROM_DRIVE_MISSING:     return "ROM_DRIVE_MISSING";
             case ROM_MEGA65_MISMATCH:   return "ROM_MEGA65_MISMATCH";
+            case ROM_NOT_FOUND:         return "ROM_NOT_FOUND";
 
             case DRV_UNCONNECTED:       return "DRV_UNCONNECTED";
             case DRV_NO_DISK:           return "DRV_NO_DISK";

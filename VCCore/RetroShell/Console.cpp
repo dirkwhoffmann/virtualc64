@@ -17,6 +17,8 @@
 #include "Emulator.h"
 #include "Option.h"
 #include "utl/io/Parser.h"
+#include <algorithm>
+#include <cctype>
 #include <istream>
 #include <sstream>
 #include <string>
@@ -808,6 +810,20 @@ Console::parseNum(const Arguments &argv, const string &token, long fallback) con
     return argv.contains(token) ? parseNum(argv.at(token)) : fallback;
 }
 
+u32
+Console::parseCRC32(const string &argv) const
+{
+    auto digits = argv;
+    if (digits.starts_with("0x") || digits.starts_with("0X")) digits.erase(0, 2);
+    else if (digits.starts_with("$")) digits.erase(0, 1);
+
+    bool valid = !digits.empty() && digits.size() <= 8 &&
+    std::all_of(digits.begin(), digits.end(), [](char c) { return std::isxdigit((unsigned char)c); });
+
+    if (!valid) throw utl::ParseError(utl::ParseError::PARSE_NUM_ERROR, argv);
+    return u32(std::stoul(digits, nullptr, 16));
+}
+
 u16
 Console::parseAddr(const string &argv) const
 {
@@ -1490,12 +1506,20 @@ Console::initCommanderCommands(RSCommand &root)
     root.add({
 
         .tokens = { cmd, "load", "rom" },
-        .chelp  = { "Installs a ROM image" },
-        .args   = { { .name = { "path", "File path" } } },
+        .chelp  = { "Installs a ROM image from a file or by checksum" },
+        .args   = {
+            { .name = { "path", "File path" }, .flags = rs::opt },
+            { .name = { "crc", "CRC32 checksum (hex)" }, .flags = rs::keyval | rs::opt }
+        },
         .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-            auto path = host.makeAbsolute(args.at("path"));
-            c64.loadRom(path);
+            if (args.contains("crc")) {
+                c64.loadRomCRC32(parseCRC32(args.at("crc")));
+            } else if (args.contains("path")) {
+                c64.loadRom(host.makeAbsolute(args.at("path")));
+            } else {
+                throw RSError(RSError::TOO_FEW_ARGUMENTS, "mem load rom");
+            }
         }
     });
 
@@ -1874,6 +1898,26 @@ Console::initCommanderCommands(RSCommand &root)
         .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
             datasette.rewind(parseNum(args.at("pos")));
+        }
+    });
+
+    root.add({
+
+        .tokens = { cmd, "play" },
+        .chelp  = { "Presses the play key" },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            datasette.pressPlay();
+        }
+    });
+
+    root.add({
+
+        .tokens = { cmd, "stop" },
+        .chelp  = { "Presses the stop key" },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            datasette.pressStop();
         }
     });
 

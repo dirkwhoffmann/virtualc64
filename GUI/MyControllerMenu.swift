@@ -246,7 +246,6 @@ extension MyController: NSMenuItemValidation {
         
         // Reset settings
         defaults.removeAll()
-        defaults.resetSearchPaths()
         defaults.save()
         
         // Apply new settings

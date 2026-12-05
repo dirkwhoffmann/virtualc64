@@ -195,10 +195,10 @@ Defaults::Defaults()
     setFallback(Opt::DBG_DEBUGCART,             0);
     setFallback(Opt::DBG_WATCHDOG,              0);
 
-    setFallback("BASIC_PATH", "");
-    setFallback("CHAR_PATH", "");
-    setFallback("KERNAL_PATH", "");
-    setFallback("VC1541_PATH", "");
+    setFallback("BASIC_CRC", "");
+    setFallback("CHAR_CRC", "");
+    setFallback("KERNAL_CRC", "");
+    setFallback("VC1541_CRC", "");
 }
 
 void

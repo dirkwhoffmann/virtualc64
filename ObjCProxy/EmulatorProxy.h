@@ -268,6 +268,11 @@ NSString *EventSlotName(EventSlot slot);
 // Returns the name of a configuration option (e.g., for error messages)
 + (NSString *)keyForOption:(NSInteger)opt;
 
+// Adds a folder to the Rom manager's search list
++ (void)addRomFolder:(NSURL *)url;
+// Rescans all Rom folders and returns the number of Roms located
++ (NSInteger)scanRomFolders;
+
 @end
 
 

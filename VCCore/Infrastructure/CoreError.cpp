@@ -122,6 +122,10 @@ CoreError::CoreError(long code, const string &s) : Error(code)
             set_msg("MEGA65 Roms have different version numbers.");
             break;
 
+        case ROM_NOT_FOUND:
+            set_msg("Rom not found: " + s);
+            break;
+
         case DRV_UNCONNECTED:
             set_msg("Floppy drive is not connected.");
             break;
