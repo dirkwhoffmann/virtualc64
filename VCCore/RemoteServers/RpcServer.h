@@ -90,11 +90,11 @@ public:
     // Reports the execution state ("vmState")
     void reportState();
 
-    /* Reports that the linked capsule has been written ("persist", followed
-     * by "capsuleChanged"). 'kind' is "workspace" or "snapshot". For a
+    /* Reports that the linked RVM has been written ("persist", followed
+     * by "rvmChanged"). 'kind' is "workspace" or "snapshot". For a
      * snapshot, 'uuid' names the snapshot that has been added.
      */
-    void reportCapsuleChange(const string &kind, const string &uuid = "");
+    void reportRVMChange(const string &kind, const string &uuid = "");
 
 private:
 
@@ -133,8 +133,8 @@ private:
 
     /* Processes a notification of the client:
      *
-     *   loadSnapshot <uuid>: Restores a snapshot of the linked capsule.
-     *   capsuleChanged:      Re-reads the manifest of the linked capsule.
+     *   loadSnapshot <uuid>: Restores a snapshot of the linked RVM.
+     *   rvmChanged:      Re-reads the manifest of the linked RVM.
      *
      * Returns false if the method is unknown to the core. Such notifications
      * are left to the GUI, which receives all traffic (Msg::SRV_RECEIVE).

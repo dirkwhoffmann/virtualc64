@@ -70,7 +70,7 @@
 
 namespace retro::vault {
 
-    class CapsuleFile;
+    class RVMFile;
 }
 
 namespace retro::vault::cbm {
@@ -224,10 +224,10 @@ private:
     typedef struct { Cycle trigger; i64 payload; } Alarm;
     std::vector<Alarm> alarms;
 
-    /* The capsule the machine is linked to (see linkCapsule). It is owned
+    /* The RVM the machine is linked to (see linkRVM). It is owned
      * by the GUI, which unlinks it before it lets go of it.
      */
-    retro::vault::CapsuleFile *linkedCapsule = nullptr;
+    retro::vault::RVMFile *linkedRVM = nullptr;
 
 
     //
@@ -687,18 +687,18 @@ private:
 
 
     //
-    // Linking a capsule
+    // Linking an RVM
     //
 
 public:
 
-    /* Tells the machine which capsule it belongs to. The capsule must stay
+    /* Tells the machine which RVM it belongs to. The RVM must stay
      * alive until it is unlinked or replaced by another one.
      */
-    void linkCapsule(retro::vault::CapsuleFile &capsule) { linkedCapsule = &capsule; }
-    void unlinkCapsule() { linkedCapsule = nullptr; }
+    void linkRVM(retro::vault::RVMFile &rvm) { linkedRVM = &rvm; }
+    void unlinkRVM() { linkedRVM = nullptr; }
 
-    /* Re-reads the manifest of the linked capsule. Called when another
+    /* Re-reads the manifest of the linked RVM. Called when another
      * process (Silicium's Hub) has rewritten it. Only the manifest is re-read,
      * as the Hub changes bookkeeping only. Files the manifest no longer
      * mentions are swept by the next persist().
@@ -707,10 +707,10 @@ public:
 
 private:
 
-    /* Tells the RPC client (Silicium's Hub) that a capsule has been written,
+    /* Tells the RPC client (Silicium's Hub) that an RVM has been written,
      * provided it is the linked one. The UUID names the added snapshot.
      */
-    void reportCapsuleChange(const retro::vault::CapsuleFile &capsule,
+    void reportRVMChange(const retro::vault::RVMFile &rvm,
                              const string &kind, const utl::UUID &uuid = {});
 
 
@@ -722,32 +722,32 @@ public:
 
     // Loads a workspace from a file
     void loadWorkspace(const fs::path &path);
-    void loadWorkspace(retro::vault::CapsuleFile &capsule);
+    void loadWorkspace(retro::vault::RVMFile &rvm);
 
     // Saves the current workspace to a file
     void saveWorkspace(const fs::path &path);
-    void saveWorkspace(retro::vault::CapsuleFile &capsule);
+    void saveWorkspace(retro::vault::RVMFile &rvm);
 
     /* Hibernates the machine: saves the workspace and/or a snapshot
-     * (including a screenshot) into a capsule and updates its manifest. The GUI
+     * (including a screenshot) into an RVM and updates its manifest. The GUI
      * is told with a WORKSPACE_SAVED and a SNAPSHOT_SAVED message as soon as
      * the respective part is done, and with a HIBERNATED message at the end.
      */
     void hibernate(const fs::path &path, bool snapshot, bool workspace);
-    void hibernate(retro::vault::CapsuleFile &capsule, bool snapshot, bool workspace);
+    void hibernate(retro::vault::RVMFile &rvm, bool snapshot, bool workspace);
 
 private:
 
     // Writes the workspace into a folder
     void writeWorkspace(const fs::path &path);
 
-    // Replaces the workspace of a capsule and notes it in the manifest
-    void updateWorkspace(retro::vault::CapsuleFile &capsule);
+    // Replaces the workspace of an RVM and notes it in the manifest
+    void updateWorkspace(retro::vault::RVMFile &rvm);
 
-    /* Adds a snapshot, including a screenshot, to a capsule and notes it in
+    /* Adds a snapshot, including a screenshot, to an RVM and notes it in
      * the manifest. Returns the UUID of the new snapshot.
      */
-    utl::UUID updateSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor);
+    utl::UUID updateSnapshot(retro::vault::RVMFile &rvm, Compressor compressor);
 
 public:
 
@@ -766,7 +766,7 @@ public:
     std::unique_ptr<Snapshot> takeSnapshotNew(Compressor compressor, isize delay = 0, bool repeat = false);
     Snapshot *takeSnapshot(Compressor compressor, isize delay = 0, bool repeat = false);
 
-    // Loads a snapshot from a file, or from the linked capsule
+    // Loads a snapshot from a file, or from the linked RVM
     void loadSnapshot(const fs::path &path);
     void loadSnapshot(const Snapshot &file);
     void loadSnapshot(const utl::UUID &uuid);
@@ -774,8 +774,8 @@ public:
     // Saves a snapshot to a file
     void saveSnapshot(const fs::path &path, Compressor compressor);
 
-    // Saves a snapshot into a capsule and updates its manifest (see hibernate)
-    void saveSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor);
+    // Saves a snapshot into an RVM and updates its manifest (see hibernate)
+    void saveSnapshot(retro::vault::RVMFile &rvm, Compressor compressor);
 
 private:
 

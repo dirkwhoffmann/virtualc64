@@ -21,7 +21,7 @@
 #include <functional>
 #include "FileSystems/CBM/FSTypes.h"
 
-namespace retro::vault { class CapsuleFile; }
+namespace retro::vault { class RVMFile; }
 
 namespace vc64 {
 
@@ -1869,22 +1869,22 @@ public:
      */
     void saveWorkspaceAsync(const std::filesystem::path &path) const;
 
-    /** @brief  Loads, saves, or asynchronously saves the workspace of a capsule
+    /** @brief  Loads, saves, or asynchronously saves the workspace of an RVM
      *
-     *  These work on the workspace folder of a capsule that is already open.
+     *  These work on the workspace folder of an RVM that is already open.
      *  Saving replaces the workspace, notes its preview image in the manifest
-     *  and persists the capsule. As with hibernateAsync, the object is used on
+     *  and persists the RVM. As with hibernateAsync, the object is used on
      *  the emulator thread and must stay alive, and untouched, until the
      *  WORKSPACE_SAVED message has arrived.
      *
-     *  @throw Error if the capsule cannot be read or written, or if its content
+     *  @throw Error if the RVM cannot be read or written, or if its content
      *  is invalid (synchronous versions).
      */
-    void loadWorkspace(retro::vault::CapsuleFile &capsule);
-    /// Saves the workspace into a capsule that is already open (see loadWorkspace()).
-    void saveWorkspace(retro::vault::CapsuleFile &capsule) const;
+    void loadWorkspace(retro::vault::RVMFile &rvm);
+    /// Saves the workspace into an RVM that is already open (see loadWorkspace()).
+    void saveWorkspace(retro::vault::RVMFile &rvm) const;
     /// Asynchronous version of saveWorkspace(): queues the request and returns at once.
-    void saveWorkspaceAsync(retro::vault::CapsuleFile &capsule) const;
+    void saveWorkspaceAsync(retro::vault::RVMFile &rvm) const;
 
     /** @brief  Takes a snapshot
      *
@@ -1919,30 +1919,30 @@ public:
      */
     void loadSnapshotAsync(const std::filesystem::path &path);
 
-    /** @brief  Loads a snapshot of the linked capsule asynchronously
+    /** @brief  Loads a snapshot of the linked RVM asynchronously
      *
-     *  @param  uuid    The snapshot's UUID in the capsule's manifest
+     *  @param  uuid    The snapshot's UUID in the RVM's manifest
      *
      *  Success and failure are both reported by the SNAPSHOT_RESTORED
-     *  message. The request fails if no capsule is linked or if the capsule
+     *  message. The request fails if no RVM is linked or if the RVM
      *  has no snapshot with this UUID.
      */
     void loadSnapshotAsync(const utl::UUID &uuid);
 
-    /** @brief  Links the machine to the capsule it belongs to
+    /** @brief  Links the machine to the RVM it belongs to
      *
-     *  @param  capsule     The capsule
+     *  @param  rvm     The RVM
      *
-     *  @note   The capsule must stay alive until it is unlinked or replaced
+     *  @note   The RVM must stay alive until it is unlinked or replaced
      *          by another one. The RPC client (Silicium's Hub) is notified
      *          whenever it is written, and may ask to restore one of its
      *          snapshots.
      */
-    void linkCapsule(retro::vault::CapsuleFile &capsule);
+    void linkRVM(retro::vault::RVMFile &rvm);
 
-    /** @brief  Unlinks the capsule (see linkCapsule)
+    /** @brief  Unlinks the RVM (see linkRVM)
      */
-    void unlinkCapsule();
+    void unlinkRVM();
 
     /** @brief  Saves a snapshot to disk
      *
@@ -1965,28 +1965,28 @@ public:
      */
     void saveSnapshotAsync(const std::filesystem::path &path, utl::Compressor compressor) const;
 
-    /** @brief  Saves a snapshot, including a screenshot, into a capsule
+    /** @brief  Saves a snapshot, including a screenshot, into an RVM
      *
-     *  Works on a capsule that is already open: the snapshot is added to its
-     *  manifest, and the capsule is persisted. As with hibernateAsync, the
+     *  Works on an RVM that is already open: the snapshot is added to its
+     *  manifest, and the RVM is persisted. As with hibernateAsync, the
      *  object is used on the emulator thread by the asynchronous version and
      *  must stay alive, and untouched, until the SNAPSHOT_SAVED message has
      *  arrived.
      *
-     *  @throw Error if the capsule cannot be read or written, or if its content
+     *  @throw Error if the RVM cannot be read or written, or if its content
      *  is invalid (synchronous versions).
      */
-    void saveSnapshot(retro::vault::CapsuleFile &capsule, utl::Compressor compressor) const;
+    void saveSnapshot(retro::vault::RVMFile &rvm, utl::Compressor compressor) const;
     /// Asynchronous version of saveSnapshot(): queues the request and returns at once.
-    void saveSnapshotAsync(retro::vault::CapsuleFile &capsule, utl::Compressor compressor) const;
+    void saveSnapshotAsync(retro::vault::RVMFile &rvm, utl::Compressor compressor) const;
 
     /** @brief  Hibernates the machine into a virtual machine bundle
      *
      *  Saves the workspace (if workspace is true) and a snapshot including a
-     *  screenshot (if snapshot is true) into the capsule, and updates its
+     *  screenshot (if snapshot is true) into the RVM, and updates its
      *  manifest.
      *
-     *  @param  path        Path of the capsule
+     *  @param  path        Path of the RVM
      *  @param  snapshot    Save a snapshot
      *  @param  workspace   Save the workspace
      */
@@ -2001,19 +2001,19 @@ public:
      */
     void hibernateAsync(const std::filesystem::path &path, bool snapshot, bool workspace) const;
 
-    /** @brief  Hibernates the machine into a capsule that is already open
+    /** @brief  Hibernates the machine into an RVM that is already open
      *
      *  Works like the versions that take a path, but updates and persists the
      *  given object, so its manifest is current afterwards. The asynchronous
      *  version uses the object on the emulator thread: it must stay alive
      *  and must not be touched until the HIBERNATED message has arrived.
      *
-     *  @throw Error if the capsule cannot be read or written, or if its content
+     *  @throw Error if the RVM cannot be read or written, or if its content
      *  is invalid (synchronous versions).
      */
-    void hibernate(retro::vault::CapsuleFile &capsule, bool snapshot, bool workspace) const;
+    void hibernate(retro::vault::RVMFile &rvm, bool snapshot, bool workspace) const;
     /// Asynchronous version of hibernate(): queues the request and returns at once.
-    void hibernateAsync(retro::vault::CapsuleFile &capsule, bool snapshot, bool workspace) const;
+    void hibernateAsync(retro::vault::RVMFile &rvm, bool snapshot, bool workspace) const;
 
 
     /// @}

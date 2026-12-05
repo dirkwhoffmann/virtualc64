@@ -23,14 +23,14 @@ class MyDocumentController: NSDocumentController {
 
         loginfo(.lifetime, "makeDocument(withContentsOf: \(url), ofType: \(typeName)")
 
-        if typeName != UTType.capsule.identifier {
+        if typeName != UTType.rvm.identifier {
 
             // For media files and workspaces, attach the file to a new untitled document
-            doc = try super.makeUntitledDocument(ofType: UTType.capsule.identifier)
+            doc = try super.makeUntitledDocument(ofType: UTType.rvm.identifier)
 
         } else {
 
-            // For capsules, follow the standard procedure
+            // For RVMs, follow the standard procedure
             doc = try super.makeDocument(withContentsOf: url, ofType: typeName)
         }
 

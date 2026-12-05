@@ -170,14 +170,14 @@
 			<key>CFBundleTypeIconSystemGenerated</key>
 			<true/>
 			<key>CFBundleTypeName</key>
-			<string>CAPSULE</string>
+			<string>Retro Virtual Machine</string>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSHandlerRank</key>
 			<string>Default</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>de.dirkwhoffmann.capsule</string>
+				<string>de.dirkwhoffmann.rvm</string>
 			</array>
 			<key>NSDocumentClass</key>
 			<string>$(PRODUCT_MODULE_NAME).MyDocument</string>
@@ -492,14 +492,14 @@
 				<string>com.apple.package</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>Retro Capsule</string>
+			<string>Retro Virtual Machine</string>
 			<key>UTTypeIdentifier</key>
-			<string>de.dirkwhoffmann.capsule</string>
+			<string>de.dirkwhoffmann.rvm</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>
 				<array>
-					<string>rcap</string>
+					<string>rvm</string>
 				</array>
 			</dict>
 		</dict>

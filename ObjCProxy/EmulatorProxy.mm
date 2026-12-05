@@ -14,7 +14,7 @@
 // #import "Images/DiskImage.h"
 #import "Media/RomFile.h"
 #import "Images/FloppyDiskImage.h"
-#import "Images/Capsule/CapsuleFile.h"
+#import "Images/RVM/RVMFile.h"
 #import "FileSystems/CBM/FileSystem.h"
 #import "Texture.h"
 #import "MediaError.h"
@@ -1432,14 +1432,14 @@ static NSString *padded(const string &dump, NSInteger pads)
 
 
 //
-// Capsule
+// RVM
 //
 
-@implementation CapsuleProxy
+@implementation RVMProxy
 
-- (retro::vault::CapsuleFile *)capsule
+- (retro::vault::RVMFile *)rvm
 {
-    return (retro::vault::CapsuleFile *)obj;
+    return (retro::vault::RVMFile *)obj;
 }
 
 + (instancetype)createWithUrl:(NSURL *)url name:(NSString *)name exception:(ExceptionWrapper *)ex
@@ -1448,14 +1448,14 @@ static NSString *padded(const string &dump, NSInteger pads)
 
     try {
 
-        auto capsule = std::make_unique<CapsuleFile>(CapsuleFile::Create, [url fileSystemRepresentation]);
+        auto rvm = std::make_unique<RVMFile>(RVMFile::Create, [url fileSystemRepresentation]);
 
-        auto &manifest = capsule->getManifest();
+        auto &manifest = rvm->getManifest();
         manifest.name = [name UTF8String];
         manifest.platform = Platform::C64;
-        capsule->persist();
+        rvm->persist();
 
-        return [[self alloc] initWith:capsule.release()];
+        return [[self alloc] initWith:rvm.release()];
 
     } catch (const std::exception &error) { [ex save:error]; }
     return nil;
@@ -1467,8 +1467,8 @@ static NSString *padded(const string &dump, NSInteger pads)
 
     try {
 
-        auto capsule = std::make_unique<CapsuleFile>(CapsuleFile::Open, [url fileSystemRepresentation]);
-        return [[self alloc] initWith:capsule.release()];
+        auto rvm = std::make_unique<RVMFile>(RVMFile::Open, [url fileSystemRepresentation]);
+        return [[self alloc] initWith:rvm.release()];
 
     } catch (const std::exception &error) { [ex save:error]; }
     return nil;
@@ -1476,42 +1476,42 @@ static NSString *padded(const string &dump, NSInteger pads)
 
 - (void)dealloc
 {
-    delete [self capsule];
+    delete [self rvm];
 }
 
 - (NSURL *)url
 {
-    return [NSURL fileURLWithPath:@([self capsule]->getSourcePath().c_str())];
+    return [NSURL fileURLWithPath:@([self rvm]->getSourcePath().c_str())];
 }
 
 - (NSURL *)workspaceUrl
 {
-    auto path = [self capsule]->root() / retro::vault::CapsuleFile::workspaceDir;
+    auto path = [self rvm]->root() / retro::vault::RVMFile::workspaceDir;
     return [NSURL fileURLWithPath:@(path.c_str())];
 }
 
 - (NSURL *)startupUrl
 {
-    auto &startup = [self capsule]->getManifest().startup;
+    auto &startup = [self rvm]->getManifest().startup;
     if (startup.empty()) return nil;
 
-    auto path = [self capsule]->root() / retro::vault::CapsuleFile::workspaceDir / startup;
+    auto path = [self rvm]->root() / retro::vault::RVMFile::workspaceDir / startup;
     return [NSURL fileURLWithPath:@(path.c_str())];
 }
 
 - (NSString *)name
 {
-    return @([self capsule]->getManifest().name.c_str());
+    return @([self rvm]->getManifest().name.c_str());
 }
 
 - (BOOL)isC64
 {
-    return [self capsule]->getManifest().isC64();
+    return [self rvm]->getManifest().isC64();
 }
 
 - (BOOL)isReadOnly
 {
-    return [self capsule]->isReadOnly();
+    return [self rvm]->isReadOnly();
 }
 
 @end
@@ -1924,18 +1924,18 @@ static NSString *padded(const string &dump, NSInteger pads)
     [self c64]->saveWorkspaceAsync([url fileSystemRepresentation]);
 }
 
-- (void)loadWorkspaceFromCapsule:(CapsuleProxy *)capsule exception:(ExceptionWrapper *)ex
+- (void)loadWorkspaceFromRVM:(RVMProxy *)rvm exception:(ExceptionWrapper *)ex
 {
-    try { [self c64]->loadWorkspace(*(retro::vault::CapsuleFile *)capsule->obj); }
+    try { [self c64]->loadWorkspace(*(retro::vault::RVMFile *)rvm->obj); }
     catch (std::exception &stdex) { [ex save:stdex]; }
 }
 
-- (void)saveWorkspaceAsyncToCapsule:(CapsuleProxy *)capsule
+- (void)saveWorkspaceAsyncToRVM:(RVMProxy *)rvm
 {
-    /* The capsule is used on the emulator thread. The caller keeps the proxy
+    /* The RVM is used on the emulator thread. The caller keeps the proxy
      * alive until the WORKSPACE_SAVED message has arrived.
      */
-    [self c64]->saveWorkspaceAsync(*(retro::vault::CapsuleFile *)capsule->obj);
+    [self c64]->saveWorkspaceAsync(*(retro::vault::RVMFile *)rvm->obj);
 }
 
 - (void)saveSnapshotAsync:(NSURL *)url compressor:(Compressor)c

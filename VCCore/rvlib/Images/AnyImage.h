@@ -25,12 +25,12 @@ namespace retro::vault {
  * It holds only what every image has: a location on disk, a type and format it
  * can name itself by, and the ability to write itself back. Deliberately *not*
  * a byte buffer -- most images are one, and those derive from BinaryImage,
- * which adds the buffer and everything that reads it. A capsule is the case that
+ * which adds the buffer and everything that reads it. An RVM is the case that
  * forced the distinction: it is a directory tree, and a folder-backed one has
  * no byte stream at all, so inheriting getSize(), byteView() or writeToFile()
  * would only have given it members that answer for data it does not have.
  *
- * Hashable stays here because identity is universal -- a capsule hashes its
+ * Hashable stays here because identity is universal -- an RVM hashes its
  * manifest. Dumpable does not: a hex dump is a statement about bytes, so it
  * belongs to BinaryImage.
  */
@@ -111,7 +111,7 @@ public:
      *
      * Pure, because what "writing back" means is exactly what differs between
      * an image that is a buffer and one that is a tree: BinaryImage dumps its
-     * bytes, CapsuleFile packs its root folder (see CapsuleFile::persist).
+     * bytes, RVMFile packs its root folder (see RVMFile::persist).
      */
     virtual void save() = 0;
 };

@@ -78,7 +78,7 @@ class DropZone: Layer {
         inUse[3] = emu.expansionport.cartridgeAttached()
         inUse[4] = emu.datasette.info.hasTape
         
-        if ["VC64", "CAPSULE"].contains(url.pathExtension.uppercased()) {
+        if ["VC64", "RVM"].contains(url.pathExtension.uppercased()) {
             
             enabled = [false, false, false, false, false]
             
@@ -214,7 +214,7 @@ class DropZone: Layer {
                     fatalError()
                 }
                 
-            } else if url.pathExtension.lowercased() == "rcap" {
+            } else if url.pathExtension.lowercased() == "rvm" {
 
                 NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { _, _, error in
                     if let error = error { self.controller.showAlert(.cantOpen(url: url), error: error, async: true) }

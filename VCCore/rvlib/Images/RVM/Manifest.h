@@ -18,7 +18,7 @@ namespace retro::vault {
 /* Editorial information about a preinstalled showcase machine: who made the
  * production and what it is. It describes the showcase, not the virtual
  * machine, so it is absent on ordinary machines -- cloning a showcase drops it
- * (see CapsuleFile::init(CloneTag)), and that is precisely what turns the copy
+ * (see RVMFile::init(CloneTag)), and that is precisely what turns the copy
  * into a standard VM.
  */
 struct Meta {
@@ -27,8 +27,8 @@ struct Meta {
     string description {};
 };
 
-/* A screenshot stored in the capsule's screenshots folder. The file is named
- * after the date the screenshot was taken (see CapsuleFile::addScreenshot),
+/* A screenshot stored in the RVM's screenshots folder. The file is named
+ * after the date the screenshot was taken (see RVMFile::addScreenshot),
  * which keeps the folder readable in Finder. The UUID is what identifies the
  * screenshot, so it stays the same if the file is renamed.
  */
@@ -43,13 +43,13 @@ struct ScreenshotInfo {
 
 struct Manifest {
 
-    // The name of the manifest file inside a capsule
-    static constexpr auto fileName = "capsule.json";
+    // The name of the manifest file inside an RVM
+    static constexpr auto fileName = "manifest.json";
 
     /* Value of the 'format' field. A JSON file is a manifest only if it
      * carries this marker, which tells it apart from any other JSON file.
      */
-    static constexpr auto formatId = "retro-capsule";
+    static constexpr auto formatId = "retro-virtual-machine";
 
     // General
     utl::UUID uuid {};
@@ -59,7 +59,7 @@ struct Manifest {
     time_t created = 0;
     time_t modified = 0;
 
-    /* Counts writes to the capsule. Bumped by every persist().
+    /* Counts writes to the RVM. Bumped by every persist().
      *
      * Silicium and a running SiC64 instance work on the same root folder but
      * hold their own copy of this manifest, so either can be looking at data
@@ -129,7 +129,7 @@ struct Manifest {
 
     /* Preinstalled showcases are exactly the machines carrying editorial data,
      * so this is derived from the meta entry rather than tracked separately.
-     * Cloning drops that entry (see CapsuleFile::init(CloneTag)), which is what
+     * Cloning drops that entry (see RVMFile::init(CloneTag)), which is what
      * makes the copy an ordinary machine -- with nothing else to keep in sync.
      */
     bool isPreinstalled() const { return meta.has_value(); }

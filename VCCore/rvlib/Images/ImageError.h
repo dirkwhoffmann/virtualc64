@@ -31,7 +31,7 @@ struct ImageError : public utl::Error {
     static constexpr long EXT_INCOMPATIBLE  = 31;
     static constexpr long EXT_CORRUPTED     = 32;
 
-    // Virtual machines (capsules)
+    // Virtual machines (RVMs)
     static constexpr long VM_NOT_FOUND         = 100;
     static constexpr long VM_CANT_OPEN         = 101;
     static constexpr long VM_CANT_RUN          = 102;
@@ -42,7 +42,7 @@ struct ImageError : public utl::Error {
     static constexpr long VM_SAME_UUID         = 107;
     static constexpr long VM_READ_ONLY         = 108;
     static constexpr long NO_CORE              = 109;
-    static constexpr long NO_CAPSULE           = 110;
+    static constexpr long NO_RVM           = 110;
     static constexpr long NO_WORKING_FOLDER    = 111;
     static constexpr long NO_WORKSPACE_FOLDER  = 112;
     static constexpr long NO_SNAPSHOT_FOLDER   = 113;
@@ -73,7 +73,7 @@ struct ImageError : public utl::Error {
             case VM_SAME_UUID:                return "VM_SAME_UUID";
             case VM_READ_ONLY:                return "VM_READ_ONLY";
             case NO_CORE:                     return "NO_CORE";
-            case NO_CAPSULE:                  return "NO_CAPSULE";
+            case NO_RVM:                  return "NO_RVM";
             case NO_WORKING_FOLDER:           return "NO_WORKING_FOLDER";
             case NO_WORKSPACE_FOLDER:         return "NO_WORKSPACE_FOLDER";
             case NO_SNAPSHOT_FOLDER:          return "NO_SNAPSHOT_FOLDER";

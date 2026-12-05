@@ -82,11 +82,11 @@ ImageError::ImageError(long code, const string &s) : utl::Error(code)
             set_msg("Missing emulator core.");
             break;
 
-        case NO_CAPSULE:
+        case NO_RVM:
             if (msg.empty()) {
-                set_msg("Capsule not found.");
+                set_msg("Virtual machine not found.");
             } else {
-                set_msg("Capsule not found: " + msg);
+                set_msg("Virtual machine not found: " + msg);
             }
             break;
 

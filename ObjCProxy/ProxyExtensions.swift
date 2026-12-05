@@ -45,35 +45,35 @@ extension C64Proxy {
         if let _ = exc.fault { throw AppError(exc) }
     }
 
-    func loadWorkspace(capsule: CapsuleProxy) throws {
+    func loadWorkspace(rvm: RVMProxy) throws {
 
         let exc = ExceptionWrapper()
-        loadWorkspace(fromCapsule: capsule, exception: exc)
+        loadWorkspace(fromRVM: rvm, exception: exc)
         if let _ = exc.fault { throw AppError(exc) }
     }
 }
 
-extension CapsuleProxy {
+extension RVMProxy {
 
-    // Creates a new capsule for a C64 on disk
-    static func create(url: URL, name: String) throws -> CapsuleProxy {
+    // Creates a new RVM for a C64 on disk
+    static func create(url: URL, name: String) throws -> RVMProxy {
 
         let exc = ExceptionWrapper()
-        let result = CapsuleProxy.create(with: url, name: name, exception: exc)
+        let result = RVMProxy.create(with: url, name: name, exception: exc)
         if let _ = exc.fault { throw AppError(exc) }
-        guard let capsule = result else { throw AppError(what: "Failed to create \(url.path).") }
-        return capsule
+        guard let rvm = result else { throw AppError(what: "Failed to create \(url.path).") }
+        return rvm
     }
 
-    // Opens an existing capsule, refusing those of other platforms
-    static func open(url: URL) throws -> CapsuleProxy {
+    // Opens an existing RVM, refusing those of other platforms
+    static func open(url: URL) throws -> RVMProxy {
 
         let exc = ExceptionWrapper()
-        let result = CapsuleProxy.open(with: url, exception: exc)
+        let result = RVMProxy.open(with: url, exception: exc)
         if let _ = exc.fault { throw AppError(exc) }
-        guard let capsule = result else { throw AppError(what: "Failed to open \(url.path).") }
-        if !capsule.isC64 { throw AppError(what: "\(url.lastPathComponent) does not contain a C64.") }
-        return capsule
+        guard let rvm = result else { throw AppError(what: "Failed to open \(url.path).") }
+        if !rvm.isC64 { throw AppError(what: "\(url.lastPathComponent) does not contain a C64.") }
+        return rvm
     }
 }
 

@@ -249,7 +249,7 @@ Manifest::load(std::istream &stream)
     try {
 
         if (parse<string>(data, "format") != formatId) {
-            throw utl::IOError(utl::IOError::JSON_ERROR, "Not a capsule manifest.");
+            throw utl::IOError(utl::IOError::JSON_ERROR, "Not an RVM manifest.");
         }
 
         uuid        = parse<string>(data, "uuid");

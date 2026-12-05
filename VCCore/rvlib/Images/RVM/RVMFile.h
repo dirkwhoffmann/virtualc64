@@ -16,27 +16,28 @@
 
 namespace retro::vault {
 
-/* This class represents a capsule. A capsule holds all assets of a virtual
- * machine, including configuration files, ROMs, media images, and snapshots.
+/* This class represents a virtual machine stored in the Retro Virtual Machine
+ * format (RVM). An RVM holds all assets of a virtual machine, including
+ * configuration files, ROMs, media images, and snapshots.
  * A central component is the manifest, a JSON document describing the other
  * files as well as the machine itself.
  *
- * Structure of a capsule:
+ * Structure of an RVM:
  *
- *  Capsule
- *   |- capsule.json
+ *  RVM
+ *   |- manifest.json
  *   |- workspace (folder)
  *   |- snapshots (folder)
  *   |- screenshots (folder)
  *
- * A capsule is a directory named *.rcap, and nothing else -- it is its own root().
+ * An RVM is a directory named *.rvm, and nothing else -- it is its own root().
  * Opening one costs nothing, persist() writes the manifest in place, and the
  * tree on disk is at all times the machine: there is no second copy of it to
  * unpack, repack, or lose in a crash.
  *
- * Earlier versions also stored a machine as a ZIP archive, so that a capsule
+ * Earlier versions also stored a machine as a ZIP archive, so that an RVM
  * would be a single file rather than a folder. Finder does that part on its
- * own now -- the apps' Info.plists declare the .rcap type as a package, and
+ * own now -- the apps' Info.plists declare the .rvm type as a package, and
  * utl::setPackageBit() marks the folder for Macs where it is not installed --
  * and the archive cost more than it was worth: root() had to unpack the whole
  * machine before a caller could read one file from it, and persist() repacked
@@ -44,7 +45,7 @@ namespace retro::vault {
  * the entire disk image.
  */
 
-class CapsuleFile : public AnyImage {
+class RVMFile : public AnyImage {
 
   public:
 
@@ -52,8 +53,8 @@ class CapsuleFile : public AnyImage {
     static constexpr auto snapshotDir = "snapshots";
     static constexpr auto screenshotDir = "screenshots";
 
-    // The suffix a capsule is named by
-    static constexpr auto suffix = ".rcap";
+    // The suffix an RVM is named by
+    static constexpr auto suffix = ".rvm";
 
   private:
 
@@ -75,19 +76,19 @@ class CapsuleFile : public AnyImage {
     static optional<ImageInfo> about(const fs::path &path);
 
     // Creates an object from scratch
-    CapsuleFile(CreateTag, const fs::path &path);
+    RVMFile(CreateTag, const fs::path &path);
 
     // Creates an object from an existing file
-    CapsuleFile(OpenTag, const fs::path &path);
+    RVMFile(OpenTag, const fs::path &path);
 
     // Creates an object from a copy of an existing file
-    CapsuleFile(CloneTag, const fs::path &path, const fs::path &clone);
+    RVMFile(CloneTag, const fs::path &path, const fs::path &clone);
 
     // Default constructor (defaults to Open)
-    CapsuleFile(const fs::path &path) : CapsuleFile(Open, path) { }
+    RVMFile(const fs::path &path) : RVMFile(Open, path) { }
 
-    CapsuleFile(const CapsuleFile&) = delete;
-    CapsuleFile& operator=(const CapsuleFile&) = delete;
+    RVMFile(const RVMFile&) = delete;
+    RVMFile& operator=(const RVMFile&) = delete;
 
     /* No destructor. The tree on disk is the machine, not a working copy of
      * it, so there is nothing to write back and nothing to clean up.
@@ -111,7 +112,7 @@ class CapsuleFile : public AnyImage {
     }
 
     ImageType type() const noexcept override { return ImageType::VM; }
-    ImageFormat format() const noexcept override { return ImageFormat::CAPSULE; }
+    ImageFormat format() const noexcept override { return ImageFormat::RVM; }
     std::vector<string> describeImage() const noexcept override;
     void save() override { persist(); }
 
@@ -122,7 +123,7 @@ class CapsuleFile : public AnyImage {
 
   public:
 
-    /* A capsule has no bytes in memory to hash, so its identity stands in: the
+    /* An RVM has no bytes in memory to hash, so its identity stands in: the
      * UUID says which machine, the generation which revision of it.
      */
     u64 hash(HashAlgorithm algorithm) const override;
@@ -146,10 +147,10 @@ class CapsuleFile : public AnyImage {
 
   public:
 
-    // Returns the path of the capsule on disk
+    // Returns the path of the RVM on disk
     const fs::path &getSourcePath() const { return path; }
 
-    // Returns the root of the capsule's file tree, which is the capsule itself
+    // Returns the root of the RVM's file tree, which is the RVM itself
     const fs::path &root() const { return path; }
 
     // Writes the manifest back to the file tree
@@ -182,8 +183,8 @@ class CapsuleFile : public AnyImage {
     // Deletes a screenshot file and removes it from the manifest
     void removeScreenshot(utl::UUID uuid);
 
-    // Copies the screenshots of another capsule into this one (UUIDs are kept)
-    void copyScreenshots(const CapsuleFile &source);
+    // Copies the screenshots of another RVM into this one (UUIDs are kept)
+    void copyScreenshots(const RVMFile &source);
 
 private:
 

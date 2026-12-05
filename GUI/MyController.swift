@@ -345,8 +345,8 @@ extension MyController {
 
                     switch url.pathExtension.lowercased() {
 
-                    case "rcap":
-                        do { try mydocument.loadCapsule() } catch {
+                    case "rvm":
+                        do { try mydocument.loadRVM() } catch {
                             showAlert(.cantOpen(url: url), error: error, async: true)
                         }
                     case "vc64":

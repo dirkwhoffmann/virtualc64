@@ -9,7 +9,7 @@
 
 #include "rvconfig.h"
 #include "rvbase.h"
-#include "CapsuleFile.h"
+#include "RVMFile.h"
 #include "Manifest.h"
 #include "Images/ImageTypes.h"
 #include "Images/ImageError.h"
@@ -27,30 +27,30 @@ namespace retro::vault {
     namespace fs = std::filesystem;
     using utl::IOError;
 
-    /* A capsule is identified by its suffix alone: a directory named
-     * *.rcap. This never has to look inside and never has to stat.
+    /* An RVM is identified by its suffix alone: a directory named
+     * *.rvm. This never has to look inside and never has to stat.
      *
      * A directory carrying an extension is valid on every platform we build
      * for: it is the macOS bundle convention (.app, .rtfd), and Win32 forbids
      * only a *trailing* period, not an interior one.
      *
      * As with any other format here, this classifies without validating. A
-     * '.rcap' holding no manifest is reported as a capsule and then fails
+     * '.rvm' holding no manifest is reported as an RVM and then fails
      * to open with VM_NO_MANIFEST, which says more than "unknown file type"
      * would.
      */
     optional<ImageInfo>
-    CapsuleFile::about(const fs::path &path)
+    RVMFile::about(const fs::path &path)
     {
         if (utl::lowercased(path.extension().string()) == suffix) {
-            return {{ ImageType::VM, ImageFormat::CAPSULE }};
+            return {{ ImageType::VM, ImageFormat::RVM }};
         }
 
         return {};
     }
 
     std::vector<string>
-    CapsuleFile::describeImage() const noexcept
+    RVMFile::describeImage() const noexcept
     {
         return {
             manifest.name.empty() ? "Virtual Machine" : manifest.name,
@@ -61,26 +61,26 @@ namespace retro::vault {
     }
 
     u64
-    CapsuleFile::hash(HashAlgorithm algorithm) const
+    RVMFile::hash(HashAlgorithm algorithm) const
     {
         const auto id = manifest.uuid.toString() + "@" + std::to_string(manifest.generation);
         return Hashable::hash((const u8 *)id.data(), isize(id.size()), algorithm);
     }
 
-    CapsuleFile::CapsuleFile(CreateTag, const fs::path &path) {
+    RVMFile::RVMFile(CreateTag, const fs::path &path) {
         init(Create, path);
     }
 
-    CapsuleFile::CapsuleFile(OpenTag, const fs::path &path) {
+    RVMFile::RVMFile(OpenTag, const fs::path &path) {
         init(Open, path);
     }
 
-    CapsuleFile::CapsuleFile(CloneTag, const fs::path &path, const fs::path &clone) {
+    RVMFile::RVMFile(CloneTag, const fs::path &path, const fs::path &clone) {
         init(Clone, path, clone);
     }
 
     void
-    CapsuleFile::init(CapsuleFile::CreateTag, const fs::path &path) {
+    RVMFile::init(RVMFile::CreateTag, const fs::path &path) {
 
         // The suffix is what every later reader classifies this machine by,
         // so it is not the caller's to get wrong
@@ -112,7 +112,7 @@ namespace retro::vault {
     }
 
     void
-    CapsuleFile::init(CapsuleFile::OpenTag, const fs::path &path) {
+    RVMFile::init(RVMFile::OpenTag, const fs::path &path) {
         this->path = path;
 
         std::error_code ec;
@@ -134,10 +134,10 @@ namespace retro::vault {
             throw ImageError(ImageError::VM_CANT_OPEN);
         }
 
-        /* A capsule is a directory, and only a directory.
+        /* An RVM is a directory, and only a directory.
          *
          * about() classifies by the suffix alone, so anything at all can
-         * arrive here wearing a '.rcap'. The one case worth naming is a ZIP
+         * arrive here wearing a '.rvm'. The one case worth naming is a ZIP
          * archive: that was a supported backing until the format was reduced
          * to folders, and a machine left over from then is a file, not a
          * tree. Every path below assumes it can walk the root, so this is
@@ -151,11 +151,11 @@ namespace retro::vault {
     }
 
     void
-    CapsuleFile::init(CloneTag, const fs::path &path, const fs::path &clonePath) {
-        // Open the source capsule
-        CapsuleFile src(path);
+    RVMFile::init(CloneTag, const fs::path &path, const fs::path &clonePath) {
+        // Open the source RVM
+        RVMFile src(path);
 
-        // Create this capsule. init(Create) settles the clone's suffix, so
+        // Create this RVM. init(Create) settles the clone's suffix, so
         // getSourcePath() -- not clonePath -- is the name it ends up under.
         init(Create, clonePath);
 
@@ -173,12 +173,12 @@ namespace retro::vault {
         manifest.meta.reset();
         manifest.readOnly = false;
 
-        // Write changes back to the capsule
+        // Write changes back to the RVM
         persist();
     }
 
     void
-    CapsuleFile::persist()
+    RVMFile::persist()
     {
         // Only proceed if we have write permission
         if (isReadOnly()) throw ImageError(ImageError::VM_READ_ONLY);
@@ -198,7 +198,7 @@ namespace retro::vault {
     }
 
     void
-    CapsuleFile::readManifest()
+    RVMFile::readManifest()
     {
         const auto file = root() / Manifest::fileName;
 
@@ -207,7 +207,7 @@ namespace retro::vault {
     }
 
     bool
-    CapsuleFile::isOutdated() const
+    RVMFile::isOutdated() const
     {
         try {
             return Manifest(root() / Manifest::fileName).generation > manifest.generation;
@@ -225,13 +225,13 @@ namespace retro::vault {
     }
 
     fs::path
-    CapsuleFile::screenshotPath(const ScreenshotInfo &info) const
+    RVMFile::screenshotPath(const ScreenshotInfo &info) const
     {
         return root() / screenshotDir / info.file;
     }
 
     ScreenshotInfo
-    CapsuleFile::addScreenshot(const u8 *data, isize size, const string &extension)
+    RVMFile::addScreenshot(const u8 *data, isize size, const string &extension)
     {
         if (isReadOnly()) throw ImageError(ImageError::VM_READ_ONLY);
 
@@ -277,7 +277,7 @@ namespace retro::vault {
     }
 
     void
-    CapsuleFile::removeScreenshot(utl::UUID uuid)
+    RVMFile::removeScreenshot(utl::UUID uuid)
     {
         if (isReadOnly()) throw ImageError(ImageError::VM_READ_ONLY);
 
@@ -296,7 +296,7 @@ namespace retro::vault {
     }
 
     void
-    CapsuleFile::copyScreenshots(const CapsuleFile &source)
+    RVMFile::copyScreenshots(const RVMFile &source)
     {
         if (isReadOnly()) throw ImageError(ImageError::VM_READ_ONLY);
 
@@ -319,7 +319,7 @@ namespace retro::vault {
     }
 
     void
-    CapsuleFile::tidyUp()
+    RVMFile::tidyUp()
     {
         std::error_code ec;
         const auto workspace = root() / workspaceDir;

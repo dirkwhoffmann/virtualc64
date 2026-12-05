@@ -9,7 +9,7 @@
 
 #pragma once
 
-#include "CapsuleTypes.h"
+#include "RVMTypes.h"
 #include "rvbase.h"
 #include "utl/types/UUID.h"
 

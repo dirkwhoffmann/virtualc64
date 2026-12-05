@@ -11,7 +11,7 @@ import UniformTypeIdentifiers
 
 extension UTType {
 
-    static let capsule = UTType("de.dirkwhoffmann.capsule")!
+    static let rvm = UTType("de.dirkwhoffmann.rvm")!
     static let workspace = UTType("de.dirkwhoffmann.retro.vc64")!
     static let snapshot = UTType("de.dirkwhoffmann.retro.vcsnap")!
     static let retrosh = UTType("de.dirkwhoffmann.retro.retrosh")!
@@ -42,8 +42,8 @@ class MyDocument: NSDocument {
     // Gateway to the core emulator
     var emu: EmulatorProxy?
 
-    // The capsule this document is stored in (nil if it has not been saved yet)
-    private(set) var capsule: CapsuleProxy?
+    // The RVM this document is stored in (nil if it has not been saved yet)
+    private(set) var rvm: RVMProxy?
 
     // Resumed when the core has finished saving a workspace
     private var workspaceSaved: CheckedContinuation<AppError?, Never>?
@@ -126,16 +126,16 @@ class MyDocument: NSDocument {
 
         loginfo(.media)
 
-        /* Only capsules are opened as documents. The workspace is loaded once
+        /* Only RVMs are opened as documents. The workspace is loaded once
          * the emulator has powered up (see MyController).
          */
-        if typeName == UTType.capsule.identifier {
+        if typeName == UTType.rvm.identifier {
 
             do {
-                let opened = try CapsuleProxy.open(url: url)
+                let opened = try RVMProxy.open(url: url)
 
                 // Documents are read on the main thread (concurrent reading is not enabled)
-                MainActor.assumeIsolated { capsule = opened }
+                MainActor.assumeIsolated { rvm = opened }
 
             } catch let error as AppError {
                 throw NSError(error: error)
@@ -148,8 +148,8 @@ class MyDocument: NSDocument {
         loginfo(.media)
 
         do {
-            capsule = try CapsuleProxy.open(url: url)
-            try loadCapsule()
+            rvm = try RVMProxy.open(url: url)
+            try loadRVM()
             fileModificationDate = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
 
         } catch let error as AppError {
@@ -163,13 +163,13 @@ class MyDocument: NSDocument {
     //
 
     /* Save (from the menu or the "save changes?" sheet) can't write into a
-     * read-only capsule. Ask for a new location instead, as Save As does.
+     * read-only RVM. Ask for a new location instead, as Save As does.
      */
     override func save(withDelegate delegate: Any?,
                        didSave didSaveSelector: Selector?,
                        contextInfo: UnsafeMutableRawPointer?) {
 
-        if capsule?.isReadOnly == true {
+        if rvm?.isReadOnly == true {
             runModalSavePanel(for: .saveAsOperation,
                               delegate: delegate,
                               didSave: didSaveSelector,
@@ -185,46 +185,46 @@ class MyDocument: NSDocument {
 
         loginfo(.media, "url = \(url)")
 
-        if typeName == UTType.capsule.identifier {
+        if typeName == UTType.rvm.identifier {
 
-            /* Write into the open capsule if it is the destination. Otherwise
+            /* Write into the open RVM if it is the destination. Otherwise
              * (first save, Save As, Save To), create a new one. Creating
              * replaces whatever is stored under the URL, which must never
-             * happen to the capsule that is currently in use.
+             * happen to the RVM that is currently in use.
              */
-            let target: CapsuleProxy
+            let target: RVMProxy
             do {
-                if let capsule = capsule, capsule.url.standardizedFileURL == url.standardizedFileURL {
-                    target = capsule
+                if let rvm = rvm, rvm.url.standardizedFileURL == url.standardizedFileURL {
+                    target = rvm
                 } else {
-                    target = try CapsuleProxy.create(url: url, name: url.deletingPathExtension().lastPathComponent)
+                    target = try RVMProxy.create(url: url, name: url.deletingPathExtension().lastPathComponent)
                 }
             } catch let error as AppError {
                 throw NSError(error: error)
             }
 
             // Save the workspace. The emulator thread does the work and uses
-            // the capsule until the core reports completion.
+            // the RVM until the core reports completion.
             if let emu = emu {
                 let error = await withCheckedContinuation { (continuation: CheckedContinuation<AppError?, Never>) in
                     workspaceSaved = continuation
-                    emu.c64.saveWorkspaceAsync(toCapsule: target)
+                    emu.c64.saveWorkspaceAsync(toRVM: target)
                 }
                 if let error = error { throw NSError(error: error) }
             }
 
             /* Let Cocoa do its bookkeeping (file URL and file identity,
              * modification date, change count, title). Its write step is
-             * skipped, as the capsule has been written already (see writeSafely).
+             * skipped, as the RVM has been written already (see writeSafely).
              */
             try await super.save(to: url, ofType: typeName, for: saveOperation)
 
             // Save To writes a copy and leaves the document where it is
-            if saveOperation != .saveToOperation { self.capsule = target }
+            if saveOperation != .saveToOperation { self.rvm = target }
         }
     }
 
-    // The core writes capsules in place (see save(to:ofType:for:))
+    // The core writes RVMs in place (see save(to:ofType:for:))
     override func writeSafely(to url: URL, ofType typeName: String, for saveOperation: NSDocument.SaveOperationType) throws {
 
     }
@@ -240,16 +240,16 @@ class MyDocument: NSDocument {
     // Handling workspaces
     //
 
-    // Loads the workspace stored in the document's capsule and runs its startup script
-    func loadCapsule() throws {
+    // Loads the workspace stored in the document's RVM and runs its startup script
+    func loadRVM() throws {
 
-        guard let capsule = capsule else { return }
+        guard let rvm = rvm else { return }
 
-        try emu?.c64.loadWorkspace(capsule: capsule)
-        noteMediaFiles(in: capsule.workspaceUrl)
+        try emu?.c64.loadWorkspace(rvm: rvm)
+        noteMediaFiles(in: rvm.workspaceUrl)
 
         // The script is queued behind the workspace script, so it runs on the loaded machine
-        if let script = capsule.startupUrl { try emu?.retroShell.executeScript(url: script) }
+        if let script = rvm.startupUrl { try emu?.retroShell.executeScript(url: script) }
     }
 
     // Imports a workspace bundle (.vc64) into this document
