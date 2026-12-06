@@ -140,6 +140,9 @@ class RVMFile : public AnyImage {
 
     bool isReadOnly() const { return manifest.isReadOnly(); }
 
+    // Throws VM_READ_ONLY if the RVM must not be written
+    void requireWritable() const;
+
 
     //
     // Accessing assets
@@ -185,6 +188,16 @@ class RVMFile : public AnyImage {
 
     // Copies the screenshots of another RVM into this one (UUIDs are kept)
     void copyScreenshots(const RVMFile &source);
+
+
+    //
+    // Managing snapshots
+    //
+
+  public:
+
+    // Copies the snapshots of another RVM into this one (UUIDs are kept)
+    void copySnapshots(const RVMFile &source);
 
 private:
 

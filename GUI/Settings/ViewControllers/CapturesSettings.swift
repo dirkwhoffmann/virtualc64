@@ -43,14 +43,14 @@ class CapturesSettingsViewController: SettingsViewController {
 
             snapshotsAutoDelete.state = .on
             snapshotHelp.stringValue =
-            "VirtualC64 stores up to \(MyDocument.maxSnapshots) snapshots. " +
+            "Each virtual machine stores up to \(MyDocument.maxSnapshots) snapshots. " +
             "The oldest is deleted automatically once the limit is reached."
 
         } else {
 
             snapshotsAutoDelete.state = .off
             snapshotHelp.stringValue =
-            "VirtualC64 stores up to \(MyDocument.maxSnapshots) snapshots. " +
+            "Each virtual machine stores up to \(MyDocument.maxSnapshots) snapshots. " +
             "Manual deletion is required to add another."
         }
 

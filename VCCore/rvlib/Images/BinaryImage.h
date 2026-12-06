@@ -184,6 +184,15 @@ public:
      */
     void saveAs(const fs::path &path);
 
+    /* Continues on top of another file that holds the image already, such as
+     * a copy written by copy(). Nothing is written. Modifications the old
+     * file does not have yet are given up there, as the new file holds them.
+     * The file must have the size of the image. Views taken before the call
+     * must not be used after it. Switching to the file the image already
+     * lives in does nothing.
+     */
+    void switchTo(const fs::path &path);
+
     /* Writes bytes [offset, offset + len), or the entire image, into a buffer,
      * to a stream or a file, compressed if a compressor is given.
      *

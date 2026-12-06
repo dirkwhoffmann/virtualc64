@@ -32,6 +32,13 @@ class SnapshotViewer: DialogController {
     var lastItem: Int { return numItems - 1 }
     var empty: Bool { return numItems == 0 }
 
+    // The snapshots of the document's RVM, oldest first
+    func snapshot(at index: Int) -> RVMSnapshot? {
+
+        let snapshots = myDocument.snapshots
+        return snapshots.indices.contains(index) ? snapshots[index] : nil
+    }
+
     // Remembers the emulator state
     var wasRunning = false
 
@@ -58,15 +65,14 @@ class SnapshotViewer: DialogController {
         moveDown.isEnabled = currentItem > 0
         nr.stringValue = "Snapshot \(currentItem + 1) / \(numItems)"
         
-        if let snapshot = myDocument.snapshots.element(at: currentItem) {
+        if let snapshot = snapshot(at: currentItem) {
             
-            let takenAt = snapshot.timeStamp
-            let compressed = snapshot.compressed ? "(\(snapshot.compressor))" : ""
+            let takenAt = time_t(snapshot.date.timeIntervalSince1970)
             let sizemb = Double(snapshot.size) / Double(MB)
             let rounded = Double(Int(sizemb * 100.0)) / 100.0
             
-            text1.stringValue = "\(rounded) MB " + compressed
-            text2.stringValue = "Taken at " + timeInfo(time: takenAt)
+            text1.stringValue = "\(rounded) MB"
+            text2.stringValue = "Taken at " + timeInfo(date: snapshot.date)
             text3.stringValue = Date.elapsed(time: takenAt)
 
         } else {
@@ -143,17 +149,24 @@ class SnapshotViewer: DialogController {
     
     @IBAction func trashAction(_ sender: NSButton!) {
         
-        myDocument.snapshots.remove(at: currentItem)
-        updateCarousel()
+        if let snapshot = snapshot(at: currentItem) {
+
+            do {
+                try myDocument.removeSnapshot(snapshot)
+            } catch {
+                parent.showAlert(.cantSaveSnapshot, error: error, window: window)
+            }
+        }
+        updateCarousel(goto: currentItem, animated: false)
     }
     
     @IBAction func revertAction(_ sender: NSButton!) {
         
         do {
-            try parent.restoreSnapshot(item: currentItem)
+            if let snapshot = snapshot(at: currentItem) { try myDocument.restoreSnapshot(snapshot) }
             hide()
         } catch {
-            NSSound.beep()
+            parent.showAlert(.cantRestore, error: error, window: window)
         }
 
         if wasRunning { try? emu?.runAsync() }
@@ -199,7 +212,7 @@ extension SnapshotViewer: @preconcurrency iCarouselDataSource, @preconcurrency i
         let w = h * 4 / 3
         let itemView = NSImageView(frame: CGRect(x: 0, y: 0, width: w, height: h))
         
-        itemView.image = myDocument.snapshots.element(at: index)?.previewImage?.roundCorners()
+        itemView.image = snapshot(at: index)?.previewImage?.roundCorners()
         
         /*
          itemView.wantsLayer = true
@@ -236,10 +249,10 @@ extension SnapshotViewer: NSFilePromiseProviderDelegate {
 
     func export(url: URL) {
 
-        if let snapshot = parent.mydocument.snapshots.element(at: currentItem) {
+        if let snapshot = snapshot(at: currentItem) {
 
             do {
-                try snapshot.writeToFile(url: url)
+                try FileManager.default.copyItem(at: snapshot.url, to: url)
             } catch {
                 parent.showAlert(.cantExport(url: url), error: error, async: true, window: window)
             }

@@ -1438,28 +1438,9 @@ static NSString *padded(const string &dump, NSInteger pads)
 
 @implementation RVMProxy
 
-- (retro::vault::RVMFile *)rvm
+- (RVMInfo *)info
 {
-    return (retro::vault::RVMFile *)obj;
-}
-
-+ (instancetype)createWithUrl:(NSURL *)url name:(NSString *)name exception:(ExceptionWrapper *)ex
-{
-    using namespace retro::vault;
-
-    try {
-
-        auto rvm = std::make_unique<RVMFile>(RVMFile::Create, [url fileSystemRepresentation]);
-
-        auto &manifest = rvm->getManifest();
-        manifest.name = [name UTF8String];
-        manifest.platform = Platform::C64;
-        rvm->persist();
-
-        return [[self alloc] initWith:rvm.release()];
-
-    } catch (const std::exception &error) { [ex save:error]; }
-    return nil;
+    return (RVMInfo *)obj;
 }
 
 + (instancetype)openWithUrl:(NSURL *)url exception:(ExceptionWrapper *)ex
@@ -1468,8 +1449,8 @@ static NSString *padded(const string &dump, NSInteger pads)
 
     try {
 
-        auto rvm = std::make_unique<RVMFile>(RVMFile::Open, [url fileSystemRepresentation]);
-        return [[self alloc] initWith:rvm.release()];
+        RVMFile rvm(RVMFile::Open, [url fileSystemRepresentation]);
+        return [[self alloc] initWith:new RVMInfo { rvm.root(), rvm.getManifest() }];
 
     } catch (const std::exception &error) { [ex save:error]; }
     return nil;
@@ -1477,130 +1458,122 @@ static NSString *padded(const string &dump, NSInteger pads)
 
 - (void)dealloc
 {
-    delete [self rvm];
+    delete [self info];
 }
 
 - (NSURL *)url
 {
-    return [NSURL fileURLWithPath:@([self rvm]->getSourcePath().c_str())];
+    return [NSURL fileURLWithPath:@([self info]->path.c_str())];
 }
 
 - (NSURL *)workspaceUrl
 {
-    auto path = [self rvm]->root() / retro::vault::RVMFile::workspaceDir;
+    auto path = [self info]->path / retro::vault::RVMFile::workspaceDir;
+    return [NSURL fileURLWithPath:@(path.c_str())];
+}
+
+- (NSURL *)screenshotUrl
+{
+    auto path = [self info]->path / retro::vault::RVMFile::screenshotDir;
     return [NSURL fileURLWithPath:@(path.c_str())];
 }
 
 - (NSURL *)startupUrl
 {
-    auto &startup = [self rvm]->getManifest().startup;
+    auto &startup = [self info]->manifest.startup;
     if (startup.empty()) return nil;
 
-    auto path = [self rvm]->root() / retro::vault::RVMFile::workspaceDir / startup;
+    auto path = [self info]->path / retro::vault::RVMFile::workspaceDir / startup;
     return [NSURL fileURLWithPath:@(path.c_str())];
 }
 
 - (NSString *)name
 {
-    return @([self rvm]->getManifest().name.c_str());
+    return @([self info]->manifest.name.c_str());
 }
 
 - (BOOL)isC64
 {
-    return [self rvm]->getManifest().isC64();
+    return [self info]->manifest.isC64();
 }
 
 - (BOOL)isReadOnly
 {
-    return [self rvm]->isReadOnly();
+    return [self info]->manifest.isReadOnly();
+}
+
+- (NSInteger)snapshotCount
+{
+    return [self info]->manifest.numSnapshots();
+}
+
+- (const retro::vault::SnapshotInfo *)snapshotInfo:(NSInteger)nr
+{
+    return [self info]->manifest.lookupSnapshot(isize(nr));
+}
+
+- (NSString *)snapshotUuid:(NSInteger)nr
+{
+    auto *info = [self snapshotInfo:nr];
+    return info ? @(info->uuid.toString().c_str()) : nil;
+}
+
+- (NSDate *)snapshotDate:(NSInteger)nr
+{
+    auto *info = [self snapshotInfo:nr];
+    return info ? [NSDate dateWithTimeIntervalSince1970:NSTimeInterval(info->created)] : nil;
+}
+
+- (NSURL *)snapshotUrl:(NSInteger)nr
+{
+    auto *info = [self snapshotInfo:nr];
+    if (!info) return nil;
+    auto path = [self info]->path / retro::vault::RVMFile::snapshotDir / info->binary;
+    return [NSURL fileURLWithPath:@(path.c_str())];
+}
+
+- (NSURL *)snapshotPreviewUrl:(NSInteger)nr
+{
+    auto *info = [self snapshotInfo:nr];
+    if (!info || info->screenshot.empty()) return nil;
+    auto path = [self info]->path / retro::vault::RVMFile::snapshotDir / info->screenshot;
+    return [NSURL fileURLWithPath:@(path.c_str())];
+}
+
+- (NSInteger)screenshotCount
+{
+    return [self info]->manifest.numScreenshots();
+}
+
+- (const retro::vault::ScreenshotInfo *)screenshotInfo:(NSInteger)nr
+{
+    auto &list = [self info]->manifest.screenshots;
+    return nr >= 0 && nr < NSInteger(list.size()) ? &list[nr] : nullptr;
+}
+
+- (NSString *)screenshotUuid:(NSInteger)nr
+{
+    auto *info = [self screenshotInfo:nr];
+    return info ? @(info->uuid.toString().c_str()) : nil;
+}
+
+- (NSDate *)screenshotDate:(NSInteger)nr
+{
+    auto *info = [self screenshotInfo:nr];
+    return info ? [NSDate dateWithTimeIntervalSince1970:NSTimeInterval(info->created)] : nil;
+}
+
+- (NSURL *)screenshotFileUrl:(NSInteger)nr
+{
+    auto *info = [self screenshotInfo:nr];
+    if (!info) return nil;
+    auto path = [self info]->path / retro::vault::RVMFile::screenshotDir / info->file;
+    return [NSURL fileURLWithPath:@(path.c_str())];
 }
 
 @end
 
 
-//
-// Snapshot
-//
-
-@implementation SnapshotProxy
-
-+ (instancetype)makeWithC64:(EmulatorProxy *)proxy compressor:(Compressor)c
-{
-    auto c64 = (VirtualC64 *)proxy->obj;
-    auto snap = c64->c64.takeSnapshot(c);
-
-    //Transfer ownership to ObjC via release
-    return [self make:snap.release()];
-}
-
-- (Snapshot *)file
-{
-    return (Snapshot *)obj;
-}
-
-- (NSInteger)size
-{
-    return [self file]->getSize();
-}
-
-- (u64)fnv
-{
-    return [self file]->fnv64();
-}
-
-- (Compressor)compressor
-{
-    return [self file]->compressor();
-}
-
-- (BOOL)compressed
-{
-    return [self file]->isCompressed();
-}
-
-- (u8 *)data
-{
-    return [self file]->getData()+ sizeof(SnapshotHeader);
-}
-
-- (NSImage *)previewImage
-{
-    // Return cached image (if any)
-    if (preview) { return preview; }
-
-    // Get dimensions and data
-    auto size = [self file]->previewImageSize();
-    auto data = (unsigned char *)[self file]->previewImageData();
-
-    // Create preview image
-    if (data) {
-
-        NSBitmapImageRep *rep = [[NSBitmapImageRep alloc]
-                                 initWithBitmapDataPlanes: &data
-                                 pixelsWide:size.first
-                                 pixelsHigh:size.second
-                                 bitsPerSample:8
-                                 samplesPerPixel:4
-                                 hasAlpha:true
-                                 isPlanar:false
-                                 colorSpaceName:NSCalibratedRGBColorSpace
-                                 bytesPerRow:4*size.first
-                                 bitsPerPixel:32];
-
-        preview = [[NSImage alloc] initWithSize:[rep size]];
-        [preview addRepresentation:rep];
-
-        // image.makeGlossy()
-    }
-    return preview;
-}
-
-- (time_t)timeStamp
-{
-    return [self file]->timestamp();
-}
-
-@end
 
 
 //
@@ -1875,27 +1848,6 @@ static NSString *padded(const string &dump, NSInteger pads)
     return [self getRomTraits:RomType::C64_VC1541];
 }
 
-- (SnapshotProxy *)takeSnapshot:(Compressor)compressor
-{
-    try {
-
-        auto snap = [self c64]->takeSnapshot(compressor);
-
-        //Transfer ownership to ObjC via release
-        return [SnapshotProxy make:snap.release()];
-
-    } catch (std::exception &stdex) {
-
-        return nil;
-    }
-}
-
-- (void)loadSnapshot:(SnapshotProxy *)proxy exception:(ExceptionWrapper *)ex
-{
-    try { [self c64]->loadSnapshot(*[proxy file]); }
-    catch (std::exception &stdex) { [ex save:stdex]; }
-}
-
 - (void)loadSnapshotFromUrl:(NSURL *)url exception:(ExceptionWrapper *)ex
 {
     try { [self c64]->loadSnapshot([url fileSystemRepresentation]); }
@@ -1914,34 +1866,63 @@ static NSString *padded(const string &dump, NSInteger pads)
     catch (std::exception &stdex) { [ex save:stdex]; }
 }
 
-- (void)saveWorkspace:(NSURL *)url exception:(ExceptionWrapper *)ex
+- (RVMProxy *)rvm
 {
-    try { [self c64]->saveWorkspace([url fileSystemRepresentation]); }
-    catch (std::exception &stdex) { [ex save:stdex]; }
+    auto info = [self c64]->getRVMInfo();
+    return info ? [[RVMProxy alloc] initWith:new RVMInfo(*info)] : nil;
 }
 
-- (void)saveWorkspaceAsync:(NSURL *)url
+- (void)loadRVM:(NSURL *)url snapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex
 {
-    [self c64]->saveWorkspaceAsync([url fileSystemRepresentation]);
+    try {
+        auto snapshot = uuid ? utl::UUID::fromString([uuid UTF8String]) : utl::UUID();
+        [self c64]->loadRVM([url fileSystemRepresentation], snapshot);
+    }
+    catch (const std::exception &error) { [ex save:error]; }
 }
 
-- (void)loadWorkspaceFromRVM:(RVMProxy *)rvm exception:(ExceptionWrapper *)ex
+- (void)saveRVMAsyncWorkspace:(BOOL)workspace snapshot:(BOOL)snapshot
 {
-    try { [self c64]->loadWorkspace(*(retro::vault::RVMFile *)rvm->obj); }
-    catch (std::exception &stdex) { [ex save:stdex]; }
+    [self c64]->saveRVMAsync(workspace, snapshot);
 }
 
-- (void)saveWorkspaceAsyncToRVM:(RVMProxy *)rvm
+- (void)saveRVMAsync:(NSURL *)url snapshot:(BOOL)snapshot
 {
-    /* The RVM is used on the emulator thread. The caller keeps the proxy
-     * alive until the WORKSPACE_SAVED message has arrived.
-     */
-    [self c64]->saveWorkspaceAsync(*(retro::vault::RVMFile *)rvm->obj);
+    [self c64]->saveRVMAsync([url fileSystemRepresentation], snapshot);
 }
 
-- (void)saveSnapshotAsync:(NSURL *)url compressor:(Compressor)c
+- (void)saveSnapshotAsync:(Compressor)c
 {
-    [self c64]->saveSnapshotAsync([url fileSystemRepresentation], c);
+    [self c64]->saveSnapshotAsync(c);
+}
+
+- (void)removeSnapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex
+{
+    try { [self c64]->removeSnapshot(utl::UUID::fromString([uuid UTF8String])); }
+    catch (const std::exception &error) { [ex save:error]; }
+}
+
++ (NSInteger)maxSnapshots
+{
+    return C64API::defaultSnapshotLimit();
+}
+
+- (NSString *)saveScreenshot:(NSData *)data extension:(NSString *)ext exception:(ExceptionWrapper *)ex
+{
+    try {
+
+        auto uuid = [self c64]->saveScreenshot((const u8 *)data.bytes, isize(data.length),
+                                               [ext UTF8String]);
+        return @(uuid.toString().c_str());
+
+    } catch (const std::exception &error) { [ex save:error]; }
+    return nil;
+}
+
+- (void)removeScreenshot:(NSString *)uuid exception:(ExceptionWrapper *)ex
+{
+    try { [self c64]->removeScreenshot(utl::UUID::fromString([uuid UTF8String])); }
+    catch (const std::exception &error) { [ex save:error]; }
 }
 
 - (BOOL)getMessage:(Message *)msg exception:(ExceptionWrapper *)ex

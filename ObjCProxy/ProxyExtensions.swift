@@ -10,13 +10,6 @@
 @MainActor
 extension C64Proxy {
 
-    func loadSnapshot(_ proxy: SnapshotProxy) throws {
-
-        let exc = ExceptionWrapper()
-        loadSnapshot(proxy, exception: exc)
-        if let _ = exc.fault { throw AppError(exc) }
-    }
-    
     func loadSnapshot(url: URL) throws {
 
         let exc = ExceptionWrapper()
@@ -37,33 +30,41 @@ extension C64Proxy {
         loadWorkspace(url, exception: exc)
         if let _ = exc.fault { throw AppError(exc) }
     }
-    
-    func saveWorkspace(url: URL) throws {
+
+    // Loads an RVM, which becomes the machine's RVM
+    func loadRVM(url: URL, snapshot: String? = nil) throws {
 
         let exc = ExceptionWrapper()
-        saveWorkspace(url, exception: exc)
+        loadRVM(url, snapshot: snapshot, exception: exc)
         if let _ = exc.fault { throw AppError(exc) }
     }
 
-    func loadWorkspace(rvm: RVMProxy) throws {
+    func removeSnapshot(uuid: String) throws {
 
         let exc = ExceptionWrapper()
-        loadWorkspace(fromRVM: rvm, exception: exc)
+        removeSnapshot(uuid, exception: exc)
+        if let _ = exc.fault { throw AppError(exc) }
+    }
+
+    // Stores an encoded image in the machine's RVM. Returns the screenshot's UUID.
+    @discardableResult
+    func saveScreenshot(data: Data, extension ext: String) throws -> String {
+
+        let exc = ExceptionWrapper()
+        let uuid = saveScreenshot(data, extension: ext, exception: exc)
+        if let _ = exc.fault { throw AppError(exc) }
+        return uuid ?? ""
+    }
+
+    func removeScreenshot(uuid: String) throws {
+
+        let exc = ExceptionWrapper()
+        removeScreenshot(uuid, exception: exc)
         if let _ = exc.fault { throw AppError(exc) }
     }
 }
 
 extension RVMProxy {
-
-    // Creates a new RVM for a C64 on disk
-    static func create(url: URL, name: String) throws -> RVMProxy {
-
-        let exc = ExceptionWrapper()
-        let result = RVMProxy.create(with: url, name: name, exception: exc)
-        if let _ = exc.fault { throw AppError(exc) }
-        guard let rvm = result else { throw AppError(what: "Failed to create \(url.path).") }
-        return rvm
-    }
 
     // Opens an existing RVM, refusing those of other platforms
     static func open(url: URL) throws -> RVMProxy {
@@ -75,6 +76,52 @@ extension RVMProxy {
         if !rvm.isC64 { throw AppError(what: "\(url.lastPathComponent) does not contain a C64.") }
         return rvm
     }
+
+    // The snapshots stored in the RVM, oldest first
+    var snapshots: [RVMSnapshot] {
+
+        var result: [RVMSnapshot] = []
+        for nr in (0..<snapshotCount).reversed() {
+            if let uuid = snapshotUuid(nr), let date = snapshotDate(nr), let url = snapshotUrl(nr) {
+                result.append(RVMSnapshot(uuid: uuid, date: date, url: url, previewUrl: snapshotPreviewUrl(nr)))
+            }
+        }
+        return result
+    }
+
+    // The screenshots stored in the RVM, oldest first
+    var screenshots: [RVMScreenshot] {
+
+        var result: [RVMScreenshot] = []
+        for nr in (0..<screenshotCount).reversed() {
+            if let uuid = screenshotUuid(nr), let date = screenshotDate(nr), let url = screenshotFileUrl(nr) {
+                result.append(RVMScreenshot(uuid: uuid, date: date, url: url))
+            }
+        }
+        return result
+    }
+}
+
+// A screenshot stored in an RVM
+struct RVMScreenshot {
+
+    let uuid: String
+    let date: Date
+    let url: URL
+}
+
+// A snapshot stored in an RVM
+struct RVMSnapshot {
+
+    let uuid: String
+    let date: Date
+    let url: URL
+    let previewUrl: URL?
+
+    // Size of the snapshot file in bytes
+    var size: Int { (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0 }
+
+    var previewImage: NSImage? { previewUrl.flatMap { NSImage(contentsOf: $0) } }
 }
 
 //

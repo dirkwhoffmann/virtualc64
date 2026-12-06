@@ -713,6 +713,60 @@ C64API::getRomTraits(RomType type) const
     return c64->getRomTraits(type);
 }
 
+std::optional<RVMInfo>
+C64API::getRVMInfo() const
+{
+    VC64_PUBLIC
+    std::optional<RVMInfo> result;
+    emu->call([&]{
+        if (auto *rvm = c64->getRVM()) result = RVMInfo { rvm->root(), rvm->getManifest() };
+    });
+    return result;
+}
+
+void
+C64API::loadRVM(const fs::path &path, const utl::UUID &snapshot)
+{
+    VC64_PUBLIC
+    emu->call([&]{ c64->loadRVM(path, snapshot); });
+}
+
+void
+C64API::saveRVM(bool workspace, bool snapshot) const
+{
+    VC64_PUBLIC_SUSPEND
+    c64->saveRVM(workspace, snapshot);
+}
+
+void
+C64API::saveRVMAsync(bool workspace, bool snapshot) const
+{
+    VC64_PUBLIC
+    emu->callAsync([this, workspace, snapshot]{
+        try { c64->saveRVM(workspace, snapshot); } catch (...) {
+            c64->msgQueue.put(Msg::HIBERNATED, std::current_exception());
+        }
+    });
+}
+
+void
+C64API::saveRVM(const fs::path &path, bool snapshot) const
+{
+    VC64_PUBLIC_SUSPEND
+    c64->saveRVM(path, snapshot);
+}
+
+void
+C64API::saveRVMAsync(const fs::path &path, bool snapshot) const
+{
+    VC64_PUBLIC
+    emu->callAsync([this, path, snapshot]{
+        try { c64->saveRVM(path, snapshot); } catch (...) {
+            c64->msgQueue.put(Msg::HIBERNATED, std::current_exception());
+        }
+    });
+}
+
 void
 C64API::loadWorkspace(const fs::path &path)
 {
@@ -722,59 +776,44 @@ C64API::loadWorkspace(const fs::path &path)
     });
 }
 
-void
-C64API::saveWorkspace(const fs::path &path) const
-{
-    VC64_PUBLIC_SUSPEND
-    c64->saveWorkspace(path);
-}
-
-void
-C64API::saveWorkspaceAsync(const fs::path &path) const
-{
-    VC64_PUBLIC
-    emu->put(Cmd::SAVE_WORKSPACE, path.string());
-}
-
-void
-C64API::loadWorkspace(retro::vault::RVMFile &rvm)
-{
-    VC64_PUBLIC
-    emu->call([&]{
-        c64->loadWorkspace(rvm);
-    });
-}
-
-void
-C64API::saveWorkspace(retro::vault::RVMFile &rvm) const
-{
-    VC64_PUBLIC_SUSPEND
-    c64->saveWorkspace(rvm);
-}
-
-void
-C64API::saveWorkspaceAsync(retro::vault::RVMFile &rvm) const
-{
-    VC64_PUBLIC
-    emu->put(Command(Cmd::SAVE_WORKSPACE, i64(0), i64(&rvm)));
-}
-
 std::unique_ptr<Snapshot>
-C64API::takeSnapshot(Compressor compressor, isize delay, bool repeat)
+C64API::takeSnapshot(Compressor compressor)
 {
     VC64_PUBLIC
 
     std::unique_ptr<Snapshot> result;
-    emu->call([&]{ result = c64->takeSnapshotNew(compressor, delay, repeat); });
+    emu->call([&]{ result = c64->takeSnapshot(compressor); });
     return result;
 }
 
+void
+C64API::scheduleSnapshot(Compressor compressor, isize delay, bool repeat)
+{
+    VC64_PUBLIC
+    emu->call([&]{ c64->scheduleSnapshot(compressor, delay, repeat); });
+}
+
+void
+C64API::cancelScheduledSnapshots()
+{
+    VC64_PUBLIC
+    emu->call([&]{ c64->cancelScheduledSnapshots(); });
+}
 
 void
 C64API::loadSnapshot(const Snapshot &snapshot)
 {
     VC64_PUBLIC
     emu->call([&]{ c64->loadSnapshot(snapshot); });
+}
+
+void
+C64API::loadSnapshot(const fs::path &path)
+{
+    VC64_PUBLIC
+    emu->call([&]{
+        c64->loadSnapshot(path);
+    });
 }
 
 void
@@ -792,83 +831,62 @@ C64API::loadSnapshotAsync(const utl::UUID &uuid)
 }
 
 void
-C64API::linkRVM(retro::vault::RVMFile &rvm)
-{
-    VC64_PUBLIC
-    emu->call([&]{ c64->linkRVM(rvm); });
-}
-
-void
-C64API::unlinkRVM()
-{
-    VC64_PUBLIC
-    emu->call([&]{ c64->unlinkRVM(); });
-}
-
-void
-C64API::loadSnapshot(const fs::path &path)
-{
-    VC64_PUBLIC
-    emu->call([&]{
-        c64->loadSnapshot(path);
-    });
-}
-
-void
 C64API::saveSnapshot(const fs::path &path, Compressor compressor) const
 {
     VC64_PUBLIC_SUSPEND
     c64->saveSnapshot(path, compressor);
-
 }
 
 void
-C64API::saveSnapshotAsync(const fs::path &path, Compressor compressor) const
+C64API::saveSnapshotAsync(Compressor compressor) const
 {
     VC64_PUBLIC
-    emu->put(Command(Cmd::SAVE_SNAPSHOT, i64(compressor)), path.string());
+    emu->put(Command(Cmd::SAVE_SNAPSHOT, i64(compressor)));
 }
 
 void
-C64API::saveSnapshot(retro::vault::RVMFile &rvm, Compressor compressor) const
-{
-    VC64_PUBLIC_SUSPEND
-    c64->saveSnapshot(rvm, compressor);
-}
-
-void
-C64API::saveSnapshotAsync(retro::vault::RVMFile &rvm, Compressor compressor) const
+C64API::removeSnapshot(const utl::UUID &uuid)
 {
     VC64_PUBLIC
-    emu->put(Command(Cmd::SAVE_SNAPSHOT, i64(compressor), i64(&rvm)));
+    emu->call([&]{ c64->removeSnapshot(uuid); });
 }
 
-void
-C64API::hibernate(const fs::path &path, bool snapshot, bool workspace) const
+isize
+C64API::defaultSnapshotLimit()
 {
-    VC64_PUBLIC_SUSPEND
-    c64->hibernate(path, snapshot, workspace);
+    return C64::defaultSnapshotLimit;
 }
 
-void
-C64API::hibernateAsync(const fs::path &path, bool snapshot, bool workspace) const
-{
-    VC64_PUBLIC
-    emu->put(Command(Cmd::HIBERNATE, i64(snapshot) | i64(workspace) << 1), path.string());
-}
-
-void
-C64API::hibernate(retro::vault::RVMFile &rvm, bool snapshot, bool workspace) const
-{
-    VC64_PUBLIC_SUSPEND
-    c64->hibernate(rvm, snapshot, workspace);
-}
-
-void
-C64API::hibernateAsync(retro::vault::RVMFile &rvm, bool snapshot, bool workspace) const
+isize
+C64API::getSnapshotLimit() const
 {
     VC64_PUBLIC
-    emu->put(Command(Cmd::HIBERNATE, i64(snapshot) | i64(workspace) << 1, i64(&rvm)));
+    isize result = 0;
+    emu->call([&]{ result = c64->getSnapshotLimit(); });
+    return result;
+}
+
+void
+C64API::setSnapshotLimit(isize limit)
+{
+    VC64_PUBLIC
+    emu->call([&]{ c64->setSnapshotLimit(limit); });
+}
+
+utl::UUID
+C64API::saveScreenshot(const u8 *data, isize size, const string &extension)
+{
+    VC64_PUBLIC
+    utl::UUID result;
+    emu->call([&]{ result = c64->saveScreenshot(data, size, extension); });
+    return result;
+}
+
+void
+C64API::removeScreenshot(const utl::UUID &uuid)
+{
+    VC64_PUBLIC
+    emu->call([&]{ c64->removeScreenshot(uuid); });
 }
 
 void

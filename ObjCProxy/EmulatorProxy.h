@@ -64,7 +64,6 @@ NS_SWIFT_UI_ACTOR
 @class RetroShellProxy;
 @class RS232Proxy;
 @class SIDProxy;
-@class SnapshotProxy;
 @class UserPortProxy;
 @class VICIIProxy;
 @class VideoPortProxy;
@@ -322,17 +321,22 @@ NSString *EventSlotName(EventSlot slot);
 @property (readonly) RomTraits kernalRom;
 @property (readonly) RomTraits vc1541Rom;
 
-- (SnapshotProxy *)takeSnapshot:(Compressor)compressor;
-- (void)loadSnapshot:(SnapshotProxy *)proxy exception:(ExceptionWrapper *)ex;
 - (void)loadSnapshotFromUrl:(NSURL *)url exception:(ExceptionWrapper *)ex;
 - (void)saveSnapshotToUrl:(NSURL *)url compressor:(Compressor)c exception:(ExceptionWrapper *)ex;
 
 - (void)loadWorkspace:(NSURL *)url exception:(ExceptionWrapper *)ex;
-- (void)saveWorkspace:(NSURL *)url exception:(ExceptionWrapper *)ex;
-- (void)saveWorkspaceAsync:(NSURL *)url;
-- (void)loadWorkspaceFromRVM:(RVMProxy *)rvm exception:(ExceptionWrapper *)ex;
-- (void)saveWorkspaceAsyncToRVM:(RVMProxy *)rvm;
-- (void)saveSnapshotAsync:(NSURL *)url compressor:(Compressor)c;
+
+// The RVM the machine is stored in (a copy of its details), or nil
+@property (readonly) RVMProxy *rvm;
+- (void)loadRVM:(NSURL *)url snapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex;
+- (void)saveRVMAsyncWorkspace:(BOOL)workspace snapshot:(BOOL)snapshot;
+- (void)saveRVMAsync:(NSURL *)url snapshot:(BOOL)snapshot;
+- (void)saveSnapshotAsync:(Compressor)c;
+- (void)removeSnapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex;
+// The number of snapshots an RVM keeps (the GUI leaves the core's default)
+@property (class, readonly) NSInteger maxSnapshots;
+- (NSString *)saveScreenshot:(NSData *)data extension:(NSString *)ext exception:(ExceptionWrapper *)ex;
+- (void)removeScreenshot:(NSString *)uuid exception:(ExceptionWrapper *)ex;
 
 - (BOOL) getMessage:(Message *)msg exception:(ExceptionWrapper *)ex;
 
@@ -749,43 +753,38 @@ NSString *EventSlotName(EventSlot slot);
 // RVM
 //
 
+/* The details of an RVM: its path and a copy of its manifest. The object does
+ * not change when the RVM is written later. The machine's RVM is described by
+ * C64Proxy.rvm, any other RVM by openWithUrl.
+ */
 @interface RVMProxy : Proxy { }
 
-+ (instancetype)createWithUrl:(NSURL *)url name:(NSString *)name exception:(ExceptionWrapper *)ex;
 + (instancetype)openWithUrl:(NSURL *)url exception:(ExceptionWrapper *)ex;
 
 @property (readonly) NSURL *url;
 @property (readonly) NSURL *workspaceUrl;
 @property (readonly) NSURL *startupUrl;
+@property (readonly) NSURL *screenshotUrl;
 @property (readonly) NSString *name;
 @property (readonly) BOOL isC64;
 @property (readonly) BOOL isReadOnly;
 
-@end
+// Snapshots, newest first
+@property (readonly) NSInteger snapshotCount;
+- (NSString *)snapshotUuid:(NSInteger)nr;
+- (NSDate *)snapshotDate:(NSInteger)nr;
+- (NSURL *)snapshotUrl:(NSInteger)nr;
+- (NSURL *)snapshotPreviewUrl:(NSInteger)nr;
 
-
-//
-// Snapshot
-//
-
-@interface SnapshotProxy : AnyFileProxy
-{
-    NSImage *preview;
-}
-
-+ (instancetype)makeWithC64:(EmulatorProxy *)proxy compressor:(Compressor)c;
-
-@property (readonly) NSInteger size;
-@property (readonly) u64 fnv;
-@property (readonly) Compressor compressor;
-@property (readonly) BOOL compressed;
-
-@property (readonly) u8 *data;
-
-@property (readonly, strong) NSImage *previewImage;
-@property (readonly) time_t timeStamp;
+// Screenshots, newest first
+@property (readonly) NSInteger screenshotCount;
+- (NSString *)screenshotUuid:(NSInteger)nr;
+- (NSDate *)screenshotDate:(NSInteger)nr;
+- (NSURL *)screenshotFileUrl:(NSInteger)nr;
 
 @end
+
+
 
 
 //

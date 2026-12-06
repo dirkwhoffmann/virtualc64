@@ -13,8 +13,6 @@
                 <outlet property="finderButton" destination="n1I-y3-1NP" id="M1Q-kc-6cQ"/>
                 <outlet property="finderLabel" destination="uO0-Yq-vjy" id="rXU-ov-lJg"/>
                 <outlet property="itemLabel" destination="fl5-Yu-tsc" id="t8z-8C-MSn"/>
-                <outlet property="leftButton" destination="Umf-Yb-chw" id="m9E-Cy-wBS"/>
-                <outlet property="rightButton" destination="JxV-0v-tuo" id="AIo-cc-RB6"/>
                 <outlet property="text1" destination="mZr-eM-mYd" id="zxI-3h-pac"/>
                 <outlet property="text2" destination="QJj-bO-Yb4" id="9Ci-tf-B3K"/>
                 <outlet property="window" destination="QvC-M9-y7g" id="Mme-cz-FPB"/>
@@ -31,28 +29,6 @@
                 <rect key="frame" x="0.0" y="0.0" width="593" height="350"/>
                 <autoresizingMask key="autoresizingMask"/>
                 <subviews>
-                    <button hidden="YES" toolTip="Move screenshot one slot right" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="JxV-0v-tuo">
-                        <rect key="frame" x="312" y="44" width="16" height="16"/>
-                        <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxX="YES" flexibleMinY="YES"/>
-                        <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="frontTemplate" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="eyI-d2-Xtw">
-                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                            <font key="font" metaFont="system"/>
-                        </buttonCell>
-                        <connections>
-                            <action selector="rightAction:" target="-2" id="MCe-EQ-Ot0"/>
-                        </connections>
-                    </button>
-                    <button hidden="YES" toolTip="Move screenshot one slot left" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Umf-Yb-chw">
-                        <rect key="frame" x="264" y="44" width="16" height="16"/>
-                        <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxX="YES" flexibleMinY="YES"/>
-                        <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="backTemplate" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="1Qx-Oa-JYY">
-                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                            <font key="font" metaFont="system"/>
-                        </buttonCell>
-                        <connections>
-                            <action selector="leftAction:" target="-2" id="HLW-fe-Qxb"/>
-                        </connections>
-                    </button>
                     <button hidden="YES" toolTip="Delete screenshot permanently" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="DbX-yS-sAZ">
                         <rect key="frame" x="288" y="44" width="16" height="16"/>
                         <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxX="YES" flexibleMinY="YES"/>

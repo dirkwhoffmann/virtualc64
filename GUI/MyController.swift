@@ -517,25 +517,22 @@ extension MyController {
                 metal.releaseMouse()
             }
             
-        case .SNAPSHOT_TAKEN:
-            let ptr = msg.snapshot.snapshot
-            let proxy = SnapshotProxy.init(ptr)!
-            if !mydocument.appendSnapshot(file: proxy) {
-                NSSound.beep()
-            }
-
         case .SNAPSHOT_RESTORED:
             renderer.rotateRight()
             refreshStatusBar()
             hideOrShowDriveMenus()
             
         case .SNAPSHOT_SAVED:
-            if let exception = exception {
-                showAlert(.cantSaveSnapshot, what: exception.what, async: true)
-            }
+            mydocument.snapshotDidSave(error: exception.map { AppError($0) })
 
-        case .WORKSPACE_SAVED:
-            mydocument.workspaceDidSave(error: exception.map { AppError($0) })
+        case .HIBERNATED:
+            mydocument.hibernateDidFinish(error: exception.map { AppError($0) })
+
+        case .RVM_CHANGED:
+            mydocument.rvmDidChange()
+
+        case .RVM_UPDATED:
+            mydocument.refreshRVM()
 
         case .WORKSPACE_LOADED:
             break
@@ -573,7 +570,7 @@ extension MyController {
             // A failure is reported to the caller of the load function
             refreshStatusBar()
             
-        case .HIBERNATED, .DRIVE_READ, .DRIVE_WRITE, .RS232:
+        case .WORKSPACE_SAVED, .DRIVE_READ, .DRIVE_WRITE, .RS232:
             // Results of requests that this app does not send
             break
             

@@ -359,22 +359,14 @@ extension MyController: NSMenuItemValidation {
     
     @IBAction func takeSnapshotAction(_ sender: Any!) {
         
-        guard let snapshot = emu?.c64.takeSnapshot(pref.snapshotCompressor) else {
-            
-            NSSound.beep()
-            return
-        }
-        if !mydocument.appendSnapshot(file: snapshot) {
-            
-            NSSound.beep()
-            return
-        }
-        
-        renderer.flash()
+        // The flash comes when the snapshot has been saved (see snapshotDidSave)
+        mydocument.takeSnapshot()
     }
     
     @IBAction func restoreSnapshotAction(_ sender: Any!) {
         
+        guard mydocument.checkRVM(writable: false, for: "snapshots") else { return }
+
         do {
             try restoreLatestSnapshot()
         } catch {
@@ -384,6 +376,8 @@ extension MyController: NSMenuItemValidation {
     
     @IBAction func browseSnapshotsAction(_ sender: Any!) {
         
+        guard mydocument.checkRVM(writable: false, for: "snapshots") else { return }
+
         if snapshotBrowser == nil {
             snapshotBrowser = SnapshotViewer(with: self, nibName: "SnapshotViewer")
         }
@@ -418,14 +412,19 @@ extension MyController: NSMenuItemValidation {
 
             if result == .OK, let url = self.mySavePanel.url {
 
-                // Errors are reported back by a SNAPSHOT_SAVED message
-                self.emu?.c64.saveSnapshotAsync(url, compressor: self.pref.snapshotCompressor)
+                do {
+                    try self.emu?.c64.saveSnapshot(url: url, compressor: self.pref.snapshotCompressor)
+                } catch {
+                    self.showAlert(.cantExport(url: url), error: error, async: true)
+                }
             }
         })
     }
 
     @IBAction func takeScreenshotAction(_ sender: Any!) {
         
+        guard mydocument.checkRVM(writable: true, for: "screenshots") else { return }
+
         // Take screenshot
         guard let screen = renderer.canvas.screenshot(source: pref.screenshotSource,
                                                       cutout: pref.screenshotCutout,
@@ -439,8 +438,12 @@ extension MyController: NSMenuItemValidation {
         // Convert to Screenshot object
         let screenshot = Screenshot(screen: screen, format: pref.screenshotFormat)
         
-        // Save to disk
-        try? screenshot.save()
+        // Save into the RVM
+        do {
+            try mydocument.saveScreenshot(screenshot)
+        } catch {
+            showAlert(.cantSaveScreenshot, error: error)
+        }
         
         // Create a visual effect
         // renderer.flash()
@@ -448,6 +451,8 @@ extension MyController: NSMenuItemValidation {
     
     @IBAction func browseScreenshotsAction(_ sender: Any!) {
         
+        guard mydocument.checkRVM(writable: false, for: "screenshots") else { return }
+
         if screenshotBrowser == nil {
             screenshotBrowser = ScreenshotViewer(with: self, nibName: "ScreenshotViewer")
         }

@@ -42,15 +42,22 @@ class MyDocument: NSDocument {
     // Gateway to the core emulator
     var emu: EmulatorProxy?
 
-    // The RVM this document is stored in (nil if it has not been saved yet)
+    /* The RVM this document is stored in (nil if it has not been saved yet).
+     * The core owns the RVM. This is a copy of its details, which is updated
+     * whenever the core has written the RVM or switched to another one (see
+     * refreshRVM). Before the emulator runs, it describes the RVM the document
+     * has been opened from (see read and loadRVM).
+     */
     private(set) var rvm: RVMProxy?
 
-    // Resumed when the core has finished saving a workspace
-    private var workspaceSaved: CheckedContinuation<AppError?, Never>?
+    // Resumed when the core has finished saving the machine (see save(to:))
+    private var hibernated: CheckedContinuation<AppError?, Never>?
 
-    // Snapshots
-    static let maxSnapshots: Int = 16
-    private(set) var snapshots = ManagedArray<SnapshotProxy>(maxCount: maxSnapshots)
+    // The maximum number of snapshots an RVM keeps
+    static var maxSnapshots: Int { C64Proxy.maxSnapshots }
+
+    // The snapshots stored in the RVM, oldest first
+    var snapshots: [RVMSnapshot] { rvm?.snapshots ?? [] }
 
     //
     // Initializing
@@ -151,9 +158,7 @@ class MyDocument: NSDocument {
         loginfo(.media)
 
         do {
-            rvm = try RVMProxy.open(url: url)
-            try loadRVM()
-            fileModificationDate = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+            try loadRVM(url: url)
 
         } catch let error as AppError {
 
@@ -188,43 +193,56 @@ class MyDocument: NSDocument {
 
         loginfo(.media, "url = \(url)")
 
-        if typeName == UTType.rvm.identifier {
+        guard typeName == UTType.rvm.identifier, let emu = emu else { return }
 
-            /* Write into the open RVM if it is the destination. Otherwise
-             * (first save, Save As, Save To), create a new one. Creating
-             * replaces whatever is stored under the URL, which must never
-             * happen to the RVM that is currently in use.
+        do {
+            // A copy would leave the document's RVM behind, which the core can't do
+            if saveOperation == .saveToOperation {
+                throw AppError(what: "The machine can't be saved to a copy. Use Save As instead.")
+            }
+
+            /* Write into the machine's RVM if it is the destination. Otherwise
+             * (first save, Save As), the core creates a new RVM, takes the
+             * snapshots and screenshots along, and switches to it. The core
+             * refuses to replace an existing item. The save panel has asked
+             * the user already, so move the item to the trash first.
              */
-            let target: RVMProxy
-            do {
-                if let rvm = rvm, rvm.url.standardizedFileURL == url.standardizedFileURL {
-                    target = rvm
+            let current = emu.c64.rvm.map { MyDocument.sameItem($0.url, url) } ?? false
+            if !current && FileManager.default.fileExists(atPath: url.path) {
+                try FileManager.default.trashItem(at: url, resultingItemURL: nil)
+            }
+
+            // The emulator thread does the work and reports completion
+            let error = await withCheckedContinuation { (continuation: CheckedContinuation<AppError?, Never>) in
+                hibernated = continuation
+                if current {
+                    emu.c64.saveRVMAsyncWorkspace(true, snapshot: false)
                 } else {
-                    target = try RVMProxy.create(url: url, name: url.deletingPathExtension().lastPathComponent)
+                    emu.c64.saveRVMAsync(url, snapshot: false)
                 }
-            } catch let error as AppError {
-                throw NSError(error: error)
             }
+            if let error = error { throw error }
 
-            // Save the workspace. The emulator thread does the work and uses
-            // the RVM until the core reports completion.
-            if let emu = emu {
-                let error = await withCheckedContinuation { (continuation: CheckedContinuation<AppError?, Never>) in
-                    workspaceSaved = continuation
-                    emu.c64.saveWorkspaceAsync(toRVM: target)
-                }
-                if let error = error { throw NSError(error: error) }
-            }
-
-            /* Let Cocoa do its bookkeeping (file URL and file identity,
-             * modification date, change count, title). Its write step is
-             * skipped, as the RVM has been written already (see writeSafely).
-             */
-            try await super.save(to: url, ofType: typeName, for: saveOperation)
-
-            // Save To writes a copy and leaves the document where it is
-            if saveOperation != .saveToOperation { self.rvm = target }
+        } catch let error as AppError {
+            throw NSError(error: error)
         }
+
+        /* Let Cocoa do its bookkeeping (file URL and file identity,
+         * modification date, change count, title). Its write step is
+         * skipped, as the RVM has been written already (see writeSafely).
+         */
+        try await super.save(to: url, ofType: typeName, for: saveOperation)
+    }
+
+    // Checks if two URLs refer to the same item on disk
+    private static func sameItem(_ a: URL, _ b: URL) -> Bool {
+
+        if a.standardizedFileURL == b.standardizedFileURL { return true }
+
+        let key: Set<URLResourceKey> = [.fileResourceIdentifierKey]
+        guard let idA = try? a.resourceValues(forKeys: key).fileResourceIdentifier,
+              let idB = try? b.resourceValues(forKeys: key).fileResourceIdentifier else { return false }
+        return idA.isEqual(idB)
     }
 
     // The core writes RVMs in place (see save(to:ofType:for:))
@@ -232,27 +250,59 @@ class MyDocument: NSDocument {
 
     }
 
-    // Called by the controller when the core has finished saving a workspace
-    func workspaceDidSave(error: AppError?) {
+    // Called by the controller when the core has finished saving the machine
+    func hibernateDidFinish(error: AppError?) {
 
-        workspaceSaved?.resume(returning: error)
-        workspaceSaved = nil
+        hibernated?.resume(returning: error)
+        hibernated = nil
+    }
+
+    /* Called by the controller when the core has switched to another RVM.
+     * This happens when the document is saved under a new name and when an
+     * RVM is loaded or saved in RetroShell. The document follows the core.
+     */
+    func rvmDidChange() {
+
+        if let url = emu?.c64.rvm?.url, fileURL.map({ !MyDocument.sameItem($0, url) }) ?? true {
+            fileURL = url
+        }
+        refreshRVM()
     }
 
     //
     // Handling workspaces
     //
 
-    // Loads the workspace stored in the document's RVM and runs its startup script
+    // Loads the RVM the document has been opened from (see read)
     func loadRVM() throws {
 
-        guard let rvm = rvm else { return }
+        if let url = rvm?.url { try loadRVM(url: url) }
+    }
 
-        try emu?.c64.loadWorkspace(rvm: rvm)
-        noteMediaFiles(in: rvm.workspaceUrl)
+    /* Loads an RVM, which becomes the machine's RVM. The core runs the
+     * RVM's startup script after the workspace script.
+     */
+    private func loadRVM(url: URL) throws {
 
-        // The script is queued behind the workspace script, so it runs on the loaded machine
-        if let script = rvm.startupUrl { try emu?.retroShell.executeScript(url: script) }
+        try emu?.c64.loadRVM(url: url)
+        refreshRVM()
+        if let rvm = rvm { noteMediaFiles(in: rvm.workspaceUrl) }
+    }
+
+    /* Rereads the details of the machine's RVM from the core. Called when
+     * the core has written the RVM (RVM_UPDATED), and right after the
+     * document has asked the core to write it, so that the caller sees the
+     * result at once.
+     */
+    func refreshRVM() {
+
+        rvm = emu?.c64.rvm
+
+        // Cocoa would take the write for a change made by another application
+        // and warn on the next save
+        if let url = fileURL {
+            fileModificationDate = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+        }
     }
 
     // Imports a workspace bundle (.vc64) into this document
@@ -288,24 +338,102 @@ class MyDocument: NSDocument {
 
     func processSnapshotFile(url: URL) throws {
 
-        try emu?.c64.loadSnapshot(url: url)        
+        try emu?.c64.loadSnapshot(url: url)
     }
 
-    @discardableResult
-    func appendSnapshot(file: SnapshotProxy) -> Bool {
-        
-        // Remove the oldest entry if applicable
-        if snapshots.full && pref.snapshotAutoDelete { snapshots.remove(at: 0) }
-        
-        // Only proceed if there is space left
-        if snapshots.full { return false }
-        
-        // Append the snapshot
-        snapshots.append(file, size: file.size)
+    /* Snapshots and screenshots are stored in the RVM. Returns false and
+     * tells the user why if this machine has none (or none it may write to).
+     * 'items' names what is stored (e.g., "snapshots").
+     */
+    func checkRVM(writable: Bool, for items: String) -> Bool {
+
+        if rvm == nil {
+
+            showAlert(.noRVM, what: "\(items.capitalized) are stored in the virtual machine file. " +
+                      "Save the machine first.")
+            return false
+        }
+        if writable && rvm!.isReadOnly {
+
+            showAlert(.noRVM, what: "\(items.capitalized) are stored in the virtual machine file, " +
+                      "which is read-only. Save the machine under a new name to get a " +
+                      "file that can store \(items).")
+            return false
+        }
         return true
     }
-    
- 
+
+    // Saves a snapshot into the RVM. The emulator thread does the work.
+    func takeSnapshot() {
+
+        guard checkRVM(writable: true, for: "snapshots"), let emu = emu else { return }
+
+        // A full RVM loses its oldest snapshot. Ask first if the preferences say so.
+        if snapshots.count >= MyDocument.maxSnapshots && !pref.snapshotAutoDelete {
+
+            showAlert(.cantSaveSnapshot, what: "The snapshot storage is full. " +
+                      "Delete snapshots in the snapshot browser or enable " +
+                      "auto-deletion in the settings.")
+            return
+        }
+
+        // The emulator thread does the work and reports completion (see snapshotDidSave)
+        emu.c64.saveSnapshotAsync(pref.snapshotCompressor)
+    }
+
+    // Called by the controller when the core has finished saving a snapshot
+    func snapshotDidSave(error: AppError?) {
+
+        // Every snapshot that goes into the RVM counts, wherever it comes from
+        if let error = error {
+            showAlert(.cantSaveSnapshot, what: error.what, async: true)
+        } else {
+            controller.renderer.flash()
+        }
+
+        controller.toolbar.validateVisibleItems()
+    }
+
+    // Deletes a snapshot from the RVM
+    func removeSnapshot(_ snapshot: RVMSnapshot) throws {
+
+        guard let emu = emu else { return }
+
+        defer { refreshRVM() }
+        try emu.c64.removeSnapshot(uuid: snapshot.uuid)
+    }
+
+    func restoreSnapshot(_ snapshot: RVMSnapshot) throws {
+
+        try emu?.c64.loadSnapshot(url: snapshot.url)
+    }
+
+    //
+    // Handling screenshots
+    //
+
+    // The screenshots stored in the RVM, oldest first
+    var screenshots: [RVMScreenshot] { rvm?.screenshots ?? [] }
+
+    // Saves a screenshot into the RVM
+    func saveScreenshot(_ screenshot: Screenshot) throws {
+
+        guard rvm != nil, let emu = emu else { return }
+        guard let data = screenshot.data else { throw AppError(what: "Failed to encode the screenshot.") }
+
+        defer { refreshRVM() }
+        screenshot.uuid = try emu.c64.saveScreenshot(data: data, extension: screenshot.fileExtension)
+    }
+
+    // Deletes a screenshot from the RVM
+    func removeScreenshot(uuid: String) throws {
+
+        guard rvm != nil, let emu = emu else { return }
+
+        defer { refreshRVM() }
+        try emu.c64.removeScreenshot(uuid: uuid)
+    }
+
     //
     // Handling scripts
     //

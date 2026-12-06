@@ -127,7 +127,7 @@ RetroShell::switchConsole()
 void
 RetroShell::asyncExec(const string &command, bool append)
 {
-    asyncExec(InputLine { .type = InputLine::Source::USER, .input = command });
+    asyncExec(InputLine { .type = InputLine::Source::USER, .input = command }, append);
 }
 
 void
@@ -145,22 +145,26 @@ RetroShell::asyncExec(const InputLine &command, bool append)
 }
 
 void
-RetroShell::asyncExecScript(std::stringstream &ss)
+RetroShell::asyncExecScript(std::stringstream &ss, bool append)
 {
     {   SYNCHRONIZED
 
+        std::vector<InputLine> lines;
         std::string line;
         isize nr = 1;
 
         while (std::getline(ss, line)) {
 
-            commands.push_back(InputLine {
+            lines.push_back(InputLine {
 
                 .id    = nr++,
                 .type  = InputLine::Source::SCRIPT,
                 .input = line
             });
         }
+
+        // Prepended scripts run as a whole, before all pending commands
+        commands.insert(append ? commands.end() : commands.begin(), lines.begin(), lines.end());
     
         emulator.put(Command(Cmd::RSH_EXECUTE));
     }
@@ -252,6 +256,10 @@ RetroShell::exec()
 void
 RetroShell::exec(const InputLine &cmd)
 {
+    // Note that a command is running, until this function is left
+    struct Guard { bool &flag; bool old; ~Guard() { flag = old; } } guard { executing, executing };
+    executing = true;
+
     try {
 
         // Call the interpreter

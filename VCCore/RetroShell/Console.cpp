@@ -17,8 +17,11 @@
 #include "Emulator.h"
 #include "Option.h"
 #include "utl/io/Parser.h"
+#include "utl/chrono.h"
+#include "RVMFile.h"
 #include <algorithm>
 #include <cctype>
+#include <iomanip>
 #include <istream>
 #include <sstream>
 #include <string>
@@ -1303,6 +1306,161 @@ Console::initCommanderCommands(RSCommand &root)
         .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
             c64.activateWorkspace();
+        }
+    });
+
+
+    //
+    // Virtual machines
+    //
+
+    RSCommand::currentGroup = "Virtual machines";
+
+    // Looks up a snapshot by number ("0" is the latest one), by UUID, or as "latest"
+    auto lookupSnapshot = [](const retro::vault::Manifest &manifest, const string &key) {
+
+        const retro::vault::SnapshotInfo *info = nullptr;
+        bool isNumber = !key.empty() && key.size() <= 4 && std::all_of(key.begin(), key.end(), ::isdigit);
+
+        if (key == "latest") {
+            info = manifest.lookupLatestSnapshot();
+        } else if (isNumber) {
+            info = manifest.lookupSnapshot(isize(std::stol(key)));
+        } else {
+            try { info = manifest.lookupSnapshot(utl::UUID(key)); } catch (...) { }
+        }
+        if (!info) throw RSError(RSError::GENERIC, "No such snapshot: " + key);
+        return info->uuid;
+    };
+
+    /* Resolves a path given to a vm command. Relative paths start next to the
+     * current RVM. They must not end up inside its workspace, which is where
+     * the search path points after loading.
+     */
+    auto vmPath = [this](const string &arg) -> fs::path {
+
+        auto path = fs::path(arg);
+        if (auto *rvm = c64.getRVM(); rvm && path.is_relative()) return rvm->root().parent_path() / path;
+        return host.makeAbsolute(path);
+    };
+
+    auto timeString = [](time_t t) {
+
+        std::stringstream ss;
+        auto local = utl::Time::local(t);
+        ss << std::put_time(&local, "%Y-%m-%d %H:%M:%S");
+        return ss.str();
+    };
+
+    root.add({
+
+        .tokens = { "vm" },
+        .ghelp  = { "Virtual machine management" },
+    });
+
+    root.add({
+
+        .tokens = { "vm", "info" },
+        .chelp  = { "Display information about the virtual machine file" },
+        .func   = [this, timeString] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            auto *rvm = c64.getRVM();
+            if (!rvm) { os << "The machine has not been saved to a virtual machine file." << std::endl; return; }
+
+            auto &manifest = rvm->getManifest();
+            os << utl::tab("Path") << rvm->root().string() << std::endl;
+            os << utl::tab("Name") << manifest.name << std::endl;
+            os << utl::tab("Read-only") << (rvm->isReadOnly() ? "yes" : "no") << std::endl;
+            os << utl::tab("Created") << timeString(manifest.created) << std::endl;
+            os << utl::tab("Modified") << timeString(manifest.modified) << std::endl;
+            os << utl::tab("Snapshots") << manifest.numSnapshots() << std::endl;
+            os << utl::tab("Screenshots") << manifest.screenshots.size() << std::endl;
+        }
+    });
+
+    root.add({
+
+        .tokens = { "vm", "load" },
+        .chelp  = { "Load a virtual machine file" },
+        .args   = {
+            { .name = { "path", "Virtual machine file (relative to the current one)" } },
+            { .name = { "snapshot", "Snapshot to restore (number, UUID, or 'latest')" }, .flags = rs::keyval | rs::opt }
+        },
+        .func   = [this, lookupSnapshot, vmPath] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            auto path = vmPath(args.at("path"));
+
+            // Look up the snapshot first, so a bad argument leaves everything as it is
+            utl::UUID uuid;
+            if (args.contains("snapshot")) {
+
+                retro::vault::RVMFile rvm(retro::vault::RVMFile::Open, path);
+                uuid = lookupSnapshot(rvm.getManifest(), args.at("snapshot"));
+            }
+            c64.loadRVM(path, uuid);
+        }
+    });
+
+    root.add({
+
+        .tokens = { "vm", "save" },
+        .chelp  = { "Save the virtual machine, or save it to a new file" },
+        .args   = {
+            { .name = { "path", "New virtual machine file (relative to the current one)" }, .flags = rs::opt },
+            { .name = { "workspace", "Save the workspace (default: true)" }, .flags = rs::keyval | rs::opt },
+            { .name = { "snapshot", "Add a snapshot (default: false)" }, .flags = rs::keyval | rs::opt }
+        },
+        .func   = [this, vmPath] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            auto workspace = parseBool(args, "workspace", true);
+            auto snapshot = parseBool(args, "snapshot", false);
+
+            if (args.contains("path")) {
+
+                if (!workspace) throw RSError(RSError::GENERIC, "A new virtual machine file always contains the workspace.");
+                c64.saveRVM(vmPath(args.at("path")), snapshot);
+
+            } else {
+
+                c64.saveRVM(workspace, snapshot);
+            }
+        }
+    });
+
+    root.add({
+
+        .tokens = { "vm", "snapshots" },
+        .chelp  = { "List the snapshots of the virtual machine file" },
+        .func   = [this, timeString] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            auto *rvm = c64.getRVM();
+            if (!rvm) throw RSError(RSError::GENERIC, "The machine has not been saved to a virtual machine file.");
+
+            auto &manifest = rvm->getManifest();
+            if (manifest.numSnapshots() == 0) { os << "No snapshots." << std::endl; return; }
+
+            for (isize i = 0; i < manifest.numSnapshots(); i++) {
+
+                auto *info = manifest.lookupSnapshot(i);
+                os << std::setw(4) << std::right << i << "  " << timeString(info->created);
+                os << "  " << info->uuid.toString() << std::endl;
+            }
+        }
+    });
+
+    root.add({
+
+        .tokens = { "vm", "restore" },
+        .chelp  = { "Restore a snapshot of the virtual machine file" },
+        .args   = {
+            { .name = { "snapshot", "Number (0 is the latest), UUID, or 'latest'" } }
+        },
+        .func   = [this, lookupSnapshot] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            auto *rvm = c64.getRVM();
+            if (!rvm) throw RSError(RSError::GENERIC, "The machine has not been saved to a virtual machine file.");
+
+            c64.loadSnapshot(lookupSnapshot(rvm->getManifest(), args.at("snapshot")));
         }
     });
 

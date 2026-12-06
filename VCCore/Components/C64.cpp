@@ -20,6 +20,7 @@
 #include "utl/abilities/Hashable.h"
 #include "utl/chrono.h"
 #include "RVMFile.h"
+#include "ImageError.h"
 #include <algorithm>
 #include <format>
 #include <queue>
@@ -722,9 +723,7 @@ C64::update(CmdQueue &queue)
                 case Cmd::ALARM_ABS:
                 case Cmd::ALARM_REL:
                 case Cmd::INSPECTION_TARGET:
-                case Cmd::SAVE_WORKSPACE:
                 case Cmd::SAVE_SNAPSHOT:
-                case Cmd::HIBERNATE:
 
                     processCommand(cmd);
                     break;
@@ -1341,54 +1340,15 @@ C64::processCommand(const Command &cmd)
             setAutoInspectionMask(cmd.value);
             break;
 
-        case Cmd::HIBERNATE:
-        {
-            // Reports success to the GUI itself, a failure with the same message (and the exception)
-            try {
-
-                if (cmd.value2) {
-                    hibernate(*reinterpret_cast<retro::vault::RVMFile *>(cmd.value2), cmd.value & 1, cmd.value & 2);
-                } else {
-                    hibernate(cmd.str, cmd.value & 1, cmd.value & 2);
-                }
-
-            } catch (...) {
-
-                msgQueue.put(Msg::HIBERNATED, std::current_exception());
-            }
-            break;
-        }
-
-        case Cmd::SAVE_WORKSPACE:
         case Cmd::SAVE_SNAPSHOT:
-        {
-            /* Both functions report success to the GUI themselves. Since
-             * nobody is waiting for an exception here, a failure is reported
-             * with the same message, carrying the exception.
-             */
-            auto msg = cmd.type == Cmd::SAVE_WORKSPACE ? Msg::WORKSPACE_SAVED : Msg::SNAPSHOT_SAVED;
 
+            // Reports success to the GUI itself, a failure with the same message
             try {
-
-                if (cmd.type == Cmd::SAVE_WORKSPACE) {
-                    // An RVM that is already open travels as a pointer, otherwise as a path
-                    if (cmd.value2) {
-                        saveWorkspace(*reinterpret_cast<retro::vault::RVMFile *>(cmd.value2));
-                    } else {
-                        saveWorkspace(cmd.str);
-                    }
-                } else if (cmd.value2) {
-                    saveSnapshot(*reinterpret_cast<retro::vault::RVMFile *>(cmd.value2), Compressor(cmd.value));
-                } else {
-                    saveSnapshot(cmd.str, Compressor(cmd.value));
-                }
-
+                saveSnapshot(Compressor(cmd.value));
             } catch (...) {
-
-                msgQueue.put(msg, std::current_exception());
+                msgQueue.put(Msg::SNAPSHOT_SAVED, std::current_exception());
             }
             break;
-        }
 
         case Cmd::HARD_RESET:
             
@@ -1634,7 +1594,117 @@ C64::clearFlag(u32 flag)
 }
 
 void
-C64::loadWorkspace(const fs::path &path)
+C64::loadRVM(const fs::path &path, const utl::UUID &snapshot)
+{
+    using namespace retro::vault;
+
+    // Check everything first, so nothing changes if this fails
+    auto newRVM = std::make_unique<RVMFile>(RVMFile::Open, path);
+    auto workspace = newRVM->root() / RVMFile::workspaceDir;
+    auto &manifest = newRVM->getManifest();
+
+    if (!manifest.isC64()) {
+        throw utl::Error(0, path.filename().string() + " does not contain a C64.");
+    }
+    if (snapshot && !manifest.lookupSnapshot(snapshot)) {
+        throw utl::Error(0, "The requested snapshot could not be found.");
+    }
+
+    /* A restored snapshot replaces the startup script. The script has done
+     * its work on the machine the snapshot was taken of.
+     */
+    std::stringstream epilogue;
+
+    if (snapshot) {
+        epilogue << "vm restore " << snapshot.toString() << "\n";
+    } else if (!manifest.startup.empty()) {
+        Script(workspace / manifest.startup).writeToStream(epilogue);
+    }
+
+    adoptRVM(std::move(newRVM));
+    loadWorkspace(workspace, epilogue.str());
+}
+
+void
+C64::saveRVM(bool workspace, bool snapshot)
+{
+    auto &rvm = requireRVM();
+
+    if (workspace) hibernateWorkspace(rvm);
+    if (snapshot) storeSnapshot(rvm, Compressor::LZ4);
+
+    // Inform the GUI
+    msgQueue.put(Msg::HIBERNATED);
+}
+
+void
+C64::saveRVM(const fs::path &path, bool snapshot)
+{
+    using namespace retro::vault;
+
+    auto target = utl::ensureExtension(path, RVMFile::suffix);
+
+    // Saving into the current RVM is a plain save
+    std::error_code ec;
+    if (rvm && fs::exists(target) && fs::equivalent(target, rvm->root(), ec)) {
+        saveRVM(true, snapshot);
+        return;
+    }
+
+    // Creating an RVM replaces what is stored under its name
+    if (fs::exists(target)) throw ImageError(ImageError::VM_EXISTS, target);
+
+    auto newRVM = std::make_unique<RVMFile>(RVMFile::Create, target);
+
+    try {
+
+        auto &manifest = newRVM->getManifest();
+        manifest.name = target.stem().string();
+        manifest.platform = Platform::C64;
+
+        // Take the snapshots and screenshots along. The new snapshot comes last.
+        if (rvm) {
+            newRVM->copySnapshots(*rvm);
+            newRVM->copyScreenshots(*rvm);
+        }
+        hibernateWorkspace(*newRVM);
+
+    } catch (...) {
+
+        // Don't leave a half-written RVM behind
+        fs::remove_all(newRVM->root(), ec);
+        throw;
+    }
+
+    /* The new RVM is complete and becomes the machine's RVM. From here on,
+     * it is kept even if something fails.
+     */
+    adoptRVM(std::move(newRVM));
+
+    if (snapshot) storeSnapshot(*rvm, Compressor::LZ4);
+
+    // Inform the GUI
+    msgQueue.put(Msg::HIBERNATED);
+}
+
+void
+C64::adoptRVM(std::unique_ptr<retro::vault::RVMFile> newRVM)
+{
+    rvm = std::move(newRVM);
+
+    // Inform the GUI
+    msgQueue.put(Msg::RVM_CHANGED);
+}
+
+retro::vault::RVMFile &
+C64::requireRVM()
+{
+    if (!rvm) throw utl::Error(0, "The machine has not been saved to a virtual machine file.");
+    return *rvm;
+}
+
+void
+C64::loadWorkspace(const fs::path &path, const string &epilogue)
 {
     std::stringstream ss;
 
@@ -1644,7 +1714,7 @@ C64::loadWorkspace(const fs::path &path)
     // Assemble the setup script
     try {
 
-        // Power off the amiga to make it configurable
+        // Power off the C64 to make it configurable
         ss << "\n";
         ss << "try workspace init";
         ss << "\n";
@@ -1656,9 +1726,12 @@ C64::loadWorkspace(const fs::path &path)
             script.writeToStream(ss);
         }
 
-        // Power on the Amiga with the new configuration
+        // Power on the C64 with the new configuration
         ss << "\n";
         ss << "try workspace activate";
+
+        // Run the epilogue on the loaded machine
+        if (!epilogue.empty()) ss << "\n" << epilogue;
 
     } catch (std::exception &exc) {
 
@@ -1666,18 +1739,87 @@ C64::loadWorkspace(const fs::path &path)
         throw;
     }
 
-    // Execute the setup script
-    retroShell.asyncExec("commander");
-    retroShell.asyncExecScript(ss);
+    /* Execute the setup script. If a shell command has loaded the workspace
+     * (e.g., in a script), it runs next, before the remaining commands. These
+     * then run on the loaded machine. Prepending reverses the order.
+     */
+    if (retroShell.isExecuting()) {
+
+        retroShell.asyncExecScript(ss, false);
+        retroShell.asyncExec("commander", false);
+
+    } else {
+
+        retroShell.asyncExec("commander");
+        retroShell.asyncExecScript(ss);
+    }
 }
 
 void
-C64::saveWorkspace(const fs::path &path)
+C64::saveSnapshot(Compressor compressor)
 {
-    writeWorkspace(path);
+    storeSnapshot(requireRVM(), compressor);
+}
 
-    // Inform the GUI
+void
+C64::setSnapshotLimit(isize limit)
+{
+    if (limit < 1) throw utl::Error(0, "The snapshot limit must be at least 1.");
+    snapshotLimit = limit;
+}
+
+void
+C64::removeSnapshot(const utl::UUID &uuid)
+{
+    auto &rvm = requireRVM();
+
+    // Refuse before the manifest is touched
+    rvm.requireWritable();
+
+    // persist() deletes the files that are no longer referenced
+    rvm.getManifest().removeSnapshot(uuid);
+    rvm.persist();
+    reportRVMChange(rvm, "snapshots");
+}
+
+void
+C64::hibernateWorkspace(retro::vault::RVMFile &rvm)
+{
+    updateWorkspace(rvm);
+    rvm.persist();
+    reportRVMChange(rvm, "workspace");
     msgQueue.put(Msg::WORKSPACE_SAVED);
+}
+
+utl::UUID
+C64::storeSnapshot(retro::vault::RVMFile &rvm, Compressor compressor)
+{
+    auto uuid = updateSnapshot(rvm, compressor);
+    rvm.persist();
+    reportRVMChange(rvm, "snapshot", uuid);
+    msgQueue.put(Msg::SNAPSHOT_SAVED);
+
+    return uuid;
+}
+
+utl::UUID
+C64::saveScreenshot(const u8 *data, isize size, const string &extension)
+{
+    auto &rvm = requireRVM();
+
+    auto info = rvm.addScreenshot(data, size, extension);
+    reportRVMChange(rvm, "screenshot", info.uuid);
+
+    return info.uuid;
+}
+
+void
+C64::removeScreenshot(const utl::UUID &uuid)
+{
+    auto &rvm = requireRVM();
+
+    rvm.removeScreenshot(uuid);
+    reportRVMChange(rvm, "screenshot", uuid);
 }
 
 void
@@ -1810,29 +1952,12 @@ C64::writeWorkspace(const fs::path &path)
 }
 
 void
-C64::loadWorkspace(retro::vault::RVMFile &rvm)
-{
-    loadWorkspace(rvm.root() / retro::vault::RVMFile::workspaceDir);
-}
-
-void
-C64::saveWorkspace(retro::vault::RVMFile &rvm)
-{
-    updateWorkspace(rvm);
-    rvm.persist();
-    reportRVMChange(rvm, "workspace");
-
-    // Inform the GUI
-    msgQueue.put(Msg::WORKSPACE_SAVED);
-}
-
-void
 C64::updateWorkspace(retro::vault::RVMFile &rvm)
 {
     using namespace retro::vault;
 
     // Refuse before the old workspace is removed
-    if (rvm.isReadOnly()) throw utl::Error(0, "The virtual machine is read-only.");
+    rvm.requireWritable();
 
     auto folder = rvm.root() / RVMFile::workspaceDir;
     fs::remove_all(folder);
@@ -1841,59 +1966,13 @@ C64::updateWorkspace(retro::vault::RVMFile &rvm)
     rvm.getManifest().screenshot = "preview.png";
 }
 
-void
-C64::hibernate(const fs::path &path, bool snapshot, bool workspace)
-{
-    using namespace retro::vault;
-
-    RVMFile rvm(RVMFile::Open, path);
-    hibernate(rvm, snapshot, workspace);
-}
-
-void
-C64::hibernate(retro::vault::RVMFile &rvm, bool snapshot, bool workspace)
-{
-    // Refuse before anything is done
-    if ((snapshot || workspace) && rvm.isReadOnly()) throw utl::Error(0, "The virtual machine is read-only.");
-
-    // Each part is persisted and reported when it is done
-    if (workspace) {
-
-        updateWorkspace(rvm);
-        rvm.persist();
-        reportRVMChange(rvm, "workspace");
-        msgQueue.put(Msg::WORKSPACE_SAVED);
-    }
-
-    if (snapshot) {
-
-        auto uuid = updateSnapshot(rvm, Compressor::LZ4);
-        rvm.persist();
-        reportRVMChange(rvm, "snapshot", uuid);
-        msgQueue.put(Msg::SNAPSHOT_SAVED);
-    }
-
-    // Inform the GUI
-    msgQueue.put(Msg::HIBERNATED);
-}
-
-void
-C64::saveSnapshot(retro::vault::RVMFile &rvm, Compressor compressor)
-{
-    auto uuid = updateSnapshot(rvm, compressor);
-    rvm.persist();
-    reportRVMChange(rvm, "snapshot", uuid);
-
-    // Inform the GUI
-    msgQueue.put(Msg::SNAPSHOT_SAVED);
-}
-
 utl::UUID
 C64::updateSnapshot(retro::vault::RVMFile &rvm, Compressor compressor)
 {
     using namespace retro::vault;
 
-    if (rvm.isReadOnly()) throw utl::Error(0, "The virtual machine is read-only.");
+    // Refuse before files are written
+    rvm.requireWritable();
 
     /* Bring the snapshot folder into being. Nothing else creates it, and the
      * first snapshot of an RVM is exactly the case where it is not there yet.
@@ -1914,22 +1993,32 @@ C64::updateSnapshot(retro::vault::RVMFile &rvm, Compressor compressor)
     videoPort.saveTexture(folder / info.screenshot, 104, 487, 16, vic.pal() ? 299 : 249);
     Snapshot(*this, compressor).writeToFile(folder / info.binary);
 
-    rvm.getManifest().appendSnapshot(info);
+    // Make room by deleting the oldest snapshots (persist() removes their files)
+    auto &manifest = rvm.getManifest();
+    manifest.appendSnapshot(info);
+    manifest.snapshots.shrink(snapshotLimit);
+
     return info.uuid;
 }
 
 void
 C64::reloadManifest()
 {
-    if (linkedRVM) linkedRVM->readManifest();
+    if (!rvm) return;
+
+    rvm->readManifest();
+
+    // Inform the GUI (but not the Hub, which has asked for this)
+    msgQueue.put(Msg::RVM_UPDATED);
 }
 
 void
-C64::reportRVMChange(const retro::vault::RVMFile &rvm,
+C64::reportRVMChange(const retro::vault::RVMFile &changed,
                          const string &kind, const utl::UUID &uuid)
 {
-    if (&rvm == linkedRVM) {
+    if (&changed == rvm.get()) {
         remoteManager.rpcServer.reportRVMChange(kind, uuid ? uuid.toString() : "");
+        msgQueue.put(Msg::RVM_UPDATED);
     }
 }
 
@@ -1951,15 +2040,8 @@ C64::activateWorkspace()
 }
 
 std::unique_ptr<Snapshot>
-C64::takeSnapshotNew(Compressor compressor, isize delay, bool repeat)
+C64::takeSnapshot(Compressor compressor)
 {
-    if (delay != 0) {
-
-        i64 payload = (i64)compressor << 24 | repeat << 16 | delay;
-        scheduleRel<SLOT_SNP>(C64::sec(double(delay)), SNP_TAKE, payload);
-        return nullptr;
-    }
-
     // Take the snapshot
     auto result = make_unique<Snapshot>(*this);
 
@@ -1969,23 +2051,20 @@ C64::takeSnapshotNew(Compressor compressor, isize delay, bool repeat)
     return result;
 }
 
-Snapshot *
-C64::takeSnapshot(Compressor compressor, isize delay, bool repeat)
+void
+C64::scheduleSnapshot(Compressor compressor, isize delay, bool repeat)
 {
-    if (delay != 0) {
+    // The payload has 16 bits for the delay
+    delay = std::clamp(delay, isize(1), isize(0xFFFF));
 
-        i64 payload = (i64)compressor << 24 | repeat << 16 | delay;
-        scheduleRel<SLOT_SNP>(C64::sec(double(delay)), SNP_TAKE, payload);
-        return nullptr;
-    }
+    i64 payload = (i64)compressor << 24 | repeat << 16 | delay;
+    scheduleRel<SLOT_SNP>(C64::sec(double(delay)), SNP_TAKE, payload);
+}
 
-    // Take the snapshot
-    Snapshot *result = new Snapshot(*this);
-
-    // Compress the snapshot if requested
-    result->compress(compressor);
-
-    return result;
+void
+C64::cancelScheduledSnapshots()
+{
+    cancel<SLOT_SNP>();
 }
 
 void
@@ -2010,12 +2089,12 @@ C64::loadSnapshot(const utl::UUID &uuid)
 
     try {
 
-        if (!linkedRVM) throw utl::Error(0, "The machine has not been saved to a virtual machine file.");
+        auto &rvm = requireRVM();
 
-        auto *info = linkedRVM->getManifest().lookupSnapshot(uuid);
+        auto *info = rvm.getManifest().lookupSnapshot(uuid);
         if (!info) throw utl::Error(0, "The requested snapshot could not be found.");
 
-        path = linkedRVM->root() / retro::vault::RVMFile::snapshotDir / info->binary;
+        path = rvm.root() / retro::vault::RVMFile::snapshotDir / info->binary;
 
     } catch (...) {
 
@@ -2062,9 +2141,6 @@ void
 C64::saveSnapshot(const fs::path &path, Compressor compressor)
 {
     Snapshot(*this, compressor).writeToFile(path);
-
-    // Inform the GUI
-    msgQueue.put(Msg::SNAPSHOT_SAVED);
 }
 
 void
@@ -2073,9 +2149,21 @@ C64::processSNPEvent(EventID eventId)
     // Ignore the run-ahead instance
     if (objid != 0) { cancel<SLOT_SNP>(); return; }
 
-    // Take snapshot and hand it over to the GUI
-    auto *snapshot = takeSnapshot(Compressor(data[SLOT_SNP] >> 24));
-    msgQueue.put( Message { .type = Msg::SNAPSHOT_TAKEN, .snapshot = { snapshot } } );
+    // Snapshots are saved into the machine's RVM. Without one, this one is skipped.
+    if (rvm) {
+
+        try {
+
+            storeSnapshot(*rvm, Compressor(data[SLOT_SNP] >> 24));
+
+        } catch (...) {
+
+            // Stop here instead of failing again and again
+            msgQueue.put(Msg::SNAPSHOT_SAVED, std::current_exception());
+            cancelScheduledSnapshots();
+            return;
+        }
+    }
 
     // Schedule the next event
     scheduleNextSNPEvent();
@@ -2088,7 +2176,7 @@ C64::scheduleNextSNPEvent()
     auto delay = double(data[SLOT_SNP] & 0xFFFF);
 
     if (repeat) {
-        scheduleRel<SLOT_SNP>(C64::sec(double(delay)), SNP_TAKE, data[SLOT_SNP]);
+        scheduleRel<SLOT_SNP>(C64::sec(delay), SNP_TAKE, data[SLOT_SNP]);
     } else {
         cancel<SLOT_SNP>();
     }

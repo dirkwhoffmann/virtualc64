@@ -52,29 +52,12 @@ class Screenshot: CustomStringConvertible {
         return screen != nil ? "\(width) x \(height)" : ""
     }
     
-    static var folder: URL? {
-        do {
-            return try URL.appSupportFolder("Screenshots")
-        } catch {
-            return nil
-        }
-    }
-    
-    static var allFiles: [URL] {
-        
-        var result = [URL]()
-        
-        for i in 0...999 {
-            
-            if let url = Screenshot.url(forItem: i) {
-                result.append(url)
-            } else {
-                break
-            }
-        }
-        return result
-    }
-    
+    // The file this screenshot was loaded from or saved to
+    var url: URL?
+
+    // The UUID of a screenshot stored in an RVM
+    var uuid: String?
+
     init(screen: NSImage, format: NSBitmapImageRep.FileType) {
         
         self.screen = screen
@@ -88,73 +71,31 @@ class Screenshot: CustomStringConvertible {
         guard let image = NSImage(contentsOf: url) else { return nil }
 
         self.init(screen: image, format: format)
+        self.url = url
     }
-    
-    func save() throws {
-                
-        if let url = Screenshot.newUrl(format: format) {
-            try? save(url: url)
-        }
+
+    convenience init?(from screenshot: RVMScreenshot) {
+
+        self.init(fromUrl: screenshot.url)
+        self.uuid = screenshot.uuid
+        self.date = screenshot.date
+    }
+
+    // The encoded image and the matching file extension
+    var data: Data? { screen?.representation(using: format) }
+    var fileExtension: String {
+        URL(fileURLWithPath: "x").byAddingExtension(for: format).pathExtension
     }
 
     func save(url: URL) throws {
         
         // Convert to target format
-        let data = screen?.representation(using: format)
+        guard let data = data else {
+            throw AppError(what: "Failed to encode the screenshot.")
+        }
         
         // Save to file
-        try data?.write(to: url, options: .atomic)
-    }
-            
-    static func fileExists(name: URL, type: NSBitmapImageRep.FileType) -> URL? {
-        
-        let url = name.byAddingExtension(for: type)
-        return FileManager.default.fileExists(atPath: url.path) ? url : nil
-    }
-    
-    static func url(forItem item: Int) -> URL? {
-        
-        if folder == nil { return nil }
-
-        let types: [NSBitmapImageRep.FileType] = [ .tiff, .bmp, .gif, .jpeg, .png ]
-        let url = folder!.appendingPathComponent(String(format: "%03d", item))
-        
-        for type in types {
-            if let url = fileExists(name: url, type: type) { return url }
-        }
-        
-        return nil
-    }
-    
-    static func newUrl(format: NSBitmapImageRep.FileType = .jpeg) -> URL? {
-                
-        if folder == nil { return nil }
-        
-        loginfo(.media, "Determining next free URL in \(folder!)")
-
-        // Get a list of all filenames without extensions
-        let names = allFiles.map({ (url) -> String in
-            return url.deletingPathExtension().lastPathComponent
-        })
-        
-        // Determine new name
-        for i in 0...999 {
-            let name = String(format: "%03d", i)
-            if !names.contains(name) {
-                let url = folder!.appendingPathComponent(name)
-                return url.byAddingExtension(for: format)
-            } else {
-                loginfo(.media, "\(name) already exists")
-            }
-        }
-        
-        return nil
-    }
-    
-    static func deleteFolder() {
-        
-        for file in allFiles {
-            try? FileManager.default.removeItem(at: file)
-        }
+        try data.write(to: url, options: .atomic)
+        self.url = url
     }
 }

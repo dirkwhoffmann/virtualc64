@@ -104,9 +104,8 @@ enum class Msg : long
 
     // Snapshots
     ROM_LOADED,         ///< A ROM has been loaded (value = RomType, or -1 if unknown; carries the exception if it failed)
-    SNAPSHOT_TAKEN,     ///< A snapshot has been taken
     SNAPSHOT_RESTORED,  ///< A snapshot has been restored (carries the exception if it failed)
-    SNAPSHOT_SAVED,     ///< A snapshot has been saved (carries the exception if it failed)
+    SNAPSHOT_SAVED,     ///< A snapshot has been saved into the machine's RVM (carries the exception if it failed)
 
     // Workspaces
     WORKSPACE_LOADED,   ///< A workspace has been loaded
@@ -114,6 +113,10 @@ enum class Msg : long
 
     // Hibernation
     HIBERNATED,         ///< The machine has been hibernated (carries the exception if it failed)
+
+    // Virtual machines
+    RVM_CHANGED,        ///< The machine is stored in another RVM now (see C64API::getRVMInfo)
+    RVM_UPDATED,        ///< The machine's RVM has been written, or its manifest re-read (see C64API::getRVMInfo)
 
     // Command queue
     QUEUE_FULL,         ///< The command queue is full and commands are dropped
@@ -210,13 +213,14 @@ struct MsgEnum : utl::Reflectable<MsgEnum, Msg> {
             case Msg::SHAKING:               return "SHAKING";
 
             case Msg::ROM_LOADED:            return "ROM_LOADED";
-            case Msg::SNAPSHOT_TAKEN:        return "SNAPSHOT_TAKEN";
             case Msg::SNAPSHOT_RESTORED:     return "SNAPSHOT_RESTORED";
             case Msg::SNAPSHOT_SAVED:        return "SNAPSHOT_SAVED";
 
             case Msg::WORKSPACE_LOADED:      return "WORKSPACE_LOADED";
             case Msg::WORKSPACE_SAVED:       return "WORKSPACE_SAVED";
             case Msg::HIBERNATED:            return "HIBERNATED";
+            case Msg::RVM_CHANGED:           return "RVM_CHANGED";
+            case Msg::RVM_UPDATED:           return "RVM_UPDATED";
             case Msg::QUEUE_FULL:            return "QUEUE_FULL";
                 
             case Msg::XRAY:             return "XRAY";
@@ -256,8 +260,6 @@ typedef struct { i32 option; i32 id; i64 value; } ConfigMsg;
 typedef struct { i16 nr; i16 value; i16 volume; i16 pan; } DriveMsg;
 /// Payload of script messages
 typedef struct { isize line; i16 delay; } ScriptMsg;
-/// Payload of snapshot messages
-typedef struct { void *snapshot; } SnapshotMsg;
 
 /// A message sent from the emulator to the GUI
 typedef struct
@@ -273,7 +275,6 @@ typedef struct
         ConfigMsg config;                ///< Configuration payload
         DriveMsg drive;                  ///< Drive payload
         ScriptMsg script;                ///< Script payload
-        SnapshotMsg snapshot;            ///< Snapshot payload
     };
 
     const char *str;                     ///< Optional text (may be null)

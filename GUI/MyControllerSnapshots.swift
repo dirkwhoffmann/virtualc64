@@ -12,15 +12,12 @@ extension MyController {
     
     var snapshotCount: Int { return mydocument.snapshots.count }
     
-    func restoreSnapshot(item: Int) throws {
-        
-        if let snapshot = mydocument.snapshots.element(at: item) {
-            try emu?.c64.loadSnapshot(snapshot)
-        }
-    }
-    
     func restoreLatestSnapshot() throws {
         
-        if snapshotCount > 0 { try restoreSnapshot(item: snapshotCount - 1) }
+        if let latest = mydocument.snapshots.last {
+            try mydocument.restoreSnapshot(latest)
+        } else {
+            NSSound.beep()
+        }
     }
 }

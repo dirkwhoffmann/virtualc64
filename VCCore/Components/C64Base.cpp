@@ -12,6 +12,7 @@
 
 #include "vcconfig.h"
 #include "C64.h"
+#include "RVMFile.h"
 #include "Option.h"
 #include "Emulator.h"
 

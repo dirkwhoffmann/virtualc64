@@ -146,6 +146,20 @@ BinaryImage::saveAs(const fs::path &newPath)
     copy(newPath);
 
     // Continue on top of the new file
+    switchTo(newPath);
+}
+
+void
+BinaryImage::switchTo(const fs::path &newPath)
+{
+    std::error_code ec;
+    if (data.backed() && fs::equivalent(newPath, path, ec)) return;
+
+    // The file must hold the entire image
+    auto size = fs::file_size(newPath, ec);
+    if (ec) throw IOError(IOError::FILE_CANT_READ, newPath);
+    if (isize(size) != getSize()) throw IOError(IOError::FILE_INVALID_DATA, newPath);
+
     path = newPath;
     data.init(getSize(), newPath);
 }

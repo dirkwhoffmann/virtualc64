@@ -224,10 +224,18 @@ private:
     typedef struct { Cycle trigger; i64 payload; } Alarm;
     std::vector<Alarm> alarms;
 
-    /* The RVM the machine is linked to (see linkRVM). It is owned
-     * by the GUI, which unlinks it before it lets go of it.
-     */
-    retro::vault::RVMFile *linkedRVM = nullptr;
+    // The RVM the machine is stored in (see loadRVM and saveRVM)
+    std::unique_ptr<retro::vault::RVMFile> rvm;
+
+public:
+
+    // The number of snapshots an RVM keeps by default
+    static constexpr isize defaultSnapshotLimit = 16;
+
+private:
+
+    // The number of snapshots an RVM keeps (the oldest ones go first)
+    isize snapshotLimit = defaultSnapshotLimit;
 
 
     //
@@ -687,18 +695,53 @@ private:
 
 
     //
-    // Linking an RVM
+    // Owning an RVM
     //
 
 public:
 
-    /* Tells the machine which RVM it belongs to. The RVM must stay
-     * alive until it is unlinked or replaced by another one.
-     */
-    void linkRVM(retro::vault::RVMFile &rvm) { linkedRVM = &rvm; }
-    void unlinkRVM() { linkedRVM = nullptr; }
+    // Returns the RVM the machine is stored in, or nullptr
+    const retro::vault::RVMFile *getRVM() const { return rvm.get(); }
 
-    /* Re-reads the manifest of the linked RVM. Called when another
+    /* Opens an RVM and makes it the machine's RVM. Then loads its workspace
+     * and runs its startup script. If a snapshot is given, it is restored
+     * instead of running the startup script. Nothing changes if the RVM
+     * cannot be opened or has no such snapshot.
+     */
+    void loadRVM(const fs::path &path, const utl::UUID &snapshot = {});
+
+    /* Saves the workspace and/or a snapshot (including a screenshot) into the
+     * machine's RVM and updates its manifest. The GUI is told with a
+     * WORKSPACE_SAVED and a SNAPSHOT_SAVED message as soon as the respective
+     * part is done, and with a HIBERNATED message at the end. Throws if the
+     * machine has no RVM yet.
+     */
+    void saveRVM(bool workspace, bool snapshot);
+
+    /* Saves the machine into the RVM at the given path, and makes it the
+     * machine's RVM ("Save As"). The workspace is always saved. Snapshots
+     * and screenshots of the current RVM are taken along, and a new snapshot
+     * is added if requested. If the path names the current RVM, this is the
+     * same as saveRVM(true, snapshot). Any other existing item is refused
+     * (VM_EXISTS): creating an RVM replaces what is stored under its name.
+     *
+     * The new RVM becomes the machine's RVM as soon as its workspace is
+     * saved. If the snapshot fails after that, the machine stays with the
+     * new RVM.
+     */
+    void saveRVM(const fs::path &path, bool snapshot);
+
+    // Returns the machine's RVM, or throws if the machine has none
+    retro::vault::RVMFile &requireRVM();
+
+private:
+
+    // Makes an RVM the machine's RVM and informs the GUI
+    void adoptRVM(std::unique_ptr<retro::vault::RVMFile> newRVM);
+
+public:
+
+    /* Re-reads the manifest of the machine's RVM. Called when another
      * process (Silicium's Hub) has rewritten it. Only the manifest is re-read,
      * as the Hub changes bookkeeping only. Files the manifest no longer
      * mentions are swept by the next persist().
@@ -707,8 +750,9 @@ public:
 
 private:
 
-    /* Tells the RPC client (Silicium's Hub) that an RVM has been written,
-     * provided it is the linked one. The UUID names the added snapshot.
+    /* Tells the RPC client (Silicium's Hub) and the GUI (RVM_UPDATED) that
+     * an RVM has been written, provided it is the machine's RVM. The UUID
+     * names the added snapshot or the added or removed screenshot.
      */
     void reportRVMChange(const retro::vault::RVMFile &rvm,
                              const string &kind, const utl::UUID &uuid = {});
@@ -720,23 +764,23 @@ private:
 
 public:
 
-    // Loads a workspace from a file
-    void loadWorkspace(const fs::path &path);
-    void loadWorkspace(retro::vault::RVMFile &rvm);
-
-    // Saves the current workspace to a file
-    void saveWorkspace(const fs::path &path);
-    void saveWorkspace(retro::vault::RVMFile &rvm);
-
-    /* Hibernates the machine: saves the workspace and/or a snapshot
-     * (including a screenshot) into an RVM and updates its manifest. The GUI
-     * is told with a WORKSPACE_SAVED and a SNAPSHOT_SAVED message as soon as
-     * the respective part is done, and with a HIBERNATED message at the end.
+    /* Loads a workspace from a folder. The epilogue, if given, is a script
+     * that runs on the loaded machine.
      */
-    void hibernate(const fs::path &path, bool snapshot, bool workspace);
-    void hibernate(retro::vault::RVMFile &rvm, bool snapshot, bool workspace);
+    void loadWorkspace(const fs::path &path, const string &epilogue = "");
 
 private:
+
+    /* Saves the workspace into an RVM, persists the manifest, and informs
+     * the GUI (WORKSPACE_SAVED)
+     */
+    void hibernateWorkspace(retro::vault::RVMFile &rvm);
+
+    /* Adds a snapshot to an RVM, persists the manifest, and informs the GUI
+     * (SNAPSHOT_SAVED). This is the only way snapshots get into an RVM.
+     * Returns the UUID of the new snapshot.
+     */
+    utl::UUID storeSnapshot(retro::vault::RVMFile &rvm, Compressor compressor);
 
     // Writes the workspace into a folder
     void writeWorkspace(const fs::path &path);
@@ -745,7 +789,8 @@ private:
     void updateWorkspace(retro::vault::RVMFile &rvm);
 
     /* Adds a snapshot, including a screenshot, to an RVM and notes it in
-     * the manifest. Returns the UUID of the new snapshot.
+     * the manifest. The oldest snapshots are deleted beyond snapshotLimit.
+     * Returns the UUID of the new snapshot.
      */
     utl::UUID updateSnapshot(retro::vault::RVMFile &rvm, Compressor compressor);
 
@@ -763,27 +808,57 @@ public:
 public:
 
     // Takes a snapshot
-    std::unique_ptr<Snapshot> takeSnapshotNew(Compressor compressor, isize delay = 0, bool repeat = false);
-    Snapshot *takeSnapshot(Compressor compressor, isize delay = 0, bool repeat = false);
+    std::unique_ptr<Snapshot> takeSnapshot(Compressor compressor);
 
-    // Loads a snapshot from a file, or from the linked RVM
+    /* Saves a snapshot into the machine's RVM after a delay (in seconds),
+     * once or repeatedly (see processSNPEvent).
+     */
+    void scheduleSnapshot(Compressor compressor, isize delay, bool repeat);
+    void cancelScheduledSnapshots();
+
+    // Loads a snapshot from a file, or from the machine's RVM
     void loadSnapshot(const fs::path &path);
     void loadSnapshot(const Snapshot &file);
     void loadSnapshot(const utl::UUID &uuid);
 
-    // Saves a snapshot to a file
+    // Saves a snapshot to a file (without telling the GUI)
     void saveSnapshot(const fs::path &path, Compressor compressor);
 
-    // Saves a snapshot into an RVM and updates its manifest (see hibernate)
-    void saveSnapshot(retro::vault::RVMFile &rvm, Compressor compressor);
+    // Saves a snapshot into the machine's RVM (SNAPSHOT_SAVED)
+    void saveSnapshot(Compressor compressor);
+
+    // Deletes a snapshot from the machine's RVM
+    void removeSnapshot(const utl::UUID &uuid);
+
+    /* Gets or sets the number of snapshots an RVM keeps. A new limit takes
+     * effect when the next snapshot is added.
+     */
+    isize getSnapshotLimit() const { return snapshotLimit; }
+    void setSnapshotLimit(isize limit);
 
 private:
 
-    // Services a snapshot event
+    // Services a snapshot event (saves a scheduled snapshot)
     void processSNPEvent(EventID id);
 
     // Schedules the next snapshot event
     void scheduleNextSNPEvent();
+
+
+    //
+    // Handling screenshots
+    //
+
+public:
+
+    /* Stores an encoded image (e.g., a PNG file) in the screenshots folder
+     * of the machine's RVM and lists it in the manifest (see
+     * RVMFile::addScreenshot). Returns the UUID of the new screenshot.
+     */
+    utl::UUID saveScreenshot(const u8 *data, isize size, const string &extension);
+
+    // Deletes a screenshot from the machine's RVM
+    void removeScreenshot(const utl::UUID &uuid);
 
 
     //
