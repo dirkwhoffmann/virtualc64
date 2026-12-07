@@ -21,7 +21,8 @@ const RomSignature RomFile::signatures[] = {
     { RomType::C64_BASIC,  0x2000, 0x0000, { 0x94, 0xE3, 0x7B } }, // Commodore
     { RomType::C64_BASIC,  0x2000, 0x0000, { 0x63, 0xA6, 0xC1 } }, // MEGA65
     { RomType::C64_BASIC,  0x2000, 0x0000, { 0x94, 0xE3, 0xB7 } }, // MEGA65
-    
+    { RomType::C64_BASIC,  0x2000, 0x0000, { 0x8A, 0xE0, 0xB3 } }, // Pascuals
+
     { RomType::C64_CHAR,   0x1000, 0x0000, { 0x3C, 0x66, 0x6E } }, // Commodore
     { RomType::C64_CHAR,   0x1000, 0x0000, { 0x00, 0x1C, 0x22 } }, // Japanese C64
     { RomType::C64_CHAR,   0x1000, 0x0000, { 0x66, 0x3C, 0x66 } }, // Croation C64
@@ -35,6 +36,7 @@ const RomSignature RomFile::signatures[] = {
     { RomType::C64_KERNAL, 0x2000, 0x0000, { 0xA9, 0x93, 0x20 } }, // MEGA65
     { RomType::C64_KERNAL, 0x2000, 0x0000, { 0x20, 0x2E, 0xBA } }, // MEGA65
     { RomType::C64_KERNAL, 0x2000, 0x0000, { 0x20, 0x02, 0xBE } }, // MEGA65
+    { RomType::C64_KERNAL, 0x2000, 0x0000, { 0xA5, 0x66, 0x48 } }, // Pascuals
 
     { RomType::C64_VC1541, 0x4000, 0x0000, { 0x97, 0xAA, 0xAA } }, // Commodore
     { RomType::C64_VC1541, 0x4000, 0x0000, { 0x97, 0xE0, 0x43 } }, // Commodore
@@ -42,7 +44,8 @@ const RomSignature RomFile::signatures[] = {
     { RomType::C64_VC1541, 0x4000, 0x0000, { 0x97, 0xDB, 0x43 } }, // Commodore
     { RomType::C64_VC1541, 0x6000, 0x0000, { 0x4C, 0x4B, 0xA3 } }, // Dolphin
     { RomType::C64_VC1541, 0x8000, 0x2000, { 0x4C, 0x4B, 0xA3 } }, // Dolphin
-    
+    { RomType::C64_VC1541, 0x4000, 0x0000, { 0x78, 0xD8, 0xA2 } }, // Pascuals
+
     { RomType::UNKNOWN,    0x0000, 0x0000, { 0x00, 0x00, 0x00 } }
 };
 
@@ -82,7 +85,7 @@ RomFile::isRomBuffer(RomType type, const u8 *buf, isize len)
         // Only proceed if the file size matches
         if (signatures[i].size != len) continue;
 
-        // Only proceed if the matches bytes matche
+        // Only proceed if the magic bytes match
         if (!utl::matchingBufferHeader(buf, magic, 3, offset)) continue;
 
         return true;
