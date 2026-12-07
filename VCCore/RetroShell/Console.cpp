@@ -1397,7 +1397,7 @@ Console::initCommanderCommands(RSCommand &root)
                 retro::vault::RVMFile rvm(retro::vault::RVMFile::Open, path);
                 uuid = lookupSnapshot(rvm.getManifest(), args.at("snapshot"));
             }
-            c64.loadRVM(path, uuid);
+            c64.loadVm(path, uuid);
         }
     });
 
@@ -1406,24 +1406,29 @@ Console::initCommanderCommands(RSCommand &root)
         .tokens = { "vm", "save" },
         .chelp  = { "Save the virtual machine, or save it to a new file" },
         .args   = {
-            { .name = { "path", "New virtual machine file (relative to the current one)" }, .flags = rs::opt },
-            { .name = { "workspace", "Save the workspace (default: true)" }, .flags = rs::keyval | rs::opt },
-            { .name = { "snapshot", "Add a snapshot (default: false)" }, .flags = rs::keyval | rs::opt }
+            { .name = { "path", "New virtual machine file (relative to the current one)" }, .flags = rs::opt }
         },
         .func   = [this, vmPath] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-            auto workspace = parseBool(args, "workspace", true);
-            auto snapshot = parseBool(args, "snapshot", false);
-
             if (args.contains("path")) {
-
-                if (!workspace) throw RSError(RSError::GENERIC, "A new virtual machine file always contains the workspace.");
-                c64.saveRVM(vmPath(args.at("path")), snapshot);
-
+                c64.saveVmAs(vmPath(args.at("path")));
             } else {
-
-                c64.saveRVM(workspace, snapshot);
+                c64.saveVm();
             }
+        }
+    });
+
+    root.add({
+
+        .tokens = { "vm", "hibernate" },
+        .chelp  = { "Save the workspace and/or a snapshot into the virtual machine file" },
+        .args   = {
+            { .name = { "workspace", "Save the workspace (default: true)" }, .flags = rs::keyval | rs::opt },
+            { .name = { "snapshot", "Add a snapshot (default: true)" }, .flags = rs::keyval | rs::opt }
+        },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            c64.hibernate(parseBool(args, "workspace", true), parseBool(args, "snapshot", true));
         }
     });
 

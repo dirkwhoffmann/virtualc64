@@ -1583,7 +1583,7 @@ C64::clearFlag(u32 flag)
 }
 
 void
-C64::loadRVM(const fs::path &path, const utl::UUID &snapshot)
+C64::loadVm(const fs::path &path, const utl::UUID &snapshot)
 {
     using namespace retro::vault;
 
@@ -1615,7 +1615,13 @@ C64::loadRVM(const fs::path &path, const utl::UUID &snapshot)
 }
 
 void
-C64::saveRVM(bool workspace, bool snapshot)
+C64::saveVm()
+{
+    hibernate(true, false);
+}
+
+void
+C64::hibernate(bool workspace, bool snapshot)
 {
     auto &rvm = requireRVM();
 
@@ -1627,7 +1633,7 @@ C64::saveRVM(bool workspace, bool snapshot)
 }
 
 void
-C64::saveRVM(const fs::path &path, bool snapshot)
+C64::saveVmAs(const fs::path &path)
 {
     using namespace retro::vault;
 
@@ -1636,7 +1642,7 @@ C64::saveRVM(const fs::path &path, bool snapshot)
     // Saving into the current RVM is a plain save
     std::error_code ec;
     if (rvm && fs::exists(target) && fs::equivalent(target, rvm->root(), ec)) {
-        saveRVM(true, snapshot);
+        saveVm();
         return;
     }
 
@@ -1651,7 +1657,7 @@ C64::saveRVM(const fs::path &path, bool snapshot)
         manifest.name = target.stem().string();
         manifest.platform = Platform::C64;
 
-        // Take the snapshots and screenshots along. The new snapshot comes last.
+        // Take the snapshots and screenshots along
         if (rvm) {
             newRVM->copySnapshots(*rvm);
             newRVM->copyScreenshots(*rvm);
@@ -1665,12 +1671,8 @@ C64::saveRVM(const fs::path &path, bool snapshot)
         throw;
     }
 
-    /* The new RVM is complete and becomes the machine's RVM. From here on,
-     * it is kept even if something fails.
-     */
+    // The new RVM is complete and becomes the machine's RVM
     adoptRVM(std::move(newRVM));
-
-    if (snapshot) storeSnapshot(*rvm, Compressor::LZ4);
 
     // Inform the GUI
     msgQueue.put(Msg::HIBERNATED);
@@ -1909,7 +1911,7 @@ C64::writeWorkspace(const fs::path &path)
     ss << "\n";
 
     // Dump the current config
-    exportConfig(ss, false, { Class::Host } );
+    exportConfig(ss, false, workspaceExclusions);
 
     // Export ROMs
     ss << "\n# ROMs\n\n";
@@ -2015,7 +2017,12 @@ C64::initWorkspace()
 {
     /* This function is called at the beginning of a workspace script */
 
-    emulator.powerOff();
+    /* Start from the factory configuration. A workspace script sets all
+     * options, except those that did not exist when it was written. These
+     * take the values that reproduce the machine of that time. The user's
+     * defaults, or what the previous machine used, would not.
+     */
+    emulator.revertToFactoryConfig(workspaceExclusions);
 }
 
 void
@@ -2106,7 +2113,7 @@ C64::loadSnapshot(const Snapshot &snapshot)
     try {
 
         // Restore the saved state
-        load(snap.getSnapshotData());
+        loadState(snap.getSnapshotData());
 
     } catch (...) {
 

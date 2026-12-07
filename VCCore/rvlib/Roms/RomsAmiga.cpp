@@ -8,6 +8,8 @@
 // -----------------------------------------------------------------------------
 
 #include "Roms/RomManager.h"
+#include <algorithm>
+#include <cstring>
 
 namespace retro::vault {
 
@@ -296,6 +298,14 @@ RomManager::registerAmigaRoms()
         .title      = "Kickstart 3.1",
         .revision   = "Rev 40.069 Beta",
         .released   = { 1993, 12 },
+        .platform   = RomPlatform::Amiga,
+        .vendor     = RomVendor::COMMODORE,
+        .type       = RomType::AMIGA_KICKSTART
+    },{
+        .crc        = CRC32_KICK31_40_070_A4000,
+        .title      = "Kickstart 3.1",
+        .revision   = "Rev 40.070",
+        .released   = { 1994, 2 },
         .platform   = RomPlatform::Amiga,
         .vendor     = RomVendor::COMMODORE,
         .type       = RomType::AMIGA_KICKSTART
@@ -645,6 +655,14 @@ RomManager::registerAmigaRoms()
         .vendor     = RomVendor::EMUTOS,
         .type       = RomType::AMIGA_KICKSTART
     },{
+        .crc        = CRC32_KICKSLOP_0_2_72,
+        .title      = "KickSlopStart Kickstart replacement",
+        .revision   = "Version 0.2.72",
+        .released   = { 2026, 11 },
+        .platform   = RomPlatform::Amiga,
+        .vendor     = RomVendor::THAOLIA,
+        .type       = RomType::AMIGA_KICKSTART
+    },{
         .crc        = CRC32_DIAG11,
         .title      = "Amiga DiagROM",
         .revision   = "Version 1.1",
@@ -702,6 +720,70 @@ RomManager::registerAmigaRoms()
         .type       = RomType::AMIGA_DEMO
     }
     });
+
+    /* KickSlopStart is rebuilt several times a week. Each build carries an
+     * identifier ("KSS!") at offset $18, followed by a NUL-terminated label of
+     * at most 64 bytes, e.g., "KickSlopStart v0.2.72". The builds listed above
+     * keep their database entry, which also knows the release date.
+     */
+    recognizers.push_back({
+
+        .traits = {
+            .title      = "KickSlopStart Kickstart replacement",
+            .revision   = "",
+            .platform   = RomPlatform::Amiga,
+            .vendor     = RomVendor::THAOLIA,
+            .type       = RomType::AMIGA_KICKSTART
+        },
+        .probe = [](std::span<const u8> image) -> std::optional<string> {
+
+            constexpr usize identifierOffset = 0x18;
+            constexpr usize labelOffset = 0x1C;
+            constexpr usize labelSize = 64;
+
+            if (image.size() < labelOffset + labelSize) return std::nullopt;
+            if (std::memcmp(image.data() + identifierOffset, "KSS!", 4) != 0) return std::nullopt;
+
+            // The label must be terminated and printable
+            auto label = image.subspan(labelOffset, labelSize);
+            auto end = std::ranges::find(label, u8(0));
+            if (end == label.end() || end == label.begin()) return std::nullopt;
+            if (!std::all_of(label.begin(), end, [](u8 c) { return c >= 0x20 && c < 0x7F; })) return std::nullopt;
+
+            // Name the revision like the database entries do
+            auto text = string(label.begin(), end);
+            constexpr std::string_view prefix = "KickSlopStart v";
+            if (text.starts_with(prefix) && text.size() > prefix.size()) {
+                return "Version " + text.substr(prefix.size());
+            }
+            return text;
+        }
+    });
+}
+
+std::vector<u32>
+RomManager::shippedAmigaRoms(std::string_view model)
+{
+    static const std::unordered_map<std::string_view, std::vector<u32>> table = {
+
+        { "A500",   { CRC32_KICK13_34_005_A500 } },
+        { "A1000",  { CRC32_BOOT_A1000_8K,
+                      CRC32_BOOT_A1000_64K } },
+        { "A2000",  { CRC32_KICK13_34_005_A500 } },
+        { "A500P",  { CRC32_KICK204_37_175_A500 } },
+        { "A600",   { CRC32_KICK205_37_350_A600HD,
+                      CRC32_KICK205_37_300_A600HD,
+                      CRC32_KICK205_37_299_A600 } },
+        { "A1200",  { CRC32_KICK30_39_106_A1200 } },
+        { "A3000",  { CRC32_KICK204_37_175_A3000,
+                      CRC32_KICK202_36_207_A3000 } },
+        { "A4000",  { CRC32_KICK31_40_068_A4000,
+                      CRC32_KICK31_40_070_A4000,
+                      CRC32_KICK30_39_106_A4000 } }
+    };
+
+    auto it = table.find(model);
+    return it != table.end() ? it->second : std::vector<u32>{};
 }
 
 }

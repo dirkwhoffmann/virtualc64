@@ -1872,18 +1872,18 @@ static NSString *padded(const string &dump, NSInteger pads)
     return info ? [[RVMProxy alloc] initWith:new RVMInfo(*info)] : nil;
 }
 
-- (void)loadRVM:(NSURL *)url snapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex
+- (void)loadVm:(NSURL *)url snapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex
 {
     try {
         auto snapshot = uuid ? utl::UUID::fromString([uuid UTF8String]) : utl::UUID();
-        [self c64]->loadRVM([url fileSystemRepresentation], snapshot);
+        [self c64]->loadVm([url fileSystemRepresentation], snapshot);
     }
     catch (const std::exception &error) { [ex save:error]; }
 }
 
-- (void)saveRVMAsync:(NSURL *)url snapshot:(BOOL)snapshot
+- (void)saveVmAsAsync:(NSURL *)url
 {
-    [self c64]->saveRVMAsync([url fileSystemRepresentation], snapshot);
+    [self c64]->saveVmAsAsync([url fileSystemRepresentation]);
 }
 
 - (void)saveSnapshotAsync:(Compressor)c

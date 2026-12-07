@@ -223,6 +223,21 @@ Emulator::revertToDefaultConfig()
 }
 
 void
+Emulator::revertToFactoryConfig(std::vector<Class> exclude)
+{
+    // Power off
+    powerOff();
+
+    // Setup the factory configuration
+    main.resetConfigToFactory(exclude);
+    if (ahead) ahead->resetConfigToFactory(exclude);
+
+    // Perform a hard reset
+    main.hardReset();
+    if (ahead) ahead->hardReset();
+}
+
+void
 Emulator::update()
 {
     // Switch warp mode on or off

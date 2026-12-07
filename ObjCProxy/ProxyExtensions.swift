@@ -32,10 +32,10 @@ extension C64Proxy {
     }
 
     // Loads an RVM, which becomes the machine's RVM
-    func loadRVM(url: URL, snapshot: String? = nil) throws {
+    func loadVm(url: URL, snapshot: String? = nil) throws {
 
         let exc = ExceptionWrapper()
-        loadRVM(url, snapshot: snapshot, exception: exc)
+        loadVm(url, snapshot: snapshot, exception: exc)
         if let _ = exc.fault { throw AppError(exc) }
     }
 

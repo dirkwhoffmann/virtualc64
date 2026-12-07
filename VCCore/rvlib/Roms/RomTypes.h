@@ -74,6 +74,7 @@ constexpr u32 CRC32_KICK31_40_068_A1200      = 0x1483A091;
 constexpr u32 CRC32_KICK31_40_068_A3000      = 0xEFB239CC;
 constexpr u32 CRC32_KICK31_40_068_A4000      = 0xD6BAE334;
 constexpr u32 CRC32_KICK31_40_069_A1200      = 0x1D9AA278;
+constexpr u32 CRC32_KICK31_40_070_A4000      = 0x917100A0;
 constexpr u32 CRC32_KICK31_40_070_A4000T     = 0x75932C3A;
 
 constexpr u32 CRC32_KICK35_40_071_A4000      = 0xE75A53F4;
@@ -122,6 +123,8 @@ constexpr u32 CRC32_AROS_20260820_EXT        = 0x6f9a4ad2;
 
 constexpr u32 CRC32_EMUTOS13                 = 0x7123C1C1;
 constexpr u32 CRC32_EMUTOS14                 = 0x9DBDC96A;
+
+constexpr u32 CRC32_KICKSLOP_0_2_72          = 0xFD127C3F;
 
 constexpr u32 CRC32_DIAG11                   = 0x4C4B5C05;
 constexpr u32 CRC32_DIAG12                   = 0x771CD0EA;
@@ -225,6 +228,7 @@ enum class RomVendor
     AROS,
     HYPERION,
     EMUTOS,
+    THAOLIA,
     OTHER
 };
 
@@ -243,6 +247,7 @@ struct RomVendorEnum : utl::Reflectable<RomVendorEnum, RomVendor> {
             case RomVendor::AROS:       return "AROS";
             case RomVendor::HYPERION:   return "HYPERION";
             case RomVendor::EMUTOS:     return "EMUTOS";
+            case RomVendor::THAOLIA:    return "THAOLIA";
             case RomVendor::OTHER:      return "OTHER";
         }
         return "???";

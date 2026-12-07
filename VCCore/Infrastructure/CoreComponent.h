@@ -119,6 +119,13 @@ public:
     // Initializes all configuration items with their default values
     virtual void resetConfig();
 
+    /* Initializes all configuration items with their factory values
+     *
+     * Unlike resetConfig(), the user's defaults are ignored. Components that
+     * exportConfig() skips for the same exclusion list are left alone.
+     */
+    void resetConfigToFactory(std::vector<Class> exclude = {});
+
     // Returns the target component for a given configuration option
     Configurable *routeOption(Opt opt, isize objid);
 
@@ -190,11 +197,11 @@ public:
     void softReset() { reset(false); }
 
     // Loads the internal state from a memory buffer
-    isize load(const u8 *buf);
+    isize loadState(const u8 *buf);
     virtual void _didLoad() { }
 
     // Saves the internal state to a memory buffer
-    isize save(u8 *buf);
+    isize saveState(u8 *buf);
     virtual void _didSave() { }
 
 
@@ -225,6 +232,9 @@ public:
     // Exports the current configuration as a script
     void exportConfig(const fs::path &path, bool diff = false, std::vector<Class> exclude = {}) const;
     void exportConfig(std::ostream &ss, bool diff = false, std::vector<Class> exclude = {}) const;
+
+    // Checks whether exportConfig() writes the options of this component
+    bool exportsConfig(const std::vector<Class> &exclude) const;
 
     // Exports only those options that differ from the default config
     void exportDiff(const fs::path &path, std::vector<Class> exclude = {}) const;

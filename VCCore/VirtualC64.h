@@ -1874,49 +1874,68 @@ public:
      *
      *  @throw Error if the RVM cannot be opened or has no such snapshot.
      */
-    void loadRVM(const std::filesystem::path &path, const utl::UUID &snapshot = {});
+    void loadVm(const std::filesystem::path &path, const utl::UUID &snapshot = {});
 
-    /** @brief  Saves the machine into its RVM
+    /** @brief  Saves the machine into its RVM ("Save")
      *
-     *  Saves the workspace (if workspace is true) and a snapshot including a
-     *  screenshot (if snapshot is true), and updates the manifest. The GUI is
-     *  told with a SNAPSHOT_SAVED message as soon as the snapshot is saved,
-     *  and with a HIBERNATED message at the end.
+     *  Saves the workspace and updates the manifest. This is the same as
+     *  hibernate(true, false). The GUI is told with a HIBERNATED message at
+     *  the end.
      *
      *  @throw Error if the machine has no RVM yet, or if the RVM is
      *  read-only or cannot be written.
      */
-    void saveRVM(bool workspace, bool snapshot) const;
+    void saveVm() const;
 
-    /** @brief  Asynchronous version of saveRVM()
+    /** @brief  Asynchronous version of saveVm()
      *
      *  Queues the request and returns at once. A failure is reported by the
      *  HIBERNATED message, which carries the exception.
      */
-    void saveRVMAsync(bool workspace, bool snapshot) const;
+    void saveVmAsync() const;
 
     /** @brief  Saves the machine into a new RVM ("Save As")
      *
      *  Creates the RVM, saves the workspace into it and takes the snapshots
-     *  and screenshots of the current RVM along. A new snapshot is added if
-     *  snapshot is true. Then the new RVM becomes the machine's RVM, which is
-     *  reported by an RVM_CHANGED message. If the path names the current RVM,
-     *  this is the same as saveRVM(true, snapshot).
+     *  and screenshots of the current RVM along. Then the new RVM becomes the
+     *  machine's RVM, which is reported by an RVM_CHANGED message. The GUI is
+     *  told with a HIBERNATED message at the end. If the path names the
+     *  current RVM, this is the same as saveVm(). To add a snapshot, call
+     *  saveSnapshot() afterwards.
      *
      *  @param  path        Path of the new RVM (".rvm" is added if missing)
-     *  @param  snapshot    Add a snapshot
      *
      *  @throw Error if another item exists under the path (VM_EXISTS), or if
      *  the RVM cannot be written. Nothing changes in this case.
      */
-    void saveRVM(const std::filesystem::path &path, bool snapshot) const;
+    void saveVmAs(const std::filesystem::path &path) const;
 
-    /** @brief  Asynchronous version of saveRVM() taking a path
+    /** @brief  Asynchronous version of saveVmAs()
      *
      *  Queues the request and returns at once. A failure is reported by the
      *  HIBERNATED message, which carries the exception.
      */
-    void saveRVMAsync(const std::filesystem::path &path, bool snapshot) const;
+    void saveVmAsAsync(const std::filesystem::path &path) const;
+
+    /** @brief  Saves the workspace and/or a snapshot into the machine's RVM
+     *
+     *  Saves the workspace (if workspace is true) and a snapshot including a
+     *  screenshot (if snapshot is true), and updates the manifest. The GUI is
+     *  told with a SNAPSHOT_SAVED message as soon as the snapshot is saved,
+     *  and with a HIBERNATED message at the end, even if nothing was
+     *  requested.
+     *
+     *  @throw Error if the machine has no RVM yet, or if the RVM is
+     *  read-only or cannot be written.
+     */
+    void hibernate(bool workspace, bool snapshot) const;
+
+    /** @brief  Asynchronous version of hibernate()
+     *
+     *  Queues the request and returns at once. A failure is reported by the
+     *  HIBERNATED message, which carries the exception.
+     */
+    void hibernateAsync(bool workspace, bool snapshot) const;
 
 
     /// @}
@@ -1949,7 +1968,7 @@ public:
      *          carries the exception if saving failed. A failure ends the
      *          series. The RVM keeps the newest getSnapshotLimit() snapshots.
      *          A snapshot that is due while the machine has no RVM is
-     *          skipped (see saveRVM).
+     *          skipped (see saveVm).
      */
     void scheduleSnapshot(utl::Compressor compressor, isize delay, bool repeat = false);
 

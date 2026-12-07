@@ -127,6 +127,9 @@ public:
     // Powers off and reverts to the default configuration
     void revertToDefaultConfig();
 
+    // Powers off and reverts to the factory configuration (see resetConfigToFactory)
+    void revertToFactoryConfig(std::vector<Class> exclude = {});
+
 
     //
     // Methods from Thread

@@ -53,7 +53,7 @@ ImageError::ImageError(long code, const string &s) : utl::Error(code)
             break;
 
         case VM_EXISTS:
-            set_msg(std::format("'{}' already exists in the database.", s));
+            set_msg(std::format("'{}' already exists.", s));
             break;
 
         case VM_RUNNING:

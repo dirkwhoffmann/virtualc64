@@ -215,7 +215,7 @@ class MyDocument: NSDocument {
             // The emulator thread does the work and reports completion
             let error = await withCheckedContinuation { (continuation: CheckedContinuation<AppError?, Never>) in
                 hibernated = continuation
-                emu.c64.saveRVMAsync(url, snapshot: false)
+                emu.c64.saveVmAsAsync(url)
             }
             if let error = error { throw error }
 
@@ -280,7 +280,7 @@ class MyDocument: NSDocument {
      */
     private func loadRVM(url: URL) throws {
 
-        try emu?.c64.loadRVM(url: url)
+        try emu?.c64.loadVm(url: url)
         refreshRVM()
         if let rvm = rvm { noteMediaFiles(in: rvm.workspaceUrl) }
     }

@@ -725,43 +725,61 @@ C64API::getRVMInfo() const
 }
 
 void
-C64API::loadRVM(const fs::path &path, const utl::UUID &snapshot)
+C64API::loadVm(const fs::path &path, const utl::UUID &snapshot)
 {
     VC64_PUBLIC
-    emu->call([&]{ c64->loadRVM(path, snapshot); });
+    emu->call([&]{ c64->loadVm(path, snapshot); });
 }
 
 void
-C64API::saveRVM(bool workspace, bool snapshot) const
+C64API::saveVm() const
 {
     VC64_PUBLIC_SUSPEND
-    c64->saveRVM(workspace, snapshot);
+    c64->saveVm();
 }
 
 void
-C64API::saveRVMAsync(bool workspace, bool snapshot) const
+C64API::saveVmAsync() const
 {
     VC64_PUBLIC
-    emu->callAsync([this, workspace, snapshot]{
-        try { c64->saveRVM(workspace, snapshot); } catch (...) {
+    emu->callAsync([this]{
+        try { c64->saveVm(); } catch (...) {
             c64->msgQueue.put(Msg::HIBERNATED, std::current_exception());
         }
     });
 }
 
 void
-C64API::saveRVM(const fs::path &path, bool snapshot) const
+C64API::saveVmAs(const fs::path &path) const
 {
     VC64_PUBLIC_SUSPEND
-    c64->saveRVM(path, snapshot);
+    c64->saveVmAs(path);
 }
 
 void
-C64API::saveRVMAsync(const fs::path &path, bool snapshot) const
+C64API::saveVmAsAsync(const fs::path &path) const
 {
     VC64_PUBLIC
-    emu->callAsync([this, path, snapshot]{
-        try { c64->saveRVM(path, snapshot); } catch (...) {
+    emu->callAsync([this, path]{
+        try { c64->saveVmAs(path); } catch (...) {
+            c64->msgQueue.put(Msg::HIBERNATED, std::current_exception());
+        }
+    });
+}
+
+void
+C64API::hibernate(bool workspace, bool snapshot) const
+{
+    VC64_PUBLIC_SUSPEND
+    c64->hibernate(workspace, snapshot);
+}
+
+void
+C64API::hibernateAsync(bool workspace, bool snapshot) const
+{
+    VC64_PUBLIC
+    emu->callAsync([this, workspace, snapshot]{
+        try { c64->hibernate(workspace, snapshot); } catch (...) {
             c64->msgQueue.put(Msg::HIBERNATED, std::current_exception());
         }
     });

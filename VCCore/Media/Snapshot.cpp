@@ -92,7 +92,7 @@ Snapshot::Snapshot(C64 &c64) : Snapshot(c64.size())
     takeScreenshot(c64);
 
     if CONSTEXPR (SNP_VERIFY) c64.dump(Category::State);
-    c64.save(getSnapshotData());
+    c64.saveState(getSnapshotData());
 }
 
 Snapshot::Snapshot(C64 &c64, Compressor compressor) : Snapshot(c64)
