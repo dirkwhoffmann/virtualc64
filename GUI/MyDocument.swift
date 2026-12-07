@@ -201,11 +201,11 @@ class MyDocument: NSDocument {
                 throw AppError(what: "The machine can't be saved to a copy. Use Save As instead.")
             }
 
-            /* Write into the machine's RVM if it is the destination. Otherwise
-             * (first save, Save As), the core creates a new RVM, takes the
-             * snapshots and screenshots along, and switches to it. The core
-             * refuses to replace an existing item. The save panel has asked
-             * the user already, so move the item to the trash first.
+            /* If the destination is the machine's RVM, the core writes into
+             * it. Otherwise (first save, Save As), it creates a new RVM, takes
+             * the snapshots and screenshots along, and switches to it. The
+             * core refuses to replace an existing item. The save panel has
+             * asked the user already, so move the item to the trash first.
              */
             let current = emu.c64.rvm.map { MyDocument.sameItem($0.url, url) } ?? false
             if !current && FileManager.default.fileExists(atPath: url.path) {
@@ -215,11 +215,7 @@ class MyDocument: NSDocument {
             // The emulator thread does the work and reports completion
             let error = await withCheckedContinuation { (continuation: CheckedContinuation<AppError?, Never>) in
                 hibernated = continuation
-                if current {
-                    emu.c64.saveRVMAsyncWorkspace(true, snapshot: false)
-                } else {
-                    emu.c64.saveRVMAsync(url, snapshot: false)
-                }
+                emu.c64.saveRVMAsync(url, snapshot: false)
             }
             if let error = error { throw error }
 

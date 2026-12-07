@@ -1881,11 +1881,6 @@ static NSString *padded(const string &dump, NSInteger pads)
     catch (const std::exception &error) { [ex save:error]; }
 }
 
-- (void)saveRVMAsyncWorkspace:(BOOL)workspace snapshot:(BOOL)snapshot
-{
-    [self c64]->saveRVMAsync(workspace, snapshot);
-}
-
 - (void)saveRVMAsync:(NSURL *)url snapshot:(BOOL)snapshot
 {
     [self c64]->saveRVMAsync([url fileSystemRepresentation], snapshot);

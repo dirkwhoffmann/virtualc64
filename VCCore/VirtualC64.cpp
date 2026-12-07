@@ -841,7 +841,11 @@ void
 C64API::saveSnapshotAsync(Compressor compressor) const
 {
     VC64_PUBLIC
-    emu->put(Command(Cmd::SAVE_SNAPSHOT, i64(compressor)));
+    emu->callAsync([this, compressor]{
+        try { c64->saveSnapshot(compressor); } catch (...) {
+            c64->msgQueue.put(Msg::SNAPSHOT_SAVED, std::current_exception());
+        }
+    });
 }
 
 void

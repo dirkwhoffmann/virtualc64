@@ -570,7 +570,7 @@ extension MyController {
             // A failure is reported to the caller of the load function
             refreshStatusBar()
             
-        case .WORKSPACE_SAVED, .DRIVE_READ, .DRIVE_WRITE, .RS232:
+        case .DRIVE_READ, .DRIVE_WRITE, .RS232:
             // Results of requests that this app does not send
             break
             

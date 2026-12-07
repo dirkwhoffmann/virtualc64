@@ -723,7 +723,6 @@ C64::update(CmdQueue &queue)
                 case Cmd::ALARM_ABS:
                 case Cmd::ALARM_REL:
                 case Cmd::INSPECTION_TARGET:
-                case Cmd::SAVE_SNAPSHOT:
 
                     processCommand(cmd);
                     break;
@@ -1340,16 +1339,6 @@ C64::processCommand(const Command &cmd)
             setAutoInspectionMask(cmd.value);
             break;
 
-        case Cmd::SAVE_SNAPSHOT:
-
-            // Reports success to the GUI itself, a failure with the same message
-            try {
-                saveSnapshot(Compressor(cmd.value));
-            } catch (...) {
-                msgQueue.put(Msg::SNAPSHOT_SAVED, std::current_exception());
-            }
-            break;
-
         case Cmd::HARD_RESET:
             
             emulator.hardReset();
@@ -1788,7 +1777,6 @@ C64::hibernateWorkspace(retro::vault::RVMFile &rvm)
     updateWorkspace(rvm);
     rvm.persist();
     reportRVMChange(rvm, "workspace");
-    msgQueue.put(Msg::WORKSPACE_SAVED);
 }
 
 utl::UUID

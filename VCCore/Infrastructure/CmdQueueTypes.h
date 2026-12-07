@@ -53,7 +53,6 @@ enum class Cmd : long
     ALARM_ABS,              ///< Schedule an alarm (absolute cycle)
     ALARM_REL,              ///< Schedule an alarm (relative cycle)
     INSPECTION_TARGET,      ///< Sets the auto-inspection mask
-    SAVE_SNAPSHOT,          ///< Save a snapshot into the machine's RVM (value = compressor)
     FLASH,                  ///< Flash a file into memory (path attached, value = item)
     
     // CPU
@@ -161,7 +160,6 @@ struct CmdEnum : utl::Reflectable<CmdEnum, Cmd> {
             case Cmd::ALARM_ABS:             return "ALARM_ABS";
             case Cmd::ALARM_REL:             return "ALARM_REL";
             case Cmd::INSPECTION_TARGET:     return "INSPECTION_TARGET";
-            case Cmd::SAVE_SNAPSHOT:         return "SAVE_SNAPSHOT";
 
             case Cmd::CPU_BRK:               return "CPU_BRK";
             case Cmd::CPU_NMI:               return "CPU_NMI";

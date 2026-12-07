@@ -1880,8 +1880,8 @@ public:
      *
      *  Saves the workspace (if workspace is true) and a snapshot including a
      *  screenshot (if snapshot is true), and updates the manifest. The GUI is
-     *  told with a WORKSPACE_SAVED and a SNAPSHOT_SAVED message as soon as
-     *  the respective part is done, and with a HIBERNATED message at the end.
+     *  told with a SNAPSHOT_SAVED message as soon as the snapshot is saved,
+     *  and with a HIBERNATED message at the end.
      *
      *  @throw Error if the machine has no RVM yet, or if the RVM is
      *  read-only or cannot be written.
