@@ -43,8 +43,6 @@
 		502DD2D72F9E539400ACBE45 /* rvdebug.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 502DD2D62F9E4EA200ACBE45 /* rvdebug.cpp */; };
 		502DD2D82F9E539400ACBE45 /* rvdebug.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 502DD2D62F9E4EA200ACBE45 /* rvdebug.cpp */; };
 		50316E452E96CE7700BDF90F /* gamecontrollerdb.txt in Resources */ = {isa = PBXBuildFile; fileRef = 50316E442E96CE6C00BDF90F /* gamecontrollerdb.txt */; };
-		50316E472E97B9CD00BDF90F /* Onboarding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50316E462E97B9C700BDF90F /* Onboarding.swift */; };
-		50316E492E97BC7800BDF90F /* Onboarding.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 50316E482E97BC7800BDF90F /* Onboarding.storyboard */; };
 		50316E4C2E9A41CD00BDF90F /* AudioStream.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50316E4B2E9A41CC00BDF90F /* AudioStream.cpp */; };
 		50316E4D2E9A41CD00BDF90F /* AudioStream.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50316E4B2E9A41CC00BDF90F /* AudioStream.cpp */; };
 		50316E502E9A425400BDF90F /* SampleRateDetector.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50316E4F2E9A425200BDF90F /* SampleRateDetector.cpp */; };
@@ -798,8 +796,6 @@
 		502DD2D62F9E4EA200ACBE45 /* rvdebug.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = rvdebug.cpp; sourceTree = "<group>"; };
 		502DD2D92F9E562300ACBE45 /* rvdebug.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = rvdebug.h; sourceTree = "<group>"; };
 		50316E442E96CE6C00BDF90F /* gamecontrollerdb.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = gamecontrollerdb.txt; sourceTree = "<group>"; };
-		50316E462E97B9C700BDF90F /* Onboarding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Onboarding.swift; sourceTree = "<group>"; };
-		50316E482E97BC7800BDF90F /* Onboarding.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Onboarding.storyboard; sourceTree = "<group>"; };
 		50316E4A2E9A41C200BDF90F /* AudioStream.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AudioStream.h; sourceTree = "<group>"; };
 		50316E4B2E9A41CC00BDF90F /* AudioStream.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = AudioStream.cpp; sourceTree = "<group>"; };
 		50316E4E2E9A424100BDF90F /* SampleRateDetector.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SampleRateDetector.h; sourceTree = "<group>"; };
@@ -2431,7 +2427,6 @@
 			children = (
 				50A22A1C261871E600C9FB1E /* Layer.swift */,
 				50A22A1F2618720100C9FB1E /* SplashScreen.swift */,
-				50316E462E97B9C700BDF90F /* Onboarding.swift */,
 				50A22A242618723200C9FB1E /* Canvas.swift */,
 				50A22A292618725200C9FB1E /* Console.swift */,
 				50FF1FCA26BAB3DA0061E5CE /* DropZone.swift */,
@@ -3189,7 +3184,6 @@
 				50D2A69D210F20CB00F13D43 /* VirtualKeyboard.xib */,
 				50F99563203AEC80004C4856 /* KeyViewItem.xib */,
 				50ABD2862DD88EAC00456555 /* Dashboard.storyboard */,
-				50316E482E97BC7800BDF90F /* Onboarding.storyboard */,
 			);
 			path = "XIB files";
 			sourceTree = "<group>";
@@ -3352,7 +3346,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				50316E492E97BC7800BDF90F /* Onboarding.storyboard in Resources */,
 				8D15AC2C0486D014006FF6A4 /* Credits.rtf in Resources */,
 				5018A2731F17FC5000707AFA /* C64_Pro_Mono-STYLE.ttf in Resources */,
 				500E2D642824EBE30015C46F /* CartridgeInspector.xib in Resources */,
@@ -3764,7 +3757,6 @@
 				50BD64192C0373F9007CD347 /* PowerPortBase.cpp in Sources */,
 				504C435F24AF29AC00E69CAE /* SuperGames.cpp in Sources */,
 				50BE4B5C24E7F857008F39C9 /* Data.swift in Sources */,
-				50316E472E97B9CD00BDF90F /* Onboarding.swift in Sources */,
 				508C1E722C0C59A20097473C /* PaddleBase.cpp in Sources */,
 				50BE4B6424E7F941008F39C9 /* NSControl.swift in Sources */,
 				50F5B6A22959C44E000457A0 /* Host.cpp in Sources */,

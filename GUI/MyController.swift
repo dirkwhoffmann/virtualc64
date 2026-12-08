@@ -182,9 +182,6 @@ extension MyController {
             
             // Switch off
             emu?.powerOffAsync()
-            
-            // Open the onboarding agent
-            renderer.onboarding.open(delay: 1.0)
         }
         
         // Update toolbar
