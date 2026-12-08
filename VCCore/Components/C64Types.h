@@ -117,9 +117,6 @@ enum EventSlot : long
     SLOT_DC8,                            ///< Disk change (Drive 8)
     SLOT_DC9,                            ///< Disk change (Drive 9)
     SLOT_SNP,                            ///< Snapshots
-    SLOT_RSH0,                           ///< Retro Shell (GUI)
-    SLOT_RSH1,                           ///< Retro Shell (RSH server)
-    SLOT_RSH2,                           ///< Retro Shell (RPC server)
     SLOT_KEY,                            ///< Auto-typing
     SLOT_DBG,                            ///< Debugging (Regression tester)
     SLOT_ALA,                            ///< Alarms (set by the GUI)
@@ -155,9 +152,6 @@ struct EventSlotEnum : utl::Reflectable<EventSlotEnum, EventSlot>
             case SLOT_DC8:      return "DC8";
             case SLOT_DC9:      return "DC9";
             case SLOT_SNP:      return "SNP";
-            case SLOT_RSH0:     return "RSH0";
-            case SLOT_RSH1:     return "RSH1";
-            case SLOT_RSH2:     return "RSH2";
             case SLOT_KEY:      return "KEY";
             case SLOT_DBG:      return "DBG";
             case SLOT_ALA:      return "ALA";
@@ -187,9 +181,6 @@ struct EventSlotEnum : utl::Reflectable<EventSlotEnum, EventSlot>
             case SLOT_DC8:      return "Disk Change Drive 8";
             case SLOT_DC9:      return "Disk Change Drive 9";
             case SLOT_SNP:      return "Snapshots";
-            case SLOT_RSH0:     return "Retro Shell (GUI)";
-            case SLOT_RSH1:     return "Retro Shell (RSH server)";
-            case SLOT_RSH2:     return "Retro Shell (RPC server)";
             case SLOT_KEY:      return "Auto Typing";
             case SLOT_DBG:      return "Debugger";
             case SLOT_ALA:      return "Alarms";
@@ -271,10 +262,6 @@ enum EventID : u8 // _i8(EventID)
     // Snapshots
     SNP_TAKE             = 1,
     SNP_EVENT_COUNT,
-
-    // Retro shell
-    RSH_WAKEUP          = 1,
-    RSH_EVENT_COUNT,
 
     // Auto typing
     KEY_AUTO_TYPE       = 1,

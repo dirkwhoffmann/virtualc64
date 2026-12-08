@@ -164,9 +164,31 @@ Headless::runScript(const fs::path &path)
     if (keys.find("verbose") != keys.end()) c64.retroShell.setStream(std::cout);
 
     // Execute script
-    const auto timeout = utl::Time::seconds(500.0);
-    c64.retroShell.execScriptAsync(path);
-    waitForWakeUp(timeout);
+    auto job = c64.retroShell.execScriptAsync(path);
+
+    // Wait until the script has finished
+    const auto deadline = utl::Time::now() + utl::Time::seconds(500.0);
+    while (true) {
+
+        {   std::lock_guard<std::mutex> lock(jobLock);
+
+            if (aborted) break;
+
+            if (auto it = finishedJobs.find(job); it != finishedJobs.end()) {
+
+                if (it->second) returnCode = 1;
+                break;
+            }
+        }
+
+        if (utl::Time::now() >= deadline) {
+
+            std::cout << "Timeout: The script has not finished" << std::endl;
+            returnCode = 1;
+            break;
+        }
+        waitForWakeUp(utl::Time::seconds(1.0));
+    }
 }
 
 //! [runScript]
@@ -193,19 +215,23 @@ Headless::process(Message msg)
     switch (msg.type) {
 
         case Msg::RSH_ERROR:
-
-            returnCode = 1;
-            wakeUp();
-            break;
-
         case Msg::RSH_DONE:
 
-            // The script runs in the main shell (id 0)
-            if (msg.value == 0) wakeUp();
+            // The script runs in the main shell (id 0). value2 is the job.
+            if (msg.value == 0) {
+
+                {   std::lock_guard<std::mutex> lock(jobLock);
+                    finishedJobs[isize(msg.value2)] = msg.type == Msg::RSH_ERROR;
+                }
+                wakeUp();
+            }
             break;
 
         case Msg::ABORT:
 
+            {   std::lock_guard<std::mutex> lock(jobLock);
+                aborted = true;
+            }
             wakeUp();
             break;
 

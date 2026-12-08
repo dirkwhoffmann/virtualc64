@@ -7,10 +7,10 @@ The interesting part is the function that runs a script. It does the following:
 
 1. Creates the emulator and launches the emulator thread, registering `vc64::process` as message callback.
 2. Installs the MEGA65 OpenROMs, so that no original ROMs are needed, and disconnects the floppy drives.
-3. Starts the script with [execScriptAsync()](@ref vc64::RetroShellAPI::execScriptAsync), which returns immediately.
-4. Waits until the callback signals that the script has finished.
+3. Starts the script with [execScriptAsync()](@ref vc64::RetroShellAPI::execScriptAsync), which returns immediately with the job identifier of the script.
+4. Waits until the callback reports that this job has finished.
 
-The callback runs on the emulator thread. It only records the outcome (`RSH_ERROR` or `RSH_DONE`) and wakes up the waiting main thread.
+The callback runs on the emulator thread. It only records the outcome of each finished job (`RSH_ERROR` or `RSH_DONE`, with the job identifier in `value2`) and wakes up the waiting main thread. The outcome is recorded rather than compared with the identifier right away, because the message may arrive before `execScriptAsync()` has returned.
 
 ```cpp
 void
@@ -35,9 +35,31 @@ Headless::runScript(const fs::path &path)
     if (keys.find("verbose") != keys.end()) c64.retroShell.setStream(std::cout);
 
     // Execute script
-    const auto timeout = utl::Time::seconds(500.0);
-    c64.retroShell.execScriptAsync(path);
-    waitForWakeUp(timeout);
+    auto job = c64.retroShell.execScriptAsync(path);
+
+    // Wait until the script has finished
+    const auto deadline = utl::Time::now() + utl::Time::seconds(500.0);
+    while (true) {
+
+        {   std::lock_guard<std::mutex> lock(jobLock);
+
+            if (aborted) break;
+
+            if (auto it = finishedJobs.find(job); it != finishedJobs.end()) {
+
+                if (it->second) returnCode = 1;
+                break;
+            }
+        }
+
+        if (utl::Time::now() >= deadline) {
+
+            std::cout << "Timeout: The script has not finished" << std::endl;
+            returnCode = 1;
+            break;
+        }
+        waitForWakeUp(utl::Time::seconds(1.0));
+    }
 }
 ```
 
@@ -65,19 +87,23 @@ Headless::process(Message msg)
     switch (msg.type) {
 
         case Msg::RSH_ERROR:
-
-            returnCode = 1;
-            wakeUp();
-            break;
-
         case Msg::RSH_DONE:
 
-            // The script runs in the main shell (id 0)
-            if (msg.value == 0) wakeUp();
+            // The script runs in the main shell (id 0). value2 is the job.
+            if (msg.value == 0) {
+
+                {   std::lock_guard<std::mutex> lock(jobLock);
+                    finishedJobs[isize(msg.value2)] = msg.type == Msg::RSH_ERROR;
+                }
+                wakeUp();
+            }
             break;
 
         case Msg::ABORT:
 
+            {   std::lock_guard<std::mutex> lock(jobLock);
+                aborted = true;
+            }
             wakeUp();
             break;
 

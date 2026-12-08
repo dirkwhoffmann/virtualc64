@@ -141,6 +141,13 @@ struct InputLine {
     using Completion = std::function<void(const string &output, std::exception_ptr error)>;
     Completion completion;               ///< Optional completion handler
 
+    /* Job identifier. Each call to asyncExec() or asyncExecScript() opens a
+     * new job, and all lines of the call carry its identifier. RetroShell
+     * reports the end of each job with Msg::RSH_DONE or Msg::RSH_ERROR. The
+     * field is set by RetroShell; a value given by the caller is ignored.
+     */
+    isize job = 0;
+
     /// Returns true if the line was typed by the user
     bool isUserCommand() const { return type == Source::USER; }
     /// Returns true if the line stems from a script

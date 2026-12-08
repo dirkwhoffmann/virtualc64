@@ -16,11 +16,6 @@
 
 namespace utl {
 
-struct ScriptInterruption: Exception {
-
-    using Exception::Exception;
-};
-
 struct RSError : public Error {
 
     static constexpr long OK                    = 0;

@@ -187,18 +187,6 @@ C64::eventName(EventSlot slot, EventID id)
             }
             break;
 
-        case SLOT_RSH0:
-        case SLOT_RSH1:
-        case SLOT_RSH2:
-
-            switch (id) {
-
-                case EVENT_NONE:        return "none";
-                case RSH_WAKEUP:        return "RSH_WAKEUP";
-                default:                return "*** INVALID ***";
-            }
-            break;
-
         case SLOT_KEY:
 
             switch (id) {
@@ -1317,6 +1305,9 @@ C64::endFrame()
     port2.execute();
     drive8.vsyncHandler();
     drive9.vsyncHandler();
+    retroShell.endFrame();
+    rshShell.endFrame();
+    rpcShell.endFrame();
 }
 
 void
@@ -1489,15 +1480,6 @@ C64::processEvents(Cycle cycle)
             }
             if (isDue<SLOT_SNP>(cycle)) {
                 processSNPEvent(eventid[SLOT_SNP]);
-            }
-            if (isDue<SLOT_RSH0>(cycle)) {
-                retroShell.serviceEvent();
-            }
-            if (isDue<SLOT_RSH1>(cycle)) {
-                rshShell.serviceEvent();
-            }
-            if (isDue<SLOT_RSH2>(cycle)) {
-                rpcShell.serviceEvent();
             }
             if (isDue<SLOT_KEY>(cycle)) {
                 keyboard.processKeyEvent(eventid[SLOT_KEY]);

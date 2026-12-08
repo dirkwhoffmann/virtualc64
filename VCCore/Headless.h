@@ -15,6 +15,7 @@
 #include "VirtualC64.h"
 #include "utl/abilities/Wakeable.h"
 #include <map>
+#include <mutex>
 
 namespace vc64 {
 
@@ -35,6 +36,18 @@ class Headless : utl::Wakeable {
 
     // Return code
     int returnCode = 0;
+
+    /* Outcome of all finished jobs of the main shell (true = failed). The
+     * messages arrive on the emulator thread, possibly before the main thread
+     * knows the id of its job. Hence, they are recorded rather than matched.
+     */
+    std::map<isize,bool> finishedJobs;
+
+    // Indicates that the script has requested a shutdown
+    bool aborted = false;
+
+    // Protects the two variables above
+    std::mutex jobLock;
 
     
     //

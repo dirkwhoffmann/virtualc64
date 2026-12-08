@@ -916,14 +916,6 @@ Console::exec(const InputLine& cmd)
         for (auto &delegate: delegates) delegate->didExecute(cmd, ss);
         complete(nullptr);
 
-    } catch (ScriptInterruption &) {
-
-        // The command ran; it merely suspends the rest of the script
-        shell.switchConsole();
-        for (auto &delegate: delegates) delegate->didExecute(cmd, ss);
-        complete(nullptr);
-        throw;
-
     } catch (std::exception &err) {
 
         shell.switchConsole();
@@ -1130,9 +1122,7 @@ Console::initCommonCommands(RSCommand &root)
 
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-                auto seconds = parseNum(args.at("seconds"));
-                shell.scheduleWakeup(C64::sec(seconds));
-                throw ScriptInterruption();
+                shell.suspend(double(parseNum(args.at("seconds"))));
             }
         });
 
@@ -1495,9 +1485,7 @@ Console::initCommanderCommands(RSCommand &root)
                 regressionTester.prepare(c64, ConfigScheme(values[0]));
 
                 // Pause the script to give the C64 some time to boot
-                shell.scheduleWakeup(3 * vic.getFrequency());
-                throw ScriptInterruption();
-
+                shell.suspend(3.0);
             }, .payload = { isize(it) }
         });
     }

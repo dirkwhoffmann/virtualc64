@@ -1510,22 +1510,24 @@ public:
     /// @{
 
     /** @brief  Executes a script.
-     *  The script is executed asynchronously. However, RetroShell will
-     *  send messages back to the GUI thread to inform about the execution
-     *  state. After the last pending command has been executed,
-     *  Msg::RSH_DONE is sent. If a command fails, the remaining commands are
-     *  dropped and Msg::RSH_ERROR is sent instead. A 'wait' command postpones
-     *  the rest of the script and sends Msg::RSH_WAIT.
+     *  The script is executed asynchronously as a job of its own. The
+     *  function returns the job identifier. Once the job is over, RetroShell
+     *  sends exactly one message carrying the shell id in 'value' and the job
+     *  id in 'value2': Msg::RSH_DONE if all commands have been executed, or
+     *  Msg::RSH_ERROR if a command has failed. In the latter case, all
+     *  pending commands are dropped. A 'wait' command suspends the script
+     *  for the given amount of emulated time and sends Msg::RSH_WAIT. If the
+     *  emulator stops running during a wait, the script fails.
      *
      *  @throw Error if the file cannot be opened.
      */
-    void execScriptAsync(const std::filesystem::path &path);
+    isize execScriptAsync(const std::filesystem::path &path);
     /// Executes a script that is read from a string stream.
-    void execScriptAsync(std::stringstream &ss);
+    isize execScriptAsync(std::stringstream &ss);
     /// Executes a script that is read from a file stream.
-    void execScriptAsync(const std::ifstream &fs);
+    isize execScriptAsync(const std::ifstream &fs);
     /// Executes a script that is given as a string.
-    void execScriptAsync(const string &contents);
+    isize execScriptAsync(const string &contents);
 
     /// @}
 };
