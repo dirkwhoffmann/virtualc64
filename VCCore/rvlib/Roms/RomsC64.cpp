@@ -8,6 +8,7 @@
 // -----------------------------------------------------------------------------
 
 #include "Roms/RomManager.h"
+#include <cstring>
 
 namespace retro::vault {
 
@@ -553,6 +554,89 @@ RomManager::registerC64Roms()
         .flags      = RomFlags::Patched
     },
     });
+
+    /* Roms the database does not list are recognized by their size and by
+     * three magic bytes. These used to be the accepted header signatures of
+     * VirtualC64's RomFile class. Keeping them here makes the emulator accept
+     * exactly the Roms a folder scan can locate. Otherwise, a Rom installed
+     * from such a file could not be found again on the next launch.
+     */
+    struct Signature {
+
+        RomType type;
+        usize size;
+        usize offset;
+        u8 magic[3];
+        RomVendor vendor;
+        u32 flags;
+        const char *revision;
+    };
+
+    static constexpr Signature signatures[] = {
+
+        { RomType::C64_BASIC,  0x2000, 0x0000, { 0x94, 0xE3, 0x7B }, RomVendor::COMMODORE, 0, "Unlisted revision" },
+        { RomType::C64_BASIC,  0x2000, 0x0000, { 0x63, 0xA6, 0xC1 }, RomVendor::MEGA65, 0, "M.E.G.A C64 OpenROM (unlisted)" },
+        { RomType::C64_BASIC,  0x2000, 0x0000, { 0x94, 0xE3, 0xB7 }, RomVendor::MEGA65, 0, "M.E.G.A C64 OpenROM (unlisted)" },
+        { RomType::C64_BASIC,  0x2000, 0x0000, { 0x8A, 0xE0, 0xB3 }, RomVendor::OTHER, 0, "Pascual's Rom (unlisted)" },
+
+        { RomType::C64_CHAR,   0x1000, 0x0000, { 0x3C, 0x66, 0x6E }, RomVendor::COMMODORE, 0, "Unlisted revision" },
+        { RomType::C64_CHAR,   0x1000, 0x0000, { 0x00, 0x1C, 0x22 }, RomVendor::COMMODORE, 0, "Japanese (unlisted)" },
+        { RomType::C64_CHAR,   0x1000, 0x0000, { 0x66, 0x3C, 0x66 }, RomVendor::COMMODORE, 0, "Croatian (unlisted)" },
+        { RomType::C64_CHAR,   0x1000, 0x0000, { 0x00, 0x3C, 0x66 }, RomVendor::OTHER, RomFlags::Patched, "Atari 800 Font (unlisted)" },
+        { RomType::C64_CHAR,   0x1000, 0x0000, { 0x70, 0x88, 0x08 }, RomVendor::OTHER, RomFlags::Patched, "MSX Font (unlisted)" },
+        { RomType::C64_CHAR,   0x1000, 0x0000, { 0x00, 0x3C, 0x4A }, RomVendor::OTHER, RomFlags::Patched, "ZX Spectrum Font (unlisted)" },
+        { RomType::C64_CHAR,   0x1000, 0x0000, { 0x7C, 0xC6, 0xDE }, RomVendor::OTHER, RomFlags::Patched, "Amstrad or Amiga Font (unlisted)" },
+        { RomType::C64_CHAR,   0x1000, 0x0000, { 0x38, 0x44, 0x5C }, RomVendor::OTHER, RomFlags::Patched, "ZX Spectrum Font (unlisted)" },
+
+        { RomType::C64_KERNAL, 0x2000, 0x0000, { 0x85, 0x56, 0x20 }, RomVendor::COMMODORE, 0, "Unlisted revision" },
+        { RomType::C64_KERNAL, 0x2000, 0x0000, { 0xA9, 0x93, 0x20 }, RomVendor::MEGA65, 0, "M.E.G.A C64 OpenROM (unlisted)" },
+        { RomType::C64_KERNAL, 0x2000, 0x0000, { 0x20, 0x2E, 0xBA }, RomVendor::MEGA65, 0, "M.E.G.A C64 OpenROM (unlisted)" },
+        { RomType::C64_KERNAL, 0x2000, 0x0000, { 0x20, 0x02, 0xBE }, RomVendor::MEGA65, 0, "M.E.G.A C64 OpenROM (unlisted)" },
+        { RomType::C64_KERNAL, 0x2000, 0x0000, { 0xA5, 0x66, 0x48 }, RomVendor::OTHER, 0, "Pascual's Rom (unlisted)" },
+
+        { RomType::C64_VC1541, 0x4000, 0x0000, { 0x97, 0xAA, 0xAA }, RomVendor::COMMODORE, 0, "Unlisted revision" },
+        { RomType::C64_VC1541, 0x4000, 0x0000, { 0x97, 0xE0, 0x43 }, RomVendor::COMMODORE, 0, "Unlisted revision" },
+        { RomType::C64_VC1541, 0x4000, 0x0000, { 0x97, 0x46, 0xAD }, RomVendor::COMMODORE, 0, "Unlisted revision" },
+        { RomType::C64_VC1541, 0x4000, 0x0000, { 0x97, 0xDB, 0x43 }, RomVendor::COMMODORE, 0, "Unlisted revision" },
+        { RomType::C64_VC1541, 0x6000, 0x0000, { 0x4C, 0x4B, 0xA3 }, RomVendor::OTHER, RomFlags::Patched, "Dolphin DOS (unlisted)" },
+        { RomType::C64_VC1541, 0x8000, 0x2000, { 0x4C, 0x4B, 0xA3 }, RomVendor::OTHER, RomFlags::Patched, "Dolphin DOS (unlisted)" },
+        { RomType::C64_VC1541, 0x4000, 0x0000, { 0x78, 0xD8, 0xA2 }, RomVendor::OTHER, 0, "Pascual's Rom (unlisted)" },
+    };
+
+    // Names the Rom like the database entries do
+    auto title = [](const Signature &s) {
+
+        bool patched = s.flags & RomFlags::Patched;
+
+        switch (s.type) {
+
+            case RomType::C64_BASIC:  return patched ? "Patched Basic Rom" : "Basic Rom";
+            case RomType::C64_CHAR:   return patched ? "Patched Character Rom" : "Character Rom";
+            case RomType::C64_KERNAL: return patched ? "Patched Kernal Rom" : "Kernal Rom";
+            default:                  return patched ? "Patched Drive Firmware" : "Floppy Drive Firmware";
+        }
+    };
+
+    for (const auto &s : signatures) {
+
+        recognizers.push_back({
+
+            .traits = {
+                .title      = title(s),
+                .revision   = "",
+                .platform   = RomPlatform::C64,
+                .vendor     = s.vendor,
+                .type       = s.type,
+                .flags      = s.flags
+            },
+            .probe = [&s](std::span<const u8> image) -> std::optional<string> {
+
+                if (image.size() != s.size) return std::nullopt;
+                if (std::memcmp(image.data() + s.offset, s.magic, 3) != 0) return std::nullopt;
+                return string(s.revision);
+            }
+        });
+    }
 }
 
 }

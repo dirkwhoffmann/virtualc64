@@ -18,15 +18,10 @@
 
 namespace vc64 {
 
-struct RomSignature { RomType type; isize size; isize offset; u8 magic[3]; };
-
 class RomFile : public AnyFile {
     
 private:
 
-    // Accepted header signatures
-    static const RomSignature signatures[];
-    
     // Rom type (Basic, Character, Kernal, or VC1541)
     FileType romFileType = FileType::UNKNOWN;
 
