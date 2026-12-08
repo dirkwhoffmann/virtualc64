@@ -2012,6 +2012,19 @@ C64::reportRVMChange(const retro::vault::RVMFile &changed,
     }
 }
 
+bool
+C64::isWorkspaceOption(Opt opt)
+{
+    bool result = false;
+
+    postorderWalk([&](CoreComponent *c) {
+        for (auto &o : c->getOptions()) {
+            if (o == opt && c->exportsConfig(workspaceExclusions)) result = true;
+        }
+    });
+    return result;
+}
+
 void
 C64::initWorkspace()
 {

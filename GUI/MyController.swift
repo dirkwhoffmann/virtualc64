@@ -127,20 +127,6 @@ extension MyController {
     // Provides the undo manager
     override open var undoManager: UndoManager? { return metal.undoManager }
     
-    // Indicates if the emulator needs saving
-    var needsSaving: Bool {
-        get {
-            return document?.changeCount != 0
-        }
-        set {
-            if newValue && !pref.closeWithoutAsking {
-                document?.updateChangeCount(.changeDone)
-            } else {
-                document?.updateChangeCount(.changeCleared)
-            }
-        }
-    }
-    
     //
     // Initializing
     //
@@ -332,12 +318,20 @@ extension MyController {
                     if cfg.id >= 0 { item += " (component \(cfg.id))" }
                 }
                 showAlert(.cantConfigure, what: item + ": " + exception.what, async: true)
+
+            } else if msg.config.option < 0 || emu!.c64.isWorkspaceOption(Int(msg.config.option)) {
+
+                // A setting of the workspace has changed (a scheme changes several)
+                mydocument.noteChange()
             }
 
         case .POWER:
             
             if value != 0 {
-                
+
+                // The setup is complete. From now on, changes need saving.
+                mydocument.setupDidFinish()
+
                 renderer.canvas.open(delay: 2)
                 virtualKeyboard = nil
                 
@@ -372,7 +366,6 @@ extension MyController {
             settings?.refresh()
             
         case .RUN:
-            needsSaving = true
             jammed = false
             toolbar.updateToolbar()
             refreshStatusBar()
@@ -384,7 +377,6 @@ extension MyController {
 
         case .STEP:
             clearInfo()
-            needsSaving = true
             
         case .EOL_REACHED, .EOF_REACHED:
             break
@@ -454,17 +446,29 @@ extension MyController {
         case .DISK_INSERT:
             macAudio.playInsertSound(volume: vol, pan: pan)
             refreshStatusBarDiskIcons(drive: nr)
-            
+            if exception == nil { mydocument.noteChange() }
+
         case .DISK_EJECT:
             macAudio.playEjectSound(volume: vol, pan: pan)
             refreshStatusBarDiskIcons(drive: nr)
-            
+            mydocument.noteChange()
+
+        case .DISK_MODIFIED:
+            refreshStatusBar()
+
+            // Saving clears the flag, which is reported, too
+            if emu!.drive8.info.hasModifiedDisk || emu!.drive9.info.hasModifiedDisk {
+                mydocument.noteChange()
+            }
+
+        case .DISK_PROTECTED:
+            refreshStatusBar()
+            mydocument.noteChange()
+
         case .FILE_FLASHED:
             break
             
-        case .DISK_PROTECTED,
-                .DISK_MODIFIED,
-                .DRIVE_LED,
+        case .DRIVE_LED,
                 .SER_BUSY,
                 .SER_IDLE,
                 .DRIVE_MOTOR:
@@ -492,6 +496,7 @@ extension MyController {
             
         case .VC1530_TAPE:
             refreshStatusBar()
+            if exception == nil { mydocument.noteChange() }
             
         case .VC1530_PLAY:
             refreshStatusBar()
@@ -504,6 +509,7 @@ extension MyController {
             
         case .CRT_ATTACHED:
             refreshStatusBar()
+            if exception == nil { mydocument.noteChange() }
             
         case .KB_PRESS, .KB_RELEASE, .KB_LOCK, .KB_UNLOCK:
             
@@ -518,6 +524,7 @@ extension MyController {
             }
             
         case .SNAPSHOT_RESTORED:
+            if exception == nil { mydocument.noteChange() }
             renderer.rotateRight()
             refreshStatusBar()
             hideOrShowDriveMenus()
@@ -535,7 +542,7 @@ extension MyController {
             mydocument.refreshRVM()
 
         case .WORKSPACE_LOADED:
-            break
+            mydocument.workspaceDidLoad()
             
         case .XRAY:
             if value != 0 { renderer.zoomTextureOut() } else { renderer.zoomTextureIn() }
@@ -569,6 +576,7 @@ extension MyController {
         case .ROM_LOADED:
             // A failure is reported to the caller of the load function
             refreshStatusBar()
+            if exception == nil { mydocument.noteChange() }
             
         case .DRIVE_READ, .DRIVE_WRITE, .RS232:
             // Results of requests that this app does not send

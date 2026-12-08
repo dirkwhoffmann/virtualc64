@@ -1861,6 +1861,15 @@ public:
      */
     std::optional<RVMInfo> getRVMInfo() const;
 
+    /** @brief  Checks whether an option is part of a workspace
+     *
+     *  Workspace scripts set these options, and loading a workspace resets
+     *  them. The others (e.g., the settings of the host) stay untouched. A
+     *  GUI can use this to decide whether a configuration change needs to
+     *  be saved.
+     */
+    bool isWorkspaceOption(Opt opt) const;
+
     /** @brief  Loads a virtual machine
      *
      *  Opens the RVM, which becomes the machine's RVM, then loads its

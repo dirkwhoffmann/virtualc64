@@ -801,6 +801,9 @@ public:
      */
     inline static const std::vector<Class> workspaceExclusions = { Class::Host };
 
+    // Checks whether an option is part of a workspace (see workspaceExclusions)
+    bool isWorkspaceOption(Opt opt);
+
     // Called by (hidden) RetroShell 'workspace' commands
     void initWorkspace();
     void activateWorkspace();

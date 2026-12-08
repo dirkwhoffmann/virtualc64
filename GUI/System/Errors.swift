@@ -353,14 +353,6 @@ extension MyDocument {
         return proceedWithUnsavedFloppyDisks(drives: [drive])
     }
 
-    func proceedWithUnsavedFloppyDisks() -> Bool {
-
-        if emu == nil { return true }
-
-        let drives = [emu!.drive8!, emu!.drive9!]
-        return proceedWithUnsavedFloppyDisks(drives: drives)
-    }
-
     func askToPowerOff() -> Bool {
 
         if emu?.poweredOn == true {
@@ -394,10 +386,6 @@ extension MyController {
         return mydocument.proceedWithUnsavedFloppyDisk(drive: drive)
     }
 
-    func proceedWithUnsavedFloppyDisks() -> Bool {
-        return mydocument.proceedWithUnsavedFloppyDisks()
-    }
-
     func askToPowerOff() -> Bool {
         return mydocument.askToPowerOff()
     }
@@ -411,9 +399,5 @@ extension MediaManager {
 
     func proceedWithUnsavedFloppyDisk(drive: DriveProxy) -> Bool {
         mydocument.proceedWithUnsavedFloppyDisk(drive: drive)
-    }
-
-    func proceedWithUnsavedFloppyDisks() -> Bool {
-        mydocument.proceedWithUnsavedFloppyDisks()
     }
 }

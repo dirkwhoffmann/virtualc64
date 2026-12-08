@@ -713,6 +713,15 @@ C64API::getRomTraits(RomType type) const
     return c64->getRomTraits(type);
 }
 
+bool
+C64API::isWorkspaceOption(Opt opt) const
+{
+    VC64_PUBLIC
+
+    // Which component owns an option never changes. No need to sync.
+    return c64->isWorkspaceOption(opt);
+}
+
 std::optional<RVMInfo>
 C64API::getRVMInfo() const
 {

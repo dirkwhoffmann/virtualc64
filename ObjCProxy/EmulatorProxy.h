@@ -328,6 +328,7 @@ NSString *EventSlotName(EventSlot slot);
 
 // The RVM the machine is stored in (a copy of its details), or nil
 @property (readonly) RVMProxy *rvm;
+- (BOOL)isWorkspaceOption:(NSInteger)opt;
 - (void)loadVm:(NSURL *)url snapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex;
 - (void)saveVmAsAsync:(NSURL *)url NS_SWIFT_NAME(saveVmAsAsync(_:));
 - (void)saveSnapshotAsync:(Compressor)c;

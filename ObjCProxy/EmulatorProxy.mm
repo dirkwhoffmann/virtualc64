@@ -1872,6 +1872,11 @@ static NSString *padded(const string &dump, NSInteger pads)
     return info ? [[RVMProxy alloc] initWith:new RVMInfo(*info)] : nil;
 }
 
+- (BOOL)isWorkspaceOption:(NSInteger)opt
+{
+    return [self c64]->isWorkspaceOption(Opt(opt));
+}
+
 - (void)loadVm:(NSURL *)url snapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex
 {
     try {
