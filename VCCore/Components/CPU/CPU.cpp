@@ -414,7 +414,16 @@ CPU::readDasm(u16 addr) const
 u16
 CPU::readResetVector()
 {
-    return mem.resetVector();
+    // Each CPU reads the vector from its own memory
+    switch (id) {
+
+        case 0: return mem.resetVector();
+        case 1: return LO_HI(drive8.mem.spypeek(0xFFFC), drive8.mem.spypeek(0xFFFD));
+        case 2: return LO_HI(drive9.mem.spypeek(0xFFFC), drive9.mem.spypeek(0xFFFD));
+
+        default:
+            fatalError;
+    }
 }
 
 #if PEDDLE_SIMPLE_MEMORY_API == false
