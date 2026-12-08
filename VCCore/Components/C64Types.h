@@ -30,8 +30,8 @@ typedef i64 Cycle;
 // Enumerations
 //
 
-/// C64 model
-enum class ConfigScheme : long
+/// Predefined C64 model.
+enum class ModelPreset : long
 {
     PAL,      ///< C64 (PAL)
     PAL_II,   ///< C64 II (PAL)
@@ -41,28 +41,104 @@ enum class ConfigScheme : long
     NTSC_OLD  ///< Early C64 (NTSC)
 };
 
-struct ConfigSchemeEnum : utl::Reflectable<ConfigSchemeEnum, ConfigScheme> {
+struct ModelPresetEnum : utl::Reflectable<ModelPresetEnum, ModelPreset> {
 
     static constexpr long minVal = 0;
-    static constexpr long maxVal = long(ConfigScheme::NTSC_OLD);
+    static constexpr long maxVal = long(ModelPreset::NTSC_OLD);
 
-    static const char *_key(ConfigScheme value)
+    static const char *_key(ModelPreset value)
     {
         switch (value) {
 
-            case ConfigScheme::PAL:       return "PAL";
-            case ConfigScheme::PAL_II:    return "PAL_II";
-            case ConfigScheme::PAL_OLD:   return "PAL_OLD";
-            case ConfigScheme::NTSC:      return "NTSC";
-            case ConfigScheme::NTSC_II:   return "NTSC_II";
-            case ConfigScheme::NTSC_OLD:  return "NTSC_OLD";
+            case ModelPreset::PAL:       return "PAL";
+            case ModelPreset::PAL_II:    return "PAL_II";
+            case ModelPreset::PAL_OLD:   return "PAL_OLD";
+            case ModelPreset::NTSC:      return "NTSC";
+            case ModelPreset::NTSC_II:   return "NTSC_II";
+            case ModelPreset::NTSC_OLD:  return "NTSC_OLD";
         }
         return "???";
     }
     
-    static const char *help(ConfigScheme value)
+    static const char *help(ModelPreset value)
     {
-        return "TODO";
+        switch (value) {
+
+            case ModelPreset::PAL:       return "C64 (PAL)";
+            case ModelPreset::PAL_II:    return "C64 II (PAL)";
+            case ModelPreset::PAL_OLD:   return "Early C64 (PAL)";
+            case ModelPreset::NTSC:      return "C64 (NTSC)";
+            case ModelPreset::NTSC_II:   return "C64 II (NTSC)";
+            case ModelPreset::NTSC_OLD:  return "Early C64 (NTSC)";
+        }
+        return "???";
+    }
+};
+
+/// Predefined monitor.
+enum class MonitorPreset : long
+{
+    TFT,        ///< Modern flat panel display
+    CRT         ///< Cathode ray tube monitor
+};
+
+struct MonitorPresetEnum : utl::Reflectable<MonitorPresetEnum, MonitorPreset>
+{
+    static constexpr long minVal = 0;
+    static constexpr long maxVal = long(MonitorPreset::CRT);
+
+    static const char *_key(MonitorPreset value)
+    {
+        switch (value) {
+
+            case MonitorPreset::TFT:  return "TFT";
+            case MonitorPreset::CRT:  return "CRT";
+        }
+        return "???";
+    }
+    static const char *help(MonitorPreset value)
+    {
+        switch (value) {
+
+            case MonitorPreset::TFT:  return "Flat panel display";
+            case MonitorPreset::CRT:  return "Cathode ray tube monitor";
+        }
+        return "???";
+    }
+};
+
+/// Predefined usage profile.
+enum class ProfilePreset : long
+{
+    DEFAULT,        ///< Standard settings
+    GAMING,         ///< Optimized for games
+    ACCELERATED     ///< Optimized for speed
+};
+
+struct ProfilePresetEnum : utl::Reflectable<ProfilePresetEnum, ProfilePreset>
+{
+    static constexpr long minVal = 0;
+    static constexpr long maxVal = long(ProfilePreset::ACCELERATED);
+
+    static const char *_key(ProfilePreset value)
+    {
+        switch (value) {
+
+            case ProfilePreset::DEFAULT:      return "DEFAULT";
+            case ProfilePreset::GAMING:       return "GAMING";
+            case ProfilePreset::ACCELERATED:  return "ACCELERATED";
+        }
+        return "???";
+    }
+    static const char *help(ProfilePreset value)
+    {
+        switch (value) {
+
+            case ProfilePreset::DEFAULT:      return "Standard settings";
+            case ProfilePreset::GAMING:       return "Optimized for games";
+            case ProfilePreset::ACCELERATED:  return "Optimized for speed";
+        }
+        return "???";
     }
 };
 

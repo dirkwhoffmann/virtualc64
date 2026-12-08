@@ -532,96 +532,217 @@ C64::set(const string &opt, const string &value, const std::vector<isize> objids
     set(Opt(utl::parseEnum<OptEnum>(opt)), value, objids);
 }
 
-void
-C64::set(ConfigScheme scheme)
+OptionList
+C64::presetOptions(ModelPreset model)
 {
-    assert(ConfigSchemeEnum::isValid(scheme));
-    
-    emulator.revertToDefaultConfig();
-    
-    switch(scheme) {
-            
-        case ConfigScheme::PAL:
-            
-            set(Opt::VICII_REVISION,        (i64)VICIIRev::PAL_6569_R3);
-            set(Opt::VICII_GRAY_DOT_BUG,    false);
-            set(Opt::CIA_REVISION,          (i64)CIARev::MOS_6526);
-            set(Opt::CIA_TIMER_B_BUG,       true);
-            set(Opt::SID_REV,               (i64)SIDRevision::MOS_6581);
-            set(Opt::SID_FILTER,            true);
-            set(Opt::POWER_GRID,            (i64)PowerGrid::STABLE_50HZ);
-            set(Opt::GLUE_LOGIC,            (i64)GlueLogic::DISCRETE);
-            set(Opt::MEM_INIT_PATTERN,      (i64)RamPattern::VICE);
-            break;
-            
-        case ConfigScheme::PAL_II:
-            
-            set(Opt::VICII_REVISION,        (i64)VICIIRev::PAL_8565);
-            set(Opt::VICII_GRAY_DOT_BUG,    true);
-            set(Opt::CIA_REVISION,          (i64)CIARev::MOS_8521);
-            set(Opt::CIA_TIMER_B_BUG,       false);
-            set(Opt::SID_REV,               (i64)SIDRevision::MOS_8580);
-            set(Opt::SID_FILTER,            true);
-            set(Opt::POWER_GRID,            (i64)PowerGrid::STABLE_50HZ);
-            set(Opt::GLUE_LOGIC,            (i64)GlueLogic::IC);
-            set(Opt::MEM_INIT_PATTERN,      (i64)RamPattern::VICE);
-            break;
-            
-        case ConfigScheme::PAL_OLD:
-            
-            set(Opt::VICII_REVISION,        (i64)VICIIRev::PAL_6569_R1);
-            set(Opt::VICII_GRAY_DOT_BUG,    false);
-            set(Opt::CIA_REVISION,          (i64)CIARev::MOS_6526);
-            set(Opt::CIA_TIMER_B_BUG,       true);
-            set(Opt::SID_REV,               (i64)SIDRevision::MOS_6581);
-            set(Opt::SID_FILTER,            true);
-            set(Opt::POWER_GRID,            (i64)PowerGrid::STABLE_50HZ);
-            set(Opt::GLUE_LOGIC,            (i64)GlueLogic::DISCRETE);
-            set(Opt::MEM_INIT_PATTERN,      (i64)RamPattern::VICE);
-            break;
-            
-        case ConfigScheme::NTSC:
-            
-            set(Opt::VICII_REVISION,        (i64)VICIIRev::NTSC_6567);
-            set(Opt::VICII_GRAY_DOT_BUG,    false);
-            set(Opt::CIA_REVISION,          (i64)CIARev::MOS_6526);
-            set(Opt::CIA_TIMER_B_BUG,       false);
-            set(Opt::SID_REV,               (i64)SIDRevision::MOS_6581);
-            set(Opt::SID_FILTER,            true);
-            set(Opt::POWER_GRID,            (i64)PowerGrid::STABLE_60HZ);
-            set(Opt::GLUE_LOGIC,            (i64)GlueLogic::DISCRETE);
-            set(Opt::MEM_INIT_PATTERN,      (i64)RamPattern::VICE);
-            break;
-            
-        case ConfigScheme::NTSC_II:
-            
-            set(Opt::VICII_REVISION,        (i64)VICIIRev::NTSC_8562);
-            set(Opt::VICII_GRAY_DOT_BUG,    true);
-            set(Opt::CIA_REVISION,          (i64)CIARev::MOS_8521);
-            set(Opt::CIA_TIMER_B_BUG,       true);
-            set(Opt::SID_REV,               (i64)SIDRevision::MOS_8580);
-            set(Opt::SID_FILTER,            true);
-            set(Opt::POWER_GRID,            (i64)PowerGrid::STABLE_60HZ);
-            set(Opt::GLUE_LOGIC,            (i64)GlueLogic::IC);
-            set(Opt::MEM_INIT_PATTERN,      (i64)RamPattern::VICE);
-            break;
-            
-        case ConfigScheme::NTSC_OLD:
-            
-            set(Opt::VICII_REVISION,        (i64)VICIIRev::NTSC_6567_R56A);
-            set(Opt::VICII_GRAY_DOT_BUG,    false);
-            set(Opt::CIA_REVISION,          (i64)CIARev::MOS_6526);
-            set(Opt::CIA_TIMER_B_BUG,       false);
-            set(Opt::SID_REV,               (i64)SIDRevision::MOS_6581);
-            set(Opt::SID_FILTER,            true);
-            set(Opt::POWER_GRID,            (i64)PowerGrid::STABLE_60HZ);
-            set(Opt::GLUE_LOGIC,            (i64)GlueLogic::DISCRETE);
-            set(Opt::MEM_INIT_PATTERN,      (i64)RamPattern::VICE);
-            break;
-            
-        default:
-            fatalError;
+    ModelPresetEnum::validate(model);
+
+    /* A model preset sets all options of the Hardware and the Peripherals
+     * panel, except autofire, which belongs to the profile, and the drive
+     * connections and drive types, which depend on the installed drive Roms.
+     * It leaves all other options untouched, especially the ones owned by the
+     * monitor and the profile presets.
+     */
+    struct Chips {
+
+        VICIIRev vicii;
+        bool grayDotBug;
+        CIARev cia;
+        bool timerBBug;
+        SIDRevision sid;
+        PowerGrid grid;
+        GlueLogic glue;
+    };
+
+    auto chips = [&]() -> Chips {
+
+        switch (model) {
+
+            case ModelPreset::PAL:
+
+                return { VICIIRev::PAL_6569_R3, false, CIARev::MOS_6526, true,
+                         SIDRevision::MOS_6581, PowerGrid::STABLE_50HZ, GlueLogic::DISCRETE };
+
+            case ModelPreset::PAL_II:
+
+                return { VICIIRev::PAL_8565, true, CIARev::MOS_8521, false,
+                         SIDRevision::MOS_8580, PowerGrid::STABLE_50HZ, GlueLogic::IC };
+
+            case ModelPreset::PAL_OLD:
+
+                return { VICIIRev::PAL_6569_R1, false, CIARev::MOS_6526, true,
+                         SIDRevision::MOS_6581, PowerGrid::STABLE_50HZ, GlueLogic::DISCRETE };
+
+            case ModelPreset::NTSC:
+
+                return { VICIIRev::NTSC_6567, false, CIARev::MOS_6526, false,
+                         SIDRevision::MOS_6581, PowerGrid::STABLE_60HZ, GlueLogic::DISCRETE };
+
+            case ModelPreset::NTSC_II:
+
+                return { VICIIRev::NTSC_8562, true, CIARev::MOS_8521, true,
+                         SIDRevision::MOS_8580, PowerGrid::STABLE_60HZ, GlueLogic::IC };
+
+            case ModelPreset::NTSC_OLD:
+
+                return { VICIIRev::NTSC_6567_R56A, false, CIARev::MOS_6526, false,
+                         SIDRevision::MOS_6581, PowerGrid::STABLE_60HZ, GlueLogic::DISCRETE };
+        }
+        fatalError;
+    }();
+
+    OptionList result = {
+
+        // Hardware
+        { Opt::VICII_REVISION,      (i64)chips.vicii },
+        { Opt::VICII_GRAY_DOT_BUG,  chips.grayDotBug },
+        { Opt::CIA_REVISION,        (i64)chips.cia },
+        { Opt::CIA_TIMER_B_BUG,     chips.timerBBug },
+        { Opt::POWER_GRID,          (i64)chips.grid },
+        { Opt::GLUE_LOGIC,          (i64)chips.glue },
+        { Opt::MEM_INIT_PATTERN,    (i64)RamPattern::VICE },
+
+        // Peripherals
+        { Opt::DAT_CONNECT,         true },
+        { Opt::DAT_MODEL,           (i64)DatasetteModel::C1530 }
+    };
+
+    // A C64 has a single SID
+    for (isize i = 0; i < 4; i++) {
+
+        result.insert(result.end(), {
+
+            { Opt::SID_REV,         (i64)chips.sid,             i },
+            { Opt::SID_FILTER,      true,                       i },
+            { Opt::SID_ENABLE,      i == 0,                     i },
+            { Opt::SID_ADDRESS,     0xD400 + 0x20 * i,          i }
+        });
     }
+
+    /* Drives. Auto-configuration derives the drive type, the RAM expansion,
+     * and the parallel cable from the installed drive Rom.
+     */
+    for (isize i = 0; i < 2; i++) {
+
+        result.push_back({ Opt::DRV_AUTO_CONFIG, true, i });
+    }
+
+    return result;
+}
+
+OptionList
+C64::presetOptions(MonitorPreset monitor)
+{
+    MonitorPresetEnum::validate(monitor);
+
+    /* A monitor preset changes the color and the shader options. It leaves the
+     * geometry (centering, zoom) untouched, because it reflects the user's
+     * personal preference rather than the monitor type.
+     */
+    auto crt = monitor == MonitorPreset::CRT;
+
+    return {
+
+        { Opt::MON_PALETTE,             (i64)Palette::COLOR },
+        { Opt::MON_BRIGHTNESS,          50 },
+        { Opt::MON_CONTRAST,            100 },
+        { Opt::MON_SATURATION,          50 },
+        { Opt::MON_UPSCALER,            (i64)Upscaler::NONE },
+        { Opt::MON_BLUR,                true },
+        { Opt::MON_BLUR_RADIUS,         0 },
+        { Opt::MON_BLOOM,               false },
+        { Opt::MON_BLOOM_RADIUS,        200 },
+        { Opt::MON_BLOOM_BRIGHTNESS,    200 },
+        { Opt::MON_BLOOM_WEIGHT,        100 },
+        { Opt::MON_DOTMASK,             (i64)(crt ? Dotmask::BISECTED : Dotmask::NONE) },
+        { Opt::MON_DOTMASK_BRIGHTNESS,  550 },
+        { Opt::MON_SCANLINES,           (i64)(crt ? Scanlines::SUPERIMPOSE : Scanlines::NONE) },
+        { Opt::MON_SCANLINE_BRIGHTNESS, 550 },
+        { Opt::MON_SCANLINE_WEIGHT,     110 },
+        { Opt::MON_DISALIGNMENT,        0 },
+        { Opt::MON_DISALIGNMENT_H,      250 },
+        { Opt::MON_DISALIGNMENT_V,      250 }
+    };
+}
+
+OptionList
+C64::presetOptions(ProfilePreset profile)
+{
+    ProfilePresetEnum::validate(profile);
+
+    /* A profile preset changes how the emulator behaves. It sets all options
+     * of the Performance panel and the autofire settings, using the accurate
+     * settings for gaming, the standard settings by default, and the
+     * accelerated settings for speed. It leaves the hardware untouched.
+     */
+    auto gaming = profile == ProfilePreset::GAMING;
+    auto fast = profile == ProfilePreset::ACCELERATED;
+
+    OptionList result = {
+
+        // Performance
+        { Opt::C64_WARP_BOOT,           0 },
+        { Opt::C64_WARP_MODE,           (i64)(fast ? Warp::AUTO : Warp::NEVER) },
+        { Opt::C64_VSYNC,               false },
+        { Opt::C64_SPEED_BOOST,         100 },
+        { Opt::C64_RUN_AHEAD,           gaming ? 3 : 0 },
+
+        // Accuracy
+        { Opt::VICII_POWER_SAVE,        !gaming },
+        { Opt::VICII_SS_COLLISIONS,     !fast },
+        { Opt::VICII_SB_COLLISIONS,     !fast },
+
+        // Joystick
+        { Opt::AUTOFIRE,                false },
+        { Opt::AUTOFIRE_BURSTS,         false },
+        { Opt::AUTOFIRE_BULLETS,        3 },
+        { Opt::AUTOFIRE_DELAY,          5 }
+    };
+
+    for (isize i = 0; i < 2; i++) {
+        result.push_back({ Opt::DRV_POWER_SAVE, !gaming, i });
+    }
+    for (isize i = 0; i < 4; i++) {
+        result.push_back({ Opt::SID_POWER_SAVE, fast, i });
+    }
+
+    return result;
+}
+
+void
+C64::set(const OptionList &options)
+{
+    for (auto &o : options) {
+
+        if (o.id < 0) {
+            set(o.option, o.value);
+        } else {
+            set(o.option, o.value, { o.id });
+        }
+    }
+}
+
+void
+C64::set(ModelPreset model)
+{
+    auto options = presetOptions(model);
+
+    // Hardware options can only be changed in power-off state
+    emulator.powerOff();
+    set(options);
+    emulator.hardReset();
+}
+
+void
+C64::set(MonitorPreset monitor)
+{
+    set(presetOptions(monitor));
+}
+
+void
+C64::set(ProfilePreset profile)
+{
+    set(presetOptions(profile));
 }
 
 Configurable *
@@ -682,9 +803,19 @@ C64::update(CmdQueue &queue)
                     set(cmd.config.option, cmd.config.value, {});
                     break;
 
-                case Cmd::CONFIG_SCHEME:
+                case Cmd::CONFIG_MODEL:
 
-                    set(ConfigScheme(cmd.value));
+                    set(ModelPreset(cmd.value));
+                    break;
+
+                case Cmd::CONFIG_MONITOR:
+
+                    set(MonitorPreset(cmd.value));
+                    break;
+
+                case Cmd::CONFIG_PROFILE:
+
+                    set(ProfilePreset(cmd.value));
                     break;
 
                 case Cmd::NONE:
@@ -891,9 +1022,13 @@ C64::update(CmdQueue &queue)
 
         // Tell the GUI about a configuration request (a sender that waits for
         // the outcome gets the exception from its completion handler instead)
-        if (cmd.type == Cmd::CONFIG || cmd.type == Cmd::CONFIG_ALL || cmd.type == Cmd::CONFIG_SCHEME) {
+        auto isPreset = cmd.type == Cmd::CONFIG_MODEL ||
+                        cmd.type == Cmd::CONFIG_MONITOR ||
+                        cmd.type == Cmd::CONFIG_PROFILE;
 
-            ConfigMsg cfg = cmd.type == Cmd::CONFIG_SCHEME ?
+        if (cmd.type == Cmd::CONFIG || cmd.type == Cmd::CONFIG_ALL || isPreset) {
+
+            ConfigMsg cfg = isPreset ?
                 ConfigMsg { .option = -1, .id = -1, .value = cmd.value } :
                 ConfigMsg { .option = i32(cmd.config.option),
                             .id = cmd.type == Cmd::CONFIG ? i32(cmd.config.id) : -1,

@@ -241,7 +241,15 @@ NSString *EventSlotName(EventSlot slot);
 - (BOOL)setAsync:(Opt)opt id:(NSInteger)id enable:(BOOL)val;
 - (BOOL)setAsync:(Opt)opt drive:(NSInteger)id value:(NSInteger)val;
 - (BOOL)setAsync:(Opt)opt drive:(NSInteger)id enable:(BOOL)val;
-- (void)setAsync:(ConfigScheme)value;
+// Presets
+- (void)setModel:(ModelPreset)model;
+- (void)setAsyncModel:(ModelPreset)model;
+- (void)setAsyncMonitor:(MonitorPreset)monitor;
+- (void)setAsyncProfile:(ProfilePreset)profile;
+// Preset options as [option, id, value] triples (id -1 = all components)
++ (NSArray<NSArray<NSNumber *> *> *)optionsForModel:(ModelPreset)model;
++ (NSArray<NSArray<NSNumber *> *> *)optionsForMonitor:(MonitorPreset)monitor;
++ (NSArray<NSArray<NSNumber *> *> *)optionsForProfile:(ProfilePreset)profile;
 - (void)exportConfig:(NSURL *)url exception:(ExceptionWrapper *)ex;
 
 - (void)putAsync:(Cmd)cmd;

@@ -2128,6 +2128,202 @@
             </objects>
             <point key="canvasLocation" x="3824" y="261"/>
         </scene>
+        <!--Summary Settings View Controller-->
+        <scene sceneID="f9n-HA-i6a">
+            <objects>
+                <viewController storyboardIdentifier="Summary" id="b4U-5M-VGM" customClass="SummarySettingsViewController" customModule="VirtualC64" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" id="NGi-3z-0yx" customClass="SettingsView" customModule="VirtualC64" customModuleProvider="target">
+                        <rect key="frame" x="0.0" y="0.0" width="640" height="480"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                        <subviews>
+                            <box fixedFrame="YES" title="Box" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="PgW-hE-PxV">
+                                <rect key="frame" x="0.0" y="424" width="640" height="56"/>
+                                <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
+                                <view key="contentView" id="stA-Wi-Eb6">
+                                    <rect key="frame" x="0.0" y="0.0" width="640" height="56"/>
+                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                    <subviews>
+                                        <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="nvq-5Y-20J">
+                                            <rect key="frame" x="387" y="27" width="191" height="14"/>
+                                            <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
+                                            <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Some options are locked." id="lEF-BH-UuB">
+                                                <font key="font" metaFont="smallSystemBold"/>
+                                                <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                                <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                            </textFieldCell>
+                                        </textField>
+                                        <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="xy6-Vr-HHa">
+                                            <rect key="frame" x="387" y="12" width="191" height="14"/>
+                                            <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
+                                            <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Click to power down and unlock." id="iuA-aR-a7t">
+                                                <font key="font" metaFont="smallSystem"/>
+                                                <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                                <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                            </textFieldCell>
+                                        </textField>
+                                        <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="lFc-l0-avL">
+                                            <rect key="frame" x="112" y="15" width="200" height="26"/>
+                                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
+                                            <textFieldCell key="cell" lineBreakMode="clipping" title="Summary" id="t32-h4-kto">
+                                                <font key="font" textStyle="title1" name=".SFNS-Regular"/>
+                                                <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                                <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                            </textFieldCell>
+                                        </textField>
+                                        <popUpButton id="ta5-OA-rZC" userLabel="System">
+                                            <rect key="frame" x="17" y="11" width="40" height="34"/>
+                                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
+                                            <popUpButtonCell key="cell" type="bevel" title="Revert to..." bezelStyle="regularSquare" imagePosition="only" alignment="left" lineBreakMode="truncatingTail" borderStyle="border" imageScaling="proportionallyDown" inset="2" pullsDown="YES" arrowPosition="noArrow" selectedItem="6Ct-Tx-krj" id="Fgc-IY-QGf" userLabel="System">
+                                                <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                                <font key="font" metaFont="message"/>
+                                                <menu key="menu" title="Restore" id="7Hw-bX-dwB">
+                                                    <items>
+                                                        <menuItem title="Revert to..." hidden="YES" id="6Ct-Tx-krj">
+                                                            <attributedString key="attributedTitle"/>
+                                                            <imageReference key="image" image="archivebox" catalog="system" symbolScale="large"/>
+                                                        </menuItem>
+                                                        <menuItem title="Standard Settings" id="ugx-WN-J4K">
+                                                            <attributedString key="attributedTitle"/>
+                                                        </menuItem>
+                                                    </items>
+                                                </menu>
+                                            </popUpButtonCell>
+                                            <connections>
+                                                <action selector="presetAction:" target="b4U-5M-VGM" id="ViJ-Bw-GtV"/>
+                                            </connections>
+                                        </popUpButton>
+                                        <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="HSo-Er-KCf">
+                                            <rect key="frame" x="59" y="11" width="40" height="34"/>
+                                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
+                                            <buttonCell key="cell" type="bevel" bezelStyle="regularSquare" imagePosition="only" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="5WT-sI-zr7">
+                                                <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                                <font key="font" metaFont="system"/>
+                                                <imageReference key="image" image="square.and.arrow.down" catalog="system" symbolScale="large"/>
+                                            </buttonCell>
+                                            <connections>
+                                                <action selector="saveAction:" target="b4U-5M-VGM" id="Dkn-od-Prn"/>
+                                            </connections>
+                                        </button>
+                                        <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Qav-oj-Z0y">
+                                            <rect key="frame" x="584" y="18" width="28" height="28"/>
+                                            <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
+                                            <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="lock" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="6Gd-1k-4v9">
+                                                <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                                <font key="font" metaFont="system"/>
+                                            </buttonCell>
+                                            <connections>
+                                                <action selector="unlockAction:" target="b4U-5M-VGM" id="inR-nB-bTy"/>
+                                            </connections>
+                                        </button>
+                                    </subviews>
+                                </view>
+                            </box>
+                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" textFieldBorderShape="none" translatesAutoresizingMaskIntoConstraints="NO" id="P3K-Rp-693" userLabel="Intro">
+                                <rect key="frame" x="69" y="389" width="502" height="16"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <textFieldCell key="cell" controlSize="small" alignment="center" title="Choose a computer, a monitor, and a profile from the preset menu." id="3AC-mU-bfz">
+                                    <font key="font" metaFont="system"/>
+                                    <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" textFieldBorderShape="none" translatesAutoresizingMaskIntoConstraints="NO" id="Woy-Hs-pQQ" userLabel="Intro">
+                                <rect key="frame" x="69" y="368" width="502" height="16"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <textFieldCell key="cell" controlSize="small" alignment="center" title="Customize the configuration in the sub panels." id="qy5-bT-kWE">
+                                    <font key="font" metaFont="system"/>
+                                    <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="0bX-Dz-5ns">
+                                <rect key="frame" x="592" y="324" width="30" height="26"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="FlagEU" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="Lp7-Ce-Vbu">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell>
+                            </button>
+                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" textFieldBorderShape="none" translatesAutoresizingMaskIntoConstraints="NO" id="k7B-7d-teK">
+                                <rect key="frame" x="328" y="139" width="294" height="179"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <textFieldCell key="cell" selectable="YES" title="Multiline Label" id="EhO-Nz-I6R">
+                                    <font key="font" size="15" name="Optima-Regular"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" textFieldBorderShape="none" translatesAutoresizingMaskIntoConstraints="NO" id="eDA-cJ-GHJ">
+                                <rect key="frame" x="328" y="326" width="256" height="22"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <textFieldCell key="cell" lineBreakMode="clipping" title="Model" id="bnr-T6-ZOZ">
+                                    <font key="font" size="18" name="Optima-Bold"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" textFieldBorderShape="none" translatesAutoresizingMaskIntoConstraints="NO" id="J3j-5J-7PX">
+                                <rect key="frame" x="23" y="108" width="294" height="22"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <textFieldCell key="cell" lineBreakMode="clipping" title="Monitor" id="R6a-7e-lgL">
+                                    <font key="font" size="18" name="Optima-Bold"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" textFieldBorderShape="none" translatesAutoresizingMaskIntoConstraints="NO" id="r6G-SG-1SG">
+                                <rect key="frame" x="328" y="108" width="294" height="22"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <textFieldCell key="cell" lineBreakMode="clipping" title="Profile" id="uG5-rB-5VN">
+                                    <font key="font" size="18" name="Optima-Bold"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" textFieldBorderShape="none" translatesAutoresizingMaskIntoConstraints="NO" id="xSF-Hl-dao">
+                                <rect key="frame" x="23" y="12" width="294" height="88"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <textFieldCell key="cell" selectable="YES" title="Multiline Label" id="jyC-DW-CDb">
+                                    <font key="font" usesAppearanceFont="YES"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" textFieldBorderShape="none" translatesAutoresizingMaskIntoConstraints="NO" id="4WU-Wg-Gvt">
+                                <rect key="frame" x="328" y="12" width="294" height="88"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <textFieldCell key="cell" selectable="YES" title="Multiline Label" id="dyB-Er-9Y8">
+                                    <font key="font" usesAppearanceFont="YES"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="j1s-w4-Khn">
+                                <rect key="frame" x="23" y="136" width="294" height="184"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="c64_2" id="Jq1-BY-EcR"/>
+                            </imageView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="Pp8-9j-NqB"/>
+                        <viewLayoutGuide key="layoutMargins" id="FuS-GT-cdV"/>
+                    </view>
+                    <connections>
+                        <outlet property="lockImage" destination="Qav-oj-Z0y" id="SIu-R3-1j0"/>
+                        <outlet property="lockInfo1" destination="nvq-5Y-20J" id="utq-bB-8xV"/>
+                        <outlet property="lockInfo2" destination="xy6-Vr-HHa" id="QON-Xk-ylX"/>
+                        <outlet property="modelImage" destination="j1s-w4-Khn" id="DKB-ix-VMM"/>
+                        <outlet property="modelHeader" destination="eDA-cJ-GHJ" id="WmS-0X-Pjf"/>
+                        <outlet property="modelText" destination="k7B-7d-teK" id="0lt-ci-dhh"/>
+                        <outlet property="monitorText" destination="xSF-Hl-dao" id="Rv8-OP-knP"/>
+                        <outlet property="presetPopup" destination="ta5-OA-rZC" id="c8L-qo-Imf"/>
+                        <outlet property="profileText" destination="4WU-Wg-Gvt" id="WD1-8v-inI"/>
+                        <outlet property="zoneButton" destination="0bX-Dz-5ns" id="hAy-hy-kHV"/>
+                    </connections>
+                </viewController>
+                <customObject id="Rp1-Yb-UZ8" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="710" y="404"/>
+        </scene>
         <!--Rom Settings View Controller-->
         <scene sceneID="li1-Eh-EuE">
             <objects>
@@ -6319,8 +6515,10 @@
         </scene>
     </scenes>
     <resources>
+        <image name="FlagEU" width="256" height="256"/>
         <image name="ad-rv" width="542" height="542"/>
         <image name="archivebox" catalog="system" width="21" height="18"/>
+        <image name="c64_2" width="768" height="480"/>
         <image name="devGamepad1Template" width="20" height="21"/>
         <image name="devGamepad2Template" width="20" height="21"/>
         <image name="devKeyset1Template" width="20" height="20"/>

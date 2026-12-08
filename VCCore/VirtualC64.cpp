@@ -537,10 +537,24 @@ VirtualC64::get(Opt opt, isize id) const
 }
 
 void
-VirtualC64::setAsync(ConfigScheme model)
+VirtualC64::setAsync(ModelPreset model)
 {
     VC64_PUBLIC
-    putAsync(Cmd::CONFIG_SCHEME, (i64)model);
+    putAsync(Cmd::CONFIG_MODEL, (i64)model);
+}
+
+void
+VirtualC64::setAsync(MonitorPreset monitor)
+{
+    VC64_PUBLIC
+    putAsync(Cmd::CONFIG_MONITOR, (i64)monitor);
+}
+
+void
+VirtualC64::setAsync(ProfilePreset profile)
+{
+    VC64_PUBLIC
+    putAsync(Cmd::CONFIG_PROFILE, (i64)profile);
 }
 
 void
@@ -551,10 +565,42 @@ VirtualC64::setAsync(Opt opt, i64 value)
 }
 
 void
-VirtualC64::set(ConfigScheme model)
+VirtualC64::set(ModelPreset model)
 {
     VC64_PUBLIC
-    emu->sendAndWait(Command(Cmd::CONFIG_SCHEME, (i64)model));
+    emu->sendAndWait(Command(Cmd::CONFIG_MODEL, (i64)model));
+}
+
+void
+VirtualC64::set(MonitorPreset monitor)
+{
+    VC64_PUBLIC
+    emu->sendAndWait(Command(Cmd::CONFIG_MONITOR, (i64)monitor));
+}
+
+void
+VirtualC64::set(ProfilePreset profile)
+{
+    VC64_PUBLIC
+    emu->sendAndWait(Command(Cmd::CONFIG_PROFILE, (i64)profile));
+}
+
+OptionList
+VirtualC64::presetOptions(ModelPreset model)
+{
+    return C64::presetOptions(model);
+}
+
+OptionList
+VirtualC64::presetOptions(MonitorPreset monitor)
+{
+    return C64::presetOptions(monitor);
+}
+
+OptionList
+VirtualC64::presetOptions(ProfilePreset profile)
+{
+    return C64::presetOptions(profile);
 }
 
 void

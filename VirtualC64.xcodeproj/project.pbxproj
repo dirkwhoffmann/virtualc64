@@ -165,6 +165,7 @@
 		505F45652E96961F00418105 /* CapturesSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 505F45642E96961900418105 /* CapturesSettings.swift */; };
 		505F45672E96962A00418105 /* ControlsSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 505F45662E96962300418105 /* ControlsSettings.swift */; };
 		505F45692E96963B00418105 /* DevicesSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 505F45682E96963300418105 /* DevicesSettings.swift */; };
+		505F456C2E9698A2004181C4 /* SummarySettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 505F456B2E96989C004181C4 /* SummarySettings.swift */; };
 		505F456C2E9698A200418105 /* RomSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 505F456B2E96989C00418105 /* RomSettings.swift */; };
 		505F456E2E9698B700418105 /* HardwareSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 505F456D2E9698AF00418105 /* HardwareSettings.swift */; };
 		505F45702E9698C600418105 /* PeripheralsSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 505F456F2E9698BE00418105 /* PeripheralsSettings.swift */; };
@@ -1038,6 +1039,7 @@
 		505F45642E96961900418105 /* CapturesSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapturesSettings.swift; sourceTree = "<group>"; };
 		505F45662E96962300418105 /* ControlsSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlsSettings.swift; sourceTree = "<group>"; };
 		505F45682E96963300418105 /* DevicesSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevicesSettings.swift; sourceTree = "<group>"; };
+		505F456B2E96989C004181C4 /* SummarySettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummarySettings.swift; sourceTree = "<group>"; };
 		505F456B2E96989C00418105 /* RomSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RomSettings.swift; sourceTree = "<group>"; };
 		505F456D2E9698AF00418105 /* HardwareSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardwareSettings.swift; sourceTree = "<group>"; };
 		505F456F2E9698BE00418105 /* PeripheralsSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeripheralsSettings.swift; sourceTree = "<group>"; };
@@ -2353,6 +2355,7 @@
 				508AB1792E9F7CAC00E226DE /* KeyboardSettings.swift */,
 				505F45682E96963300418105 /* DevicesSettings.swift */,
 				505F456B2E96989C00418105 /* RomSettings.swift */,
+				505F456B2E96989C004181C4 /* SummarySettings.swift */,
 				505F456D2E9698AF00418105 /* HardwareSettings.swift */,
 				505F456F2E9698BE00418105 /* PeripheralsSettings.swift */,
 				505F45712E9698CE00418105 /* PerformanceSettings.swift */,
@@ -3842,6 +3845,7 @@
 				5008784B2ECB680A0077F45F /* StdioTransport.cpp in Sources */,
 				50FF818F1F88D9100004548A /* GamePad.swift in Sources */,
 				505F456C2E9698A200418105 /* RomSettings.swift in Sources */,
+				505F456C2E9698A2004181C4 /* SummarySettings.swift in Sources */,
 				50DC2441303A37BE0054EA1F /* ZipArchive.cpp in Sources */,
 				50DC2442303A37BE0054EA1F /* ZipError.cpp in Sources */,
 				505184DE24F23484002C6124 /* MyControllerSnapshots.swift in Sources */,

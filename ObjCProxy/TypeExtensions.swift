@@ -16,7 +16,8 @@ typealias FSFormat = retro.vault.cbm.FSFormat
 // 'vc64' namespace
 typealias CartridgeType = vc64.CartridgeType
 typealias Class = vc64.Class
-typealias ConfigScheme = vc64.ConfigScheme
+typealias ModelPreset = vc64.ModelPreset
+typealias MonitorPreset = vc64.MonitorPreset
 typealias ControlPortDevice = vc64.ControlPortDevice
 typealias EventSlot = vc64.EventSlot
 typealias EventSlotEnum = vc64.EventSlotEnum
@@ -28,6 +29,7 @@ typealias FileType = vc64.FileType
 typealias GamePadAction = vc64.GamePadAction
 typealias Message = vc64.Message
 typealias Opt = vc64.Opt
+typealias ProfilePreset = vc64.ProfilePreset
 typealias RemoteServerInfo = vc64.RemoteServerInfo
 typealias RomType = vc64.RomType
 typealias SrvState = vc64.SrvState

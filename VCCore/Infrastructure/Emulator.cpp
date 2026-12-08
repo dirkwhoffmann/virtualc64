@@ -202,9 +202,21 @@ Emulator::set(const string &opt, const string &value, const std::vector<isize> o
 }
 
 void
-Emulator::set(ConfigScheme scheme)
+Emulator::set(ModelPreset model)
 {
-    main.set(scheme);
+    main.set(model);
+}
+
+void
+Emulator::set(MonitorPreset monitor)
+{
+    main.set(monitor);
+}
+
+void
+Emulator::set(ProfilePreset profile)
+{
+    main.set(profile);
 }
 
 void

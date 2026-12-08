@@ -2830,10 +2830,27 @@ public:
 
     /** Configures the emulator to match a specific C64 model
      *
+     *  The emulator is powered off, the hardware and peripheral options are
+     *  set, and a hard reset is performed. All other options stay untouched.
+     *
      *  @param model    The C64 model to emulate
+     *  @see set(Opt, i64), presetOptions(ModelPreset)
+     */
+    void set(ModelPreset model);
+
+    /** Configures the monitor to match a specific monitor type
+     *
+     *  @param monitor  The monitor type to emulate
      *  @see set(Opt, i64)
      */
-    void set(ConfigScheme model);
+    void set(MonitorPreset monitor);
+
+    /** Configures the emulator for a specific usage profile
+     *
+     *  @param profile  The usage profile to apply
+     *  @see set(Opt, i64)
+     */
+    void set(ProfilePreset profile);
 
     /** @brief  Configures a component without waiting for the result.
      *
@@ -2863,8 +2880,23 @@ public:
      *  @param id       The component to configure
      */
     void setAsync(Opt opt, i64 value, isize id);
-    /// Asynchronous version of set(ConfigScheme): applies a predefined configuration scheme.
-    void setAsync(ConfigScheme model);
+    /// Asynchronous version of set(ModelPreset): queues the request and returns at once.
+    void setAsync(ModelPreset model);
+    /// Asynchronous version of set(MonitorPreset): queues the request and returns at once.
+    void setAsync(MonitorPreset monitor);
+    /// Asynchronous version of set(ProfilePreset): queues the request and returns at once.
+    void setAsync(ProfilePreset profile);
+
+    /** @brief  Returns the options that are set by a preset.
+     *
+     *  @param model    The C64 model to look up
+     *  @return The option values in the order they are applied
+     */
+    static OptionList presetOptions(ModelPreset model);
+    /// Same as above, for a monitor preset.
+    static OptionList presetOptions(MonitorPreset monitor);
+    /// Same as above, for a profile preset.
+    static OptionList presetOptions(ProfilePreset profile);
 
     /** @brief  Checks if a configuration option would be accepted.
      *

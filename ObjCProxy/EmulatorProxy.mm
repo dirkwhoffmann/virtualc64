@@ -2298,9 +2298,49 @@ static NSString *padded(const string &dump, NSInteger pads)
     }
 }
 
-- (void)setAsync:(ConfigScheme)model
+- (void)setModel:(ModelPreset)model
+{
+    [self emu]->set(model);
+}
+
+- (void)setAsyncModel:(ModelPreset)model
 {
     [self emu]->setAsync(model);
+}
+
+- (void)setAsyncMonitor:(MonitorPreset)monitor
+{
+    [self emu]->setAsync(monitor);
+}
+
+- (void)setAsyncProfile:(ProfilePreset)profile
+{
+    [self emu]->setAsync(profile);
+}
+
+static NSArray<NSArray<NSNumber *> *> *
+toArray(const OptionList &options)
+{
+    NSMutableArray<NSArray<NSNumber *> *> *result = [NSMutableArray array];
+    for (auto &o : options) {
+        [result addObject:@[ @((NSInteger)o.option), @(o.id), @(o.value) ]];
+    }
+    return result;
+}
+
++ (NSArray<NSArray<NSNumber *> *> *)optionsForModel:(ModelPreset)model
+{
+    return toArray(VirtualC64::presetOptions(model));
+}
+
++ (NSArray<NSArray<NSNumber *> *> *)optionsForMonitor:(MonitorPreset)monitor
+{
+    return toArray(VirtualC64::presetOptions(monitor));
+}
+
++ (NSArray<NSArray<NSNumber *> *> *)optionsForProfile:(ProfilePreset)profile
+{
+    return toArray(VirtualC64::presetOptions(profile));
 }
 
 - (void)exportConfig:(NSURL *)url exception:(ExceptionWrapper *)ex

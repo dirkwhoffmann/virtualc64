@@ -114,7 +114,7 @@ public:
 public:
 
     // Reverts to factory settings
-    void prepare(C64 &c64, ConfigScheme model);
+    void prepare(C64 &c64, ModelPreset model);
 
     // Runs a test case
     void run(const fs::path path);

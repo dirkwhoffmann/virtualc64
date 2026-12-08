@@ -1474,15 +1474,15 @@ Console::initCommanderCommands(RSCommand &root)
         .ghelp  = { "Initializes the test environment" },
     });
 
-    for (auto &it : ConfigSchemeEnum::elements()) {
+    for (auto &it : ModelPresetEnum::elements()) {
 
         root.add({
 
-            .tokens = { "regression", "setup", ConfigSchemeEnum::key(it) },
-            .chelp  = { ConfigSchemeEnum::help(it) },
+            .tokens = { "regression", "setup", ModelPresetEnum::key(it) },
+            .chelp  = { ModelPresetEnum::help(it) },
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-                regressionTester.prepare(c64, ConfigScheme(values[0]));
+                regressionTester.prepare(c64, ModelPreset(values[0]));
 
                 // Pause the script to give the C64 some time to boot
                 shell.suspend(3.0);
@@ -1610,18 +1610,37 @@ Console::initCommanderCommands(RSCommand &root)
     root.add({
 
         .tokens = { cmd, "init" },
-        .ghelp  = { "Initializes the C64 with a predefined scheme" },
+        .ghelp  = { "Initializes the C64 to match a specific model" },
     });
 
-    for (auto &it : ConfigSchemeEnum::elements()) {
+    for (auto &it : ModelPresetEnum::elements()) {
 
         root.add({
 
-            .tokens = { cmd, "init", ConfigSchemeEnum::key(it) },
-            .chelp  = { ConfigSchemeEnum::help(it) },
+            .tokens = { cmd, "init", ModelPresetEnum::key(it) },
+            .chelp  = { ModelPresetEnum::help(it) },
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-                emulator.set(ConfigScheme(values[0]));
+                emulator.set(ModelPreset(values[0]));
+            }, .payload = { isize(it) }
+        });
+    }
+
+    root.add({
+
+        .tokens = { cmd, "profile" },
+        .ghelp  = { "Configures the emulator for a usage profile" },
+    });
+
+    for (auto &it : ProfilePresetEnum::elements()) {
+
+        root.add({
+
+            .tokens = { cmd, "profile", ProfilePresetEnum::key(it) },
+            .chelp  = { ProfilePresetEnum::help(it) },
+            .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+                emulator.set(ProfilePreset(values[0]));
             }, .payload = { isize(it) }
         });
     }
@@ -1859,7 +1878,26 @@ Console::initCommanderCommands(RSCommand &root)
     // Peripherals (Monitor)
     //
 
-    registerComponent(monitor);
+    cmd = registerComponent(monitor);
+
+    root.add({
+
+        .tokens = { cmd, "init" },
+        .ghelp  = { "Configures the monitor to match a monitor type" },
+    });
+
+    for (auto &it : MonitorPresetEnum::elements()) {
+
+        root.add({
+
+            .tokens = { cmd, "init", MonitorPresetEnum::key(it) },
+            .chelp  = { MonitorPresetEnum::help(it) },
+            .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+                emulator.set(MonitorPreset(values[0]));
+            }, .payload = { isize(it) }
+        });
+    }
 
 
     //

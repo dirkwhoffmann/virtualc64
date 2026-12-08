@@ -18,7 +18,7 @@
 namespace vc64 {
 
 void
-RegressionTester::prepare(C64 &c64, ConfigScheme model)
+RegressionTester::prepare(C64 &c64, ModelPreset model)
 {
     // Only proceed if the /tmp folder exisits
     if (!utl::fileExists(fs::path("/tmp"))) throw IOError(IOError::DIR_NOT_FOUND, "/tmp");
@@ -26,7 +26,9 @@ RegressionTester::prepare(C64 &c64, ConfigScheme model)
     // Check if we've got write permissions
     if (host.tmp() != "/tmp") throw IOError(IOError::DIR_ACCESS_DENIED, "/tmp");
 
-    // Initialize the emulator according to the specified model
+    // Initialize the emulator according to the specified model. The model
+    // preset only sets the hardware, so revert all other options first.
+    emulator.revertToDefaultConfig();
     emulator.set(model);
 
     // Make sure we run with high emulation accuracy
