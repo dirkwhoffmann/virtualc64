@@ -316,8 +316,11 @@ public:
 
 protected:
 
-    // Splits an input string into an argument list
-    Tokens split(const string& userInput);
+    /* Splits an input string into an argument list. In strict mode, the
+     * function throws on unbalanced curly braces. Lenient mode is meant for
+     * incomplete input, e.g., when the user presses TAB.
+     */
+    Tokens split(const string& userInput, bool strict = true);
 
     // Auto-completes an argument list
     void autoComplete(Tokens &argv);

@@ -521,7 +521,7 @@ Console::pressReturn(bool shift)
 }
 
 Tokens
-Console::split(const string& userInput)
+Console::split(const string& userInput, bool strict)
 {
     std::stringstream ss(userInput);
     Tokens result;
@@ -551,6 +551,7 @@ Console::split(const string& userInput)
                 if (c == '{') depth++;
                 if (c == '}' && --depth == 0) break;
             }
+            if (strict && depth) throw RSError(RSError::SYNTAX_ERROR, "Missing '}'");
             result.push_back(token);
             token = "";
             continue;
@@ -558,6 +559,9 @@ Console::split(const string& userInput)
 
         // Abort if a comment begins
         if (c == '#') break;
+
+        // A closing brace must belong to a brace group
+        if (c == '}' && !str && !esc && strict) throw RSError(RSError::SYNTAX_ERROR, "Unexpected '}'");
 
         // Check for escape mode
         if (c == '\\') { esc = true; continue; }
@@ -585,7 +589,7 @@ Console::split(const string& userInput)
 std::pair<RSCommand *, std::vector<string>>
 Console::seekCommand(const string &argv)
 {
-    return seekCommand(split(argv));
+    return seekCommand(split(argv, false));
 }
 
 std::pair<RSCommand *, std::vector<string>>
@@ -605,8 +609,8 @@ Console::seekCommand(const std::vector<string> &argv)
 string
 Console::autoComplete(const string& userInput)
 {
-    // Split the input string
-    Tokens tokens = split(userInput);
+    // Split the input string (which may be incomplete)
+    Tokens tokens = split(userInput, false);
 
     // Complete the last token
     autoComplete(tokens);
