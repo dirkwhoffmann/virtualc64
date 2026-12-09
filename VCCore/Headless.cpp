@@ -174,6 +174,13 @@ Headless::runScript(const fs::path &path)
 
             if (aborted) break;
 
+            if (jammed) {
+
+                std::cout << "Error: The CPU has jammed" << std::endl;
+                returnCode = 1;
+                break;
+            }
+
             if (auto it = finishedJobs.find(job); it != finishedJobs.end()) {
 
                 if (it->second) returnCode = 1;
@@ -231,6 +238,14 @@ Headless::process(Message msg)
 
             {   std::lock_guard<std::mutex> lock(jobLock);
                 aborted = true;
+            }
+            wakeUp();
+            break;
+
+        case Msg::CPU_JAMMED:
+
+            {   std::lock_guard<std::mutex> lock(jobLock);
+                jammed = true;
             }
             wakeUp();
             break;

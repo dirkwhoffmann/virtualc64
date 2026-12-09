@@ -148,6 +148,13 @@ struct InputLine {
      */
     isize job = 0;
 
+    /* Remaining emulated frames of a pending 'wait' (0 = no wait). A line
+     * with a nonzero value is not a command, but a placeholder that a 'wait'
+     * puts at the front of the queue. The field is set by RetroShell; a
+     * value given by the caller is ignored.
+     */
+    isize frames = 0;
+
     /// Returns true if the line was typed by the user
     bool isUserCommand() const { return type == Source::USER; }
     /// Returns true if the line stems from a script

@@ -42,44 +42,32 @@ RetroShell::suspend(double seconds)
 
     {   SYNCHRONIZED
 
-        waitJob = currentJob;
-        waitFrames = frames;
+        // Block the queue with a placeholder that belongs to the running job
+        commands.insert(commands.begin(), InputLine {
+
+            .type   = InputLine::Source::SCRIPT,
+            .job    = currentJob,
+            .frames = frames
+        });
     }
 }
 
 void
 RetroShell::endFrame()
 {
-    // Quick exit if no wait is pending
-    if (!waiting()) return;
-
     {   SYNCHRONIZED
 
-        if (!waiting() || --waitFrames > 0) return;
+        if (!waiting() || --commands.front().frames > 0) return;
+
+        // Remove the placeholder
+        auto job = commands.front().job;
+        commands.erase(commands.begin());
 
         // A trailing 'wait' completes its job right here
-        finish(waitJob);
+        finish(job);
 
         // Resume the command queue
         emulator.put(Command(Cmd::RSH_EXECUTE));
-    }
-}
-
-void
-RetroShell::_pause()
-{
-    {   SYNCHRONIZED
-
-        if (!waiting()) return;
-
-        // The wait would never end. Abort the job instead of hanging.
-        waitFrames = 0;
-
-        auto error = RSError(RSError::GENERIC, "The emulator has stopped during 'wait'");
-        console.describe(error);
-        fail(waitJob, std::make_exception_ptr(error));
-
-        if (console.lastLineIsEmpty()) *this << console.prompt();
     }
 }
 
@@ -92,7 +80,6 @@ RetroShell::newSession()
     {   SYNCHRONIZED
 
         commands = { };
-        waitFrames = 0;
         console.clear();
         enterCommander();
         switchConsole();
@@ -166,6 +153,7 @@ RetroShell::asyncExec(const InputLine &command, bool append)
         // Join the running job or open a new one
         auto line = command;
         line.job = nextJob();
+        line.frames = 0;
 
         // Feed the command into the command queue
         if (append) {
@@ -248,11 +236,9 @@ RetroShell::abortScript()
 {
     {   SYNCHRONIZED
 
-        if (!commands.empty() || waiting()) {
+        if (!commands.empty()) {
 
-            auto job = waiting() ? waitJob : commands.front().job;
-            waitFrames = 0;
-            fail(job, std::make_exception_ptr(RSError(RSError::GENERIC, "Script aborted")));
+            fail(commands.front().job, std::make_exception_ptr(RSError(RSError::GENERIC, "Script aborted")));
         }
     }
 }
@@ -283,14 +269,14 @@ RetroShell::exec()
                 break;
             }
 
+            finish(cmd.job);
+
             if (waiting()) {
 
                 // The command was 'wait'. The queue resumes in endFrame().
                 msgQueue.put(Msg::RSH_WAIT, objid, cmd.job);
                 break;
             }
-
-            finish(cmd.job);
         }
 
         // Print prompt

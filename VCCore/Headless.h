@@ -46,7 +46,13 @@ class Headless : utl::Wakeable {
     // Indicates that the script has requested a shutdown
     bool aborted = false;
 
-    // Protects the two variables above
+    /* Indicates that the CPU has jammed. A jam pauses the emulator, which
+     * halts a pending 'wait' until the emulator runs again. Hence, the
+     * script would never finish.
+     */
+    bool jammed = false;
+
+    // Protects the variables above
     std::mutex jobLock;
 
     

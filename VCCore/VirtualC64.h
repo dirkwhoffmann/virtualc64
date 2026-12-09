@@ -1516,8 +1516,10 @@ public:
      *  id in 'value2': Msg::RSH_DONE if all commands have been executed, or
      *  Msg::RSH_ERROR if a command has failed. In the latter case, all
      *  pending commands are dropped. A 'wait' command suspends the script
-     *  for the given amount of emulated time and sends Msg::RSH_WAIT. If the
-     *  emulator stops running during a wait, the script fails.
+     *  for the given amount of emulated time and sends Msg::RSH_WAIT. Only
+     *  emulated frames count. If the emulator stops running during a wait
+     *  (pause, CPU jam, breakpoint, power off), the wait halts and continues
+     *  once the emulator runs again.
      *
      *  @throw Error if the file cannot be opened.
      */
