@@ -343,6 +343,7 @@ protected:
     bool parseOnOff(const Arguments &argv, const string &key, long fallback) const;
 
     long isNum(const string &argv) const;
+    static bool isBraced(const string &argv) { return argv.size() >= 2 && argv.front() == '{' && argv.back() == '}'; }
     long parseNum(const string &argv) const;
     long parseNum(const string &argv, long fallback) const;
     long parseNum(const Arguments &argv, const string &key) const;

@@ -534,6 +534,28 @@ Console::split(const string& userInput)
 
         char c = userInput[i];
 
+        /* Copy a brace group verbatim, including the braces. Nested braces
+         * are balanced, and a backslash protects the next character. The
+         * content is not interpreted here (no escapes, strings, or comments),
+         * because it is split again when it gets executed (e.g., by 'after').
+         */
+        if (c == '{' && !str && !esc && token.empty()) {
+
+            isize depth = 0;
+            for (; i < userInput.size(); i++) {
+
+                c = userInput[i];
+                token += c;
+
+                if (c == '\\' && i + 1 < userInput.size()) { token += userInput[++i]; continue; }
+                if (c == '{') depth++;
+                if (c == '}' && --depth == 0) break;
+            }
+            result.push_back(token);
+            token = "";
+            continue;
+        }
+
         // Abort if a comment begins
         if (c == '#') break;
 
@@ -632,7 +654,15 @@ Console::parse(const RSCommand &cmd, const Tokens &args)
         auto token = args[i];
         map[std::to_string(i)] = token;
 
-        if (token[0] == '-') {
+        if (isBraced(token)) {
+
+            // Strip the braces and the surrounding whitespace
+            auto inner = token.substr(1, token.size() - 2);
+            auto first = inner.find_first_not_of(" \t");
+            auto last = inner.find_last_not_of(" \t");
+            std.push_back(first == string::npos ? "" : inner.substr(first, last - first + 1));
+
+        } else if (token[0] == '-') {
             for (usize j = 1; j < token.size(); j++) flags.push_back(string("-") + token[j]);
         } else if (token.find('=') != std::string::npos) {
             keyVal.push_back(token);
@@ -1115,14 +1145,34 @@ Console::initCommonCommands(RSCommand &root)
 
         root.add({
 
-            .tokens = { "wait" },
-            .chelp  = { "Pause the execution of a command script" },
-            .flags  = rs::hidden,
-            .args   = { { .name = { "seconds", "Delay" } } },
+            .tokens = { "after" },
+            .chelp  = { "Execute a command after a delay" },
+            .args   = {
+                { .name = { "time", "Delay (e.g., 2, 0.5s, 500ms, 100f)" } },
+                { .name = { "command", "Command in curly braces" }, .flags = rs::opt } },
 
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-                shell.suspend(double(parseNum(args.at("seconds"))));
+                auto frames = shell.frames(args.at("time"));
+
+                if (args.contains("command")) {
+                    shell.schedule(args.at("command"), frames);
+                } else {
+                    shell.suspend(frames);
+                }
+            }
+        });
+
+        root.add({
+
+            .tokens = { "wait" },
+            .chelp  = { "Pause the execution of a command script" },
+            .flags  = rs::hidden,
+            .args   = { { .name = { "time", "Delay (e.g., 2, 0.5s, 500ms, 100f)" } } },
+
+            .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+                shell.suspend(shell.frames(args.at("time")));
             }
         });
 
@@ -1485,7 +1535,7 @@ Console::initCommanderCommands(RSCommand &root)
                 regressionTester.prepare(c64, ModelPreset(values[0]));
 
                 // Pause the script to give the C64 some time to boot
-                shell.suspend(3.0);
+                shell.suspend(shell.frames(3.0));
             }, .payload = { isize(it) }
         });
     }

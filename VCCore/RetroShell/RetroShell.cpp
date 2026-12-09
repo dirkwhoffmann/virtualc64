@@ -29,27 +29,59 @@ RetroShell::RetroShell(C64& ref, isize id) : SubComponent(ref, id)
     };
 }
 
+isize
+RetroShell::frames(double seconds) const
+{
+    return isize(std::ceil(seconds * vic.getFps()));
+}
+
+isize
+RetroShell::frames(const string &time) const
+{
+    // Split the specification into a number and a unit
+    auto pos = time.find_first_not_of("0123456789.");
+    auto num = time.substr(0, pos);
+    auto unit = pos == string::npos ? "" : time.substr(pos);
+
+    double value;
+    try {
+        if (num.empty()) throw std::invalid_argument(time);
+        usize len; value = std::stod(num, &len);
+        if (len != num.size()) throw std::invalid_argument(time);
+    } catch (...) {
+        throw RSError(RSError::GENERIC, "Invalid time: " + time);
+    }
+
+    if (unit == "" || unit == "s") return frames(value);
+    if (unit == "ms") return frames(value / 1000.0);
+    if (unit == "f" && value == std::floor(value)) return isize(value);
+
+    throw RSError(RSError::GENERIC, "Invalid time: " + time);
+}
+
 void
-RetroShell::suspend(double seconds)
+RetroShell::schedule(InputLine line, isize frames)
 {
     if (!emulator.isRunning()) {
         throw RSError(RSError::GENERIC, "The emulator is not running");
     }
 
-    // Convert the delay into frames (a wait of 0 seconds does nothing)
-    auto frames = isize(std::ceil(seconds * vic.getFps()));
-    if (frames <= 0) return;
-
     {   SYNCHRONIZED
 
-        // Block the queue with a placeholder that belongs to the running job
-        commands.insert(commands.begin(), InputLine {
-
-            .type   = InputLine::Source::SCRIPT,
-            .job    = currentJob,
-            .frames = frames
-        });
+        // The line belongs to the running job and runs next
+        line.job = running ? running->job : 0;
+        line.delay = std::max(frames, isize(0));
+        commands.insert(commands.begin(), line);
     }
+}
+
+void
+RetroShell::schedule(const string &command, isize frames)
+{
+    InputLine line = { .type = InputLine::Source::SCRIPT, .input = command };
+    if (running) { line.id = running->id; line.type = running->type; }
+
+    schedule(line, frames);
 }
 
 void
@@ -57,16 +89,9 @@ RetroShell::endFrame()
 {
     {   SYNCHRONIZED
 
-        if (!waiting() || --commands.front().frames > 0) return;
+        if (!waiting() || --commands.front().delay > 0) return;
 
-        // Remove the placeholder
-        auto job = commands.front().job;
-        commands.erase(commands.begin());
-
-        // A trailing 'wait' completes its job right here
-        finish(job);
-
-        // Resume the command queue
+        // The delay is over. Execute the line in the next update cycle.
         emulator.put(Command(Cmd::RSH_EXECUTE));
     }
 }
@@ -136,7 +161,7 @@ RetroShell::nextJob()
      * running job. Other threads cannot get here while a command is running,
      * because exec() holds the lock.
      */
-    return executing ? currentJob : ++lastJob;
+    return running ? running->job : ++lastJob;
 }
 
 isize
@@ -153,7 +178,7 @@ RetroShell::asyncExec(const InputLine &command, bool append)
         // Join the running job or open a new one
         auto line = command;
         line.job = nextJob();
-        line.frames = 0;
+        line.delay = 0;
 
         // Feed the command into the command queue
         if (append) {
@@ -248,7 +273,7 @@ RetroShell::exec()
 {
     {   SYNCHRONIZED
 
-        // Stay put while a 'wait' command is pending
+        // Stay put while a delayed line is pending
         if (waiting()) return;
 
         // Only proceed if there is anything to process
@@ -273,7 +298,7 @@ RetroShell::exec()
 
             if (waiting()) {
 
-                // The command was 'wait'. The queue resumes in endFrame().
+                // The command has scheduled a delayed line (e.g., 'wait')
                 msgQueue.put(Msg::RSH_WAIT, objid, cmd.job);
                 break;
             }
@@ -316,9 +341,8 @@ void
 RetroShell::exec(const InputLine &cmd)
 {
     // Note that a command is running, until this function is left
-    struct Guard { bool &flag; bool old; ~Guard() { flag = old; } } guard { executing, executing };
-    executing = true;
-    currentJob = cmd.job;
+    struct Guard { const InputLine *&ptr; const InputLine *old; ~Guard() { ptr = old; } } guard { running, running };
+    running = &cmd;
 
     try {
 
