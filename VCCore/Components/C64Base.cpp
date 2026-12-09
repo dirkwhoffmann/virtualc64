@@ -147,7 +147,7 @@ C64::_dump(Category category, std::ostream &os) const
 
     if (category == Category::Current) {
 
-        os << std::setfill('0') << std::uppercase << std::hex << std::left;
+        os << std::setfill('0') << std::uppercase << std::hex << std::right;
         os << string(15, ' ');
         os << " PC  SR AC XR YR SP  NV-BDIZC" << std::endl;
         os << string(15, ' ');
