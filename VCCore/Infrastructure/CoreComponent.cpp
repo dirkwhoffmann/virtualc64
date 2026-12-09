@@ -404,7 +404,7 @@ CoreComponent::exportConfig(std::ostream &ss, bool diff, std::vector<Class> excl
 
     if (exportsConfig(exclude)) {
         
-        auto cmd = "try " + string(shellName());
+        auto cmd = "try { " + string(shellName());
         
         for (auto &opt: getOptions()) {
             
@@ -422,7 +422,7 @@ CoreComponent::exportConfig(std::ostream &ss, bool diff, std::vector<Class> excl
                 auto currentStr = OptionParser::asPlainString(opt, current);
                 auto fallbackStr = OptionParser::asPlainString(opt, fallback);
                 
-                string line = cmd + " set " + OptEnum::key(opt) + " " + currentStr;
+                string line = cmd + " set " + OptEnum::key(opt) + " " + currentStr + " }";
                 string comment = diff ? fallbackStr : OptEnum::help(opt);
                 
                 ss << std::setw(40) << std::left << line << " # " << comment << std::endl;

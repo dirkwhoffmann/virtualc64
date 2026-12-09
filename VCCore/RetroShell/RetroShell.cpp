@@ -344,16 +344,8 @@ RetroShell::exec(const InputLine &cmd)
     struct Guard { const InputLine *&ptr; const InputLine *old; ~Guard() { ptr = old; } } guard { running, running };
     running = &cmd;
 
-    try {
-
-        // Call the interpreter
-        console.exec(cmd);
-
-    } catch (std::exception &) {
-
-        // Rethrow the exception if the command is not prefixed with 'try'
-        if (cmd.input.rfind("try", 0)) throw;
-    }
+    // Call the interpreter
+    console.exec(cmd);
 }
 
 RetroShell &

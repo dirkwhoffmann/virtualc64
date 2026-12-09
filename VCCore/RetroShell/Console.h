@@ -322,6 +322,12 @@ protected:
      */
     Tokens split(const string& userInput, bool strict = true);
 
+    // Executes a split command, writing its output into the given stream
+    void exec(std::ostream &os, Tokens tokens);
+
+    // Same as exec(), but reports errors in the output instead of throwing
+    void tryExec(std::ostream &os, const Tokens &tokens);
+
     // Auto-completes an argument list
     void autoComplete(Tokens &argv);
 

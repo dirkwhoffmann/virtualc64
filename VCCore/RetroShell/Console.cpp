@@ -922,26 +922,8 @@ Console::exec(const InputLine& cmd)
 
     try {
 
-        // Split the command string
-        Tokens tokens = split(cmd.input);
-
-        // Remove the 'try' keyword
-        if (!tokens.empty() && tokens.front() == "try") tokens.erase(tokens.begin());
-
-        // Reroute empty commands to the hidden "return" command
-        if (tokens.empty()) tokens = { "return" };
-
-        // Find the command in the command tree
-        auto [c, args] = seekCommand(tokens);
-
-        // Only proceed if a command has been found
-        if (c == &root) throw RSError(RSError::SYNTAX_ERROR, tokens[0]);
-
-        // Parse arguments
-        Arguments parsedArgs = parse(*c, args);
-
-        // Call the command handler
-        c->callback(ss, parsedArgs, c->payload);
+        // Split the command string and execute the command
+        exec(ss, split(cmd.input));
 
         // Switch the command set if the handler has requested it
         shell.switchConsole();
@@ -956,6 +938,47 @@ Console::exec(const InputLine& cmd)
         for (auto &delegate: delegates) delegate->didExecute(cmd, ss, err);
         complete(std::current_exception());
         throw;
+    }
+}
+
+void
+Console::exec(std::ostream &os, Tokens tokens)
+{
+    // Legacy syntax: 'try <command>' without curly braces
+    if (tokens.size() > 1 && tokens[0] == "try" && !isBraced(tokens[1])) {
+
+        tryExec(os, Tokens(tokens.begin() + 1, tokens.end()));
+        return;
+    }
+
+    // Reroute empty commands to the hidden "return" command
+    if (tokens.empty()) tokens = { "return" };
+
+    // Find the command in the command tree
+    auto [c, args] = seekCommand(tokens);
+
+    // Only proceed if a command has been found
+    if (c == &root) throw RSError(RSError::SYNTAX_ERROR, tokens[0]);
+
+    // Parse arguments
+    Arguments parsedArgs = parse(*c, args);
+
+    // Call the command handler
+    c->callback(os, parsedArgs, c->payload);
+}
+
+void
+Console::tryExec(std::ostream &os, const Tokens &tokens)
+{
+    try {
+
+        exec(os, tokens);
+
+    } catch (std::exception &err) {
+
+        // Report the error and carry on
+        auto *line = shell.runningLine();
+        describe(os, err, line ? line->id : 0, line ? line->input : "");
     }
 }
 
@@ -1144,6 +1167,18 @@ Console::initCommonCommands(RSCommand &root)
                 auto stream = std::ifstream(path);
                 if (!stream.is_open()) throw IOError(IOError::FILE_NOT_FOUND, path);
                 shell.asyncExecScript(stream);
+            }
+        });
+
+        root.add({
+
+            .tokens = { "try" },
+            .chelp  = { "Execute a command and ignore errors" },
+            .args   = { { .name = { "command", "Command in curly braces" } } },
+
+            .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+                tryExec(os, split(args.at("command")));
             }
         });
 

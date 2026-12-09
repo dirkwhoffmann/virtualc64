@@ -100,6 +100,9 @@ public:
     // Returns true while a command is being executed (e.g., inside a script)
     bool isExecuting() const { return running != nullptr; }
 
+    // Returns the command being executed (nullptr if none)
+    const InputLine *runningLine() const { return running; }
+
 
     //
     // Initializing
