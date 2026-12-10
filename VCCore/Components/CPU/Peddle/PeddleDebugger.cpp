@@ -325,10 +325,18 @@ Debugger::loggedPC0Abs(isize n) const
 std::string
 Debugger::disassembleRecorded(const std::string &fmt, isize nr, int *len) const
 {
+    return disassembleRecorded(fmt, nr, cpu.disassembler.style, len);
+}
+
+std::string
+Debugger::disassembleRecorded(const std::string &fmt, isize nr, const DasmStyle &style, int *len) const
+{
+    Disassembler::validate(style);
+
     auto &instr = logEntryAbs(nr);
 
     if (len) *len = int(cpu.getLengthOfInstruction(instr.byte1));
-    return cpu.disassembler.format(fmt, instr, cpu.disassembler.style);
+    return cpu.disassembler.format(fmt, instr, style);
 }
 
 void

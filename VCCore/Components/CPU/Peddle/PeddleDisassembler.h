@@ -60,6 +60,12 @@ public:
      */
     void setStyle(const DasmStyle &style);
 
+    /** @brief Checks a style
+     *  @throws std::runtime_error if a number format has no prefix (nullptr)
+     *          or a radix other than 10 or 16
+     */
+    static void validate(const DasmStyle &style);
+
     /// @brief Deprecated: use Peddle::setDasmStyle()
     void setNumberFormat(DasmNumberFormat instrFormat, DasmNumberFormat dataFormat);
 

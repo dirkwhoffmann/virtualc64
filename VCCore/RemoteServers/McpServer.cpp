@@ -971,10 +971,8 @@ McpServer::toolDisassemble(const json &args)
         auto addr = u16(address);
         for (long i = 0; i < count; i++) {
 
-            char str[256];
-            auto length = cpu.disassembler.disass(str, "%i", addr, DasmStyle::hex());
-
-            string mnemonic = str;
+            int length = 0;
+            string mnemonic = cpu.disassemble("%i", addr, DasmStyle::hex(), &length);
             mnemonic.erase(mnemonic.find_last_not_of(' ') + 1);
 
             json bytes = json::array();

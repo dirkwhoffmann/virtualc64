@@ -398,6 +398,15 @@ public:
      */
     std::string disassembleRecorded(const std::string &fmt, isize nr, int *len = nullptr) const;
 
+    /** @brief Disassembles an instruction from the log buffer with a given style
+     *
+     * Works like the overload above, but uses the given style instead of the
+     * style of the disassembler (see Peddle::setDasmStyle()).
+     *
+     * @throws std::runtime_error if the format string or the style is invalid
+     */
+    std::string disassembleRecorded(const std::string &fmt, isize nr, const DasmStyle &style, int *len = nullptr) const;
+
     /** @brief Prints the most recent entries of the log buffer
      *
      * The entries are printed oldest first, one per line.

@@ -21,9 +21,9 @@ Disassembler::Disassembler(Peddle& ref) : cpu(ref)
 }
 
 void
-Disassembler::setStyle(const DasmStyle &value)
+Disassembler::validate(const DasmStyle &value)
 {
-    auto validate = [&](DasmNumberFormat fmt) {
+    auto check = [&](DasmNumberFormat fmt) {
 
         if (fmt.prefix == nullptr) {
             throw std::runtime_error("prefix must not be NULL");
@@ -33,9 +33,14 @@ Disassembler::setStyle(const DasmStyle &value)
         }
     };
 
-    validate(value.instr);
-    validate(value.data);
+    check(value.instr);
+    check(value.data);
+}
 
+void
+Disassembler::setStyle(const DasmStyle &value)
+{
+    validate(value);
     style = value;
 }
 
@@ -553,6 +558,14 @@ Peddle::setDasmStyle(const DasmStyle &style)
 std::string
 Peddle::disassemble(const std::string &fmt, u16 addr, int *len) const
 {
+    return disassemble(fmt, addr, disassembler.style, len);
+}
+
+std::string
+Peddle::disassemble(const std::string &fmt, u16 addr, const DasmStyle &style, int *len) const
+{
+    Disassembler::validate(style);
+
     auto instr = RecordedInstruction {
 
         .cycle = u64(clock),
@@ -568,7 +581,7 @@ Peddle::disassemble(const std::string &fmt, u16 addr, int *len) const
     };
 
     if (len) *len = int(getLengthOfInstruction(instr.byte1));
-    return disassembler.format(fmt, instr, disassembler.style);
+    return disassembler.format(fmt, instr, style);
 }
 
 }

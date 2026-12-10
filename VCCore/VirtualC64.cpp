@@ -1156,11 +1156,11 @@ CPUDebuggerAPI::disassemble(u16 addr, const string &fmt, const DasmStyle &style,
     VC64_PUBLIC
     checkDisassemblyFormat(fmt);
 
-    std::vector<char> buffer(32 * fmt.size() + 64);
-    auto result = cpu->disassembler.disass(buffer.data(), fmt.c_str(), addr, style);
-    if (len) *len = result;
+    int length = 0;
+    auto result = cpu->disassemble(fmt, addr, style, &length);
+    if (len) *len = length;
 
-    return string(buffer.data());
+    return result;
 }
 
 string
@@ -1169,11 +1169,11 @@ CPUDebuggerAPI::disassembleRecorded(isize nr, const string &fmt, const DasmStyle
     VC64_PUBLIC
     checkDisassemblyFormat(fmt);
 
-    std::vector<char> buffer(32 * fmt.size() + 64);
-    auto result = cpu->debugger.disassRecorded(buffer.data(), fmt.c_str(), nr, style);
-    if (len) *len = result;
+    int length = 0;
+    auto result = cpu->debugger.disassembleRecorded(fmt, nr, style, &length);
+    if (len) *len = length;
 
-    return string(buffer.data());
+    return result;
 }
 
 string
