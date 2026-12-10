@@ -128,11 +128,27 @@ writeZeroPage<C>(reg.adl, reg.d); setN(reg.d & 0x80); setZ(reg.d == 0);
 #define POLL_INT_AGAIN doIrq |= (levelDetector.delayed() != 0 && !getI()); \
 doNmi |= (edgeDetector.delayed() != 0);
 
-/* The IRQ and BRK sequences clear a pending NMI while the vector is fetched.
- * An NMI that occurs too late for hijacking is lost, unless the NMI line is
- * still low when the vector has been fetched.
+/* NMI latch handling inside the microcode
+ *
+ * The microcode only sees NMI edges that have been detected before the
+ * current cycle (edgeDetector.delayed()). An edge that is detected in the
+ * current cycle is handled as if it occurred between this cycle and the next.
+ * This matters for applications that change the NMI line in the first clock
+ * phase of a cycle (see executeCycle(F)). For applications that change the
+ * line between two cycles, current() and delayed() agree.
+ *
+ * CLEAR_NMI clears a detected NMI edge. An edge that is detected in the
+ * current cycle is kept, as it belongs to the next cycle.
+ *
+ * RECHECK_NMI is used by the IRQ and BRK sequences, which clear a pending NMI
+ * while the vector is fetched. An NMI that occurs too late for hijacking is
+ * lost, unless the NMI line is still low when the vector has been fetched. If
+ * no NMI is pending, nothing happens. In particular, an NMI line that has been
+ * held low since an earlier NMI does not trigger again (verified with
+ * perfect6502).
  */
-#define RECHECK_NMI edgeDetector.clear(); if (nmiLine) edgeDetector.write(1);
+#define CLEAR_NMI if (edgeDetector.delayed()) edgeDetector.clearPast();
+#define RECHECK_NMI if (edgeDetector.delayed()) { edgeDetector.clearPast(); if (nmiLine) edgeDetector.write(1); }
 
 // Misc
 
@@ -516,7 +532,7 @@ Peddle::executeMicroInstruction()
 
             // Check for interrupt hijacking
             // If there is a positive edge on the NMI line ...
-            if (edgeDetector.current()) {
+            if (edgeDetector.delayed()) {
 
                 // ... jump to the NMI vector instead of the IRQ vector.
                 next = nmi_6;
@@ -571,7 +587,7 @@ Peddle::executeMicroInstruction()
              * this point are lost, even if the line stays low (verified with
              * perfect6502).
              */
-            if (edgeDetector.current()) { next = res_nmi_6; return; }
+            if (edgeDetector.delayed()) { next = res_nmi_6; return; }
             CONTINUE
 
         case res_6:
@@ -587,7 +603,7 @@ Peddle::executeMicroInstruction()
 
             READ_FROM(0xFFFD)
             SET_PCH(reg.d);
-            if (next == res_nmi_7) edgeDetector.clear();
+            if (next == res_nmi_7) { CLEAR_NMI }
             NOTIFY_PC
             reg.pc0 = reg.pc;
             next = fetch;
@@ -633,7 +649,7 @@ Peddle::executeMicroInstruction()
             /* The NMI latch is cleared while the vector is fetched. Hence,
              * an NMI edge that occurs during the interrupt sequence gets lost.
              */
-            edgeDetector.clear();
+            CLEAR_NMI
             didJumpToVector(0xFFFA, reg.pc);
             NOTIFY_PC
             DONE
@@ -1262,7 +1278,7 @@ Peddle::executeMicroInstruction()
 
             // Check for interrupt hijacking
             // If there is a positive edge on the NMI line, ...
-            if (edgeDetector.current()) {
+            if (edgeDetector.delayed()) {
 
                 // ... jump to the NMI vector instead of the IRQ vector.
                 next = BRK_nmi_5;
@@ -1305,7 +1321,7 @@ Peddle::executeMicroInstruction()
             
             READ_FROM(0xFFFB);
             SET_PCH(reg.d);
-            edgeDetector.clear();
+            CLEAR_NMI
             POLL_INT
             NOTIFY_PC
             DONE

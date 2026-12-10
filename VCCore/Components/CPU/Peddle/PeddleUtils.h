@@ -57,6 +57,16 @@ public:
     // Zeroes out all pipeline entries
     void clear() { reset((T)0); }
 
+    // Zeroes out all pipeline entries, except a value written in the current cycle
+    void clearPast() {
+
+        if (clock && timeStamp == *clock) {
+            for (isize i = 1; i < capacity; i++) pipeline[i] = (T)0;
+        } else {
+            clear();
+        }
+    }
+
     // Checks if the pipeline is zeroed out
     bool isClear() {
         for (isize i = 0; i < capacity; i++) if (pipeline[i]) return false;

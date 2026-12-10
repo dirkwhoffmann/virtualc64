@@ -116,8 +116,8 @@ public:
     template <class T>
     void serialize(T& worker)
     {
-        // A soft reset keeps the clock
-        auto cycle = clock;
+        // A soft reset keeps the state (see _didReset())
+        if (isSoftResetter(worker)) return;
 
         Peddle::serialize(worker);
 
@@ -126,8 +126,6 @@ public:
         << dischargeCycleBit3
         << dischargeCycleBit6
         << dischargeCycleBit7;
-
-        if (isSoftResetter(worker)) clock = cycle;
 
     } SERIALIZERS(serialize);
 
@@ -185,6 +183,9 @@ public:
 
     virtual void writePort(u8 val) override;
     virtual void writePortDir(u8 val) override;
+
+    // Updates the discharge cycles when the port direction changes
+    void updateDischargeCycles(u8 direction);
     virtual u8 externalPortBits() const override;
 
     virtual void didResetCPU() override;

@@ -47,6 +47,21 @@ CPU::writePort(u8 val)
 void
 CPU::writePortDir(u8 val)
 {
+    updateDischargeCycles(val);
+
+    // Update the port register
+    Peddle::writePortDir(val);
+
+    // When writing to the direction register, the last VICII byte appears
+    mem.ram[0x0000] = vic.getDataBusPhi1();
+
+    // Switch memory banks
+    mem.updatePeekPokeLookupTables();
+}
+
+void
+CPU::updateDischargeCycles(u8 val)
+{
     auto port = reg.pport.data;
     auto direction = reg.pport.direction;
 
@@ -62,15 +77,6 @@ CPU::writePortDir(u8 val)
         dischargeCycleBit6 = cpu.clock + dischargeCyclesVICE;
     if (FALLING_EDGE_BIT(direction, val, 7) && GET_BIT(port, 7) != 0)
         dischargeCycleBit7 = cpu.clock + dischargeCyclesVICE;
-
-    // Update the port register
-    Peddle::writePortDir(val);
-
-    // When writing to the direction register, the last VICII byte appears
-    mem.ram[0x0000] = vic.getDataBusPhi1();
-
-    // Switch memory banks
-    mem.updatePeekPokeLookupTables();
 }
 
 u8

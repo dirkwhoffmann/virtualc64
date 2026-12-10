@@ -161,7 +161,22 @@ CPU::cacheInfo() const
 void
 CPU::_didReset(bool hard)
 {
-    if (!hard) return;
+    if (!hard) {
+
+        /* A soft reset emulates a pulse on the RES line. The CPU keeps its
+         * registers and runs the reset sequence (see Peddle::softReset()).
+         * The components driving the interrupt and RDY lines have been reset,
+         * too, so the lines are released. The reset sequence configures all
+         * port bits as inputs, which lets bits 3, 6, and 7 float.
+         */
+        if (irqLine) releaseIrqLine(irqLine);
+        if (nmiLine) releaseNmiLine(nmiLine);
+        if (rdyLine) releaseRdyLine(rdyLine);
+        if (hasProcessorPort()) updateDischargeCycles(0);
+
+        Peddle::softReset();
+        return;
+    }
 
     Peddle::hardReset();
 

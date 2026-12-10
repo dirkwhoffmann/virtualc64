@@ -309,21 +309,12 @@ void
 C64::_didReset(bool hard)
 {
     /* At this point, all components have executed their reset procedure. In
-     * the final step, we need to perform some post-reset actions we could not
-     * have performed before since they depend on the state of two
-     * interconnected components. In particular, we need to
-     *
-     *   (1) update the bank map, as it depends on the expansion port lines.
-     *   (2) rectify the program counter after a soft reset, as it depends on
-     *       the memory contents. After a hard reset, the CPU runs the reset
-     *       sequence, which reads the reset vector by itself.
+     * the final step, we update the bank map, which could not be done before,
+     * since it depends on the expansion port lines. The program counter needs
+     * no attention, because the CPU runs the reset sequence, which reads the
+     * reset vector by itself.
      */
-
-    // (1)
     expansionport.resetCartConfig();
-
-    // (2)
-    if (!hard) cpu.reg.pc = cpu.reg.pc0 = mem.resetVector();
 
     // Inform the GUI
     msgQueue.put(Msg::RESET);
