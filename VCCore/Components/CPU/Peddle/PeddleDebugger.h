@@ -423,12 +423,6 @@ public:
      */
     void dumpLogBuffer(std::ostream &os, const std::string &fmt = "%14l %p  %f    %i") const;
 
-    /// @brief Deprecated: use disassembleRecorded()
-    isize disassRecorded(char *dst, const char *fmt, isize nr) const;
-
-    /// @brief Deprecated: use disassembleRecorded() together with Peddle::setDasmStyle()
-    isize disassRecorded(char *dst, const char *fmt, isize nr, const DasmStyle &style) const;
-
 
     //
     // Disassembling memory

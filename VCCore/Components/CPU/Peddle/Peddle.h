@@ -441,12 +441,6 @@ public:
     /// @brief Returns the length of the instruction at the given address in bytes
     isize instrLength(u16 addr) const;
 
-    /// @brief Deprecated. Use getInstrInfo(opcode).length
-    isize getLengthOfInstruction(u8 opcode) const { return lengthOf(opcode); }
-
-    /// @brief Deprecated. Use instrLength(getPC0())
-    isize getLengthOfCurrentInstruction() const { return instrLength(getPC0()); }
-
     /// @brief Returns the address of the instruction following the current one
     u16 getAddressOfNextInstruction() const;
 

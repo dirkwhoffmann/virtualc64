@@ -278,7 +278,7 @@ Debugger::logInstruction()
 {
     u16 pc = cpu.getPC0();
     u8 opcode = cpu.readDasm(pc);
-    isize length = cpu.getLengthOfInstruction(opcode);
+    isize length = cpu.lengthOf(opcode);
 
     isize i = logCnt++ % LOG_BUFFER_CAPACITY;
     
@@ -335,7 +335,7 @@ Debugger::disassembleRecorded(const std::string &fmt, isize nr, const DasmStyle 
 
     auto &instr = logEntryAbs(nr);
 
-    if (len) *len = int(cpu.getLengthOfInstruction(instr.byte1));
+    if (len) *len = int(cpu.lengthOf(instr.byte1));
     return cpu.disassembler.format(fmt, instr, style);
 }
 
@@ -353,22 +353,6 @@ void
 Debugger::dumpLogBuffer(std::ostream &os, const std::string &fmt) const
 {
     dumpLogBuffer(os, loggedInstructions(), fmt);
-}
-
-isize
-Debugger::disassRecorded(char *dst, const char *fmt, isize nr) const
-{
-    RecordedInstruction instr = logEntryAbs(nr);
-    
-    return cpu.disassembler.disass(dst, fmt, instr);
-}
-
-isize
-Debugger::disassRecorded(char *dst, const char *fmt, isize nr, const DasmStyle &style) const
-{
-    RecordedInstruction instr = logEntryAbs(nr);
-
-    return cpu.disassembler.disass(dst, fmt, instr, style);
 }
 
 void

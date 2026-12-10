@@ -80,9 +80,6 @@ enum class CPUModel
     MOS_8502        ///< C128
 };
 
-/// Former name of CPUModel (deprecated)
-using CPURevision = CPUModel;
-
 /// Interrupt source
 enum class IntSource
 {
