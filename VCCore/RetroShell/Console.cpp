@@ -2713,7 +2713,7 @@ Console::initDebuggerCommands(RSCommand &root)
         .args   = { { .name = { "address", "Memory address" }, .flags = rs::opt } },
         .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-            cpu.disassembler.disassembleRange(os, parseAddr(args, "address", cpu.getPC0()), 16);
+            cpu.debugger.disassembleRange(os, parseAddr(args, "address", cpu.getPC0()), 16);
         }
     });
 

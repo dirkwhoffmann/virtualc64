@@ -1115,7 +1115,10 @@ CPUDebuggerAPI::setNumberFormat(DasmNumberFormat instrFormat, DasmNumberFormat d
 {
     VC64_PUBLIC
     emu->call([&]{
-        cpu->disassembler.setNumberFormat(instrFormat, dataFormat);
+        auto style = cpu->getDasmStyle();
+        style.instr = instrFormat;
+        style.data = dataFormat;
+        cpu->setDasmStyle(style);
     });
 }
 
@@ -1140,12 +1143,11 @@ CPUDebuggerAPI::disassemble(u16 addr, const string &fmt, isize *len) const
     VC64_PUBLIC
     checkDisassemblyFormat(fmt);
 
-    // Each directive produces at most a few dozen characters
-    std::vector<char> buffer(32 * fmt.size() + 64);
-    auto result = cpu->disassembler.disass(buffer.data(), fmt.c_str(), addr);
-    if (len) *len = result;
+    int length = 0;
+    auto result = cpu->disassemble(fmt, addr, &length);
+    if (len) *len = length;
 
-    return string(buffer.data());
+    return result;
 }
 
 string
@@ -1180,11 +1182,11 @@ CPUDebuggerAPI::disassembleRecorded(isize nr, const string &fmt, isize *len) con
     VC64_PUBLIC
     checkDisassemblyFormat(fmt);
 
-    std::vector<char> buffer(32 * fmt.size() + 64);
-    auto result = cpu->debugger.disassRecorded(buffer.data(), fmt.c_str(), nr);
-    if (len) *len = result;
+    int length = 0;
+    auto result = cpu->debugger.disassembleRecorded(fmt, nr, &length);
+    if (len) *len = length;
 
-    return string(buffer.data());
+    return result;
 }
 
 //
@@ -1196,7 +1198,7 @@ static std::optional<GuardInfo>
 guardInfo(const Guard *g)
 {
     if (!g) return { };
-    return GuardInfo { .addr = g->addr, .enabled = g->enabled, .hits = g->hits, .ignore = g->ignore };
+    return GuardInfo { .addr = g->addr, .enabled = g->enabled, .ignore = g->ignore };
 }
 
 // Returns the guard list selected by the API

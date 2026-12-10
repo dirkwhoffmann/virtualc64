@@ -147,7 +147,7 @@ CPU::cacheInfo() const
         result.nmi = nmiLine;
         result.rdy = rdyLine;
 
-        result.jammed = (next == JAM || next == JAM_2);
+        result.jammed = Peddle::isHalted();
 
         result.next = next;
         
@@ -163,7 +163,7 @@ CPU::_didReset(bool hard)
 {
     if (!hard) return;
 
-    Peddle::reset();
+    Peddle::hardReset();
 
     // Enable or disable CPU debugging
     c64.emulator.isTracking() ? debugger.enableLogging() : debugger.disableLogging();
@@ -257,7 +257,10 @@ CPU::setOption(Opt opt, i64 value)
                 .plainZero = false
             };
             
-            disassembler.setNumberFormat(instrFormat, dataFormat);
+            auto style = getDasmStyle();
+            style.instr = instrFormat;
+            style.data = dataFormat;
+            setDasmStyle(style);
             return;
         }
         default:

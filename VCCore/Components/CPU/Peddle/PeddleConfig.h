@@ -9,6 +9,16 @@
 
 #include "vcconfig.h"
 
+/* Namespace
+ *
+ * All symbols of the library are placed in this namespace. Applications that
+ * link two copies of Peddle (e.g., different versions) can give each copy a
+ * namespace of its own.
+ */
+#ifndef PEDDLE_NAMESPACE
+#define PEDDLE_NAMESPACE peddle
+#endif
+
 /* Idle memory accesses
  *
  * The 65xx CPU is designed to perform a memory access in every clock cycle.
@@ -20,7 +30,9 @@
  *
  * Enable to improve accuracy, disable to gain speed.
  */
+#ifndef PEDDLE_EMULATE_IDLE_ACCESSES
 #define PEDDLE_EMULATE_IDLE_ACCESSES true
+#endif
 
 /* Watchpoint support
  *
@@ -33,7 +45,40 @@
  *
  * Enable to perform watchpoint checks, disable to gain speed.
  */
+#ifndef PEDDLE_ENABLE_WATCHPOINTS
 #define PEDDLE_ENABLE_WATCHPOINTS true
+#endif
+
+/* JAM halt
+ *
+ * The undocumented JAM opcodes (e.g., $02) freeze a real 6502. After two
+ * transitional cycles, the CPU reads address $FFFF in every cycle. Interrupts
+ * are ignored, and only a reset brings the CPU back to life. When this option
+ * is enabled, Peddle emulates this behavior: The CPU stays halted until
+ * hardReset() or softReset() is called, isHalted() returns true, and execute()
+ * runs a single cycle per call. When disabled, Peddle informs the application
+ * with didHaltCPU() and continues with the next instruction, leaving it to the
+ * application to stop the emulation.
+ *
+ * Enable to improve accuracy, disable to let the application handle JAM.
+ */
+#ifndef PEDDLE_EMULATE_JAM
+#define PEDDLE_EMULATE_JAM true
+#endif
+
+/* Virtual interface
+ *
+ * The CPU calls functions of the application to access memory and to report
+ * events (see PeddleInterface.h). When this option is enabled, these functions
+ * are virtual and the application overrides them in a subclass. When disabled,
+ * they are ordinary member functions that the application has to define. This
+ * avoids the cost of virtual function calls.
+ *
+ * Enable to adhere to the standard OOP paradigm, disable to gain speed.
+ */
+#ifndef PEDDLE_VIRTUAL_API
+#define PEDDLE_VIRTUAL_API true
+#endif
 
 /* Memory API
  *
@@ -51,18 +96,18 @@
  *
  * Enable to simplify usage, disable to gain speed.
  */
+#ifndef PEDDLE_SIMPLE_MEMORY_API
 #define PEDDLE_SIMPLE_MEMORY_API true
+#endif
 
-/* Asynchronous read operations
+/* Program counter notification
  *
- * By default, when Peddle reads a value from memory, it invokes the read
- * function and immediately transfers the returned value to the proper location,
- * e.g., the instruction register or the data latch. In cases where the
- * surrounding environment cannot provide the correct value when the read
- * function is called, asynchronous reads can be enabled. In this case, Peddle
- * still calls the read function to inform the environment about the access but
- * discards the returned value. It is then the responsibility of the environment
- * to pass in the correct value by calling the concludeRead() function before
- * the next CPU cycle begins.
+ * When this option is enabled, the CPU calls didChangePC() whenever the
+ * program counter is loaded with a new value, i.e., for jumps, subroutine
+ * calls and returns, taken branches, interrupts, and the reset sequence.
+ *
+ * Enable to track the control flow, disable to gain speed.
  */
-#define PEDDLE_ASYNC_READS false
+#ifndef PEDDLE_NOTIFY_PC
+#define PEDDLE_NOTIFY_PC false
+#endif

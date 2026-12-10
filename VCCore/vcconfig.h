@@ -35,7 +35,7 @@ static constexpr int VER_BETA       = 0;
 // Snapshot version number
 static constexpr int SNP_MAJOR      = 6;
 static constexpr int SNP_MINOR      = 2;
-static constexpr int SNP_SUBMINOR   = 1;
+static constexpr int SNP_SUBMINOR   = 2;
 static constexpr int SNP_BETA       = 0;
 
 
@@ -44,6 +44,13 @@ static constexpr int SNP_BETA       = 0;
 //
 
 #define OVERRIDES { }
+
+
+//
+// Peddle settings (see PeddleConfig.h)
+//
+
+#define PEDDLE_NAMESPACE vc64::peddle
 
 
 //

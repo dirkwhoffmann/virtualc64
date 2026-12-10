@@ -11,7 +11,7 @@
 #include "SymbolTable.h"
 #include <cmath>
 
-namespace vc64::peddle {
+namespace PEDDLE_NAMESPACE {
 
 //
 // Wrapper structures controlling the output format

@@ -14,6 +14,7 @@
 
 #include "BasicTypes.h"
 #include "PeddleTypes.h"
+#include "PeddleDebuggerTypes.h"
 
 namespace vc64 {
 
@@ -30,26 +31,26 @@ inline constexpr int INTSRC_KBD = 0b00100000; //
 // Enumerations
 //
 
-using vc64::peddle::CPURevision;
+using vc64::peddle::CPUModel;
 
-struct CPURevisionEnum : utl::Reflectable<CPURevisionEnum, CPURevision> {
+struct CPUModelEnum : utl::Reflectable<CPUModelEnum, CPUModel> {
 
     static constexpr long minVal = 0;
-    static constexpr long maxVal = long(CPURevision::MOS_8502);
+    static constexpr long maxVal = long(CPUModel::MOS_8502);
 
-    static const char *_key(CPURevision value)
+    static const char *_key(CPUModel value)
     {
         switch (value) {
 
-            case CPURevision::MOS_6502: return "MOS_6502";
-            case CPURevision::MOS_6507: return "MOS_6507";
-            case CPURevision::MOS_6510: return "MOS_6510";
-            case CPURevision::MOS_8502: return "MOS_8502";
+            case CPUModel::MOS_6502: return "MOS_6502";
+            case CPUModel::MOS_6507: return "MOS_6507";
+            case CPUModel::MOS_6510: return "MOS_6510";
+            case CPUModel::MOS_8502: return "MOS_8502";
         }
         return "???";
     }
     
-    static const char *help(vc64::peddle::CPURevision value)
+    static const char *help(vc64::peddle::CPUModel value)
     {
         return "";
     }
@@ -159,7 +160,6 @@ typedef struct
 {
     u32 addr;                               ///< Observed address
     bool enabled;                           ///< The guard is enabled
-    isize hits;                             ///< Number of times the guard was hit
     isize ignore;                           ///< Number of hits that are ignored before the guard triggers
 }
 GuardInfo;

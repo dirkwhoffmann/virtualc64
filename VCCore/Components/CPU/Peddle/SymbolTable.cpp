@@ -15,7 +15,7 @@
 #include <cerrno>
 #include <cstdlib>
 
-namespace vc64::peddle {
+namespace PEDDLE_NAMESPACE {
 
 // Strips a pair of surrounding double quotes (if present)
 inline string_view unquote(string_view sv)

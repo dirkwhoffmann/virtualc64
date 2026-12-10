@@ -7,32 +7,37 @@
 
 #pragma once
 
-#include "BasicTypes.h"
+#include "PeddleTypes.h"
 
-namespace vc64::peddle {
+namespace PEDDLE_NAMESPACE {
 
-/// Base structure for a single breakpoint or watchpoint
+/** @brief A single breakpoint or watchpoint
+ *
+ * A guard observes a single memory address.
+ */
 struct Guard {
 
-    /// The observed address
-    u32 addr;
+    /// @brief The observed address
+    u32 addr = 0;
 
-    /// Disabled guards never trigger
-    bool enabled;
+    /// @brief Disabled guards never trigger
+    bool enabled = true;
 
-    /// Counts the number of hits
-    isize hits;
-
-    /// Ignore counter
-    isize ignore;
+    /// @brief The number of hits that are skipped before the guard triggers
+    isize ignore = 0;
 
 public:
 
-    /// Returns true if the guard hits
+    /** @brief Checks if the guard hits
+     *
+     * A guard hits if it is enabled and observes the accessed address. If an
+     * ignore counter is set, the hit is skipped and the counter is
+     * decremented instead.
+     *
+     * @param addr  The accessed address
+     * @return true if the guard triggers
+     */
     bool eval(u32 addr);
-
-    /// Replaces the address by another
-    void moveTo(u32 newAddr);
 };
 
 }

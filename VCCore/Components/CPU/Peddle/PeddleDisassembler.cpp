@@ -10,35 +10,138 @@
 #include <iostream>
 #include <iomanip>
 #include <fstream>
+#include <cstring>
+#include <vector>
 
 
-namespace vc64::peddle {
+namespace PEDDLE_NAMESPACE {
 
 Disassembler::Disassembler(Peddle& ref) : cpu(ref)
 {
 }
 
 void
+Disassembler::setStyle(const DasmStyle &value)
+{
+    auto validate = [&](DasmNumberFormat fmt) {
+
+        if (fmt.prefix == nullptr) {
+            throw std::runtime_error("prefix must not be NULL");
+        }
+        if (fmt.radix != 10 && fmt.radix != 16) {
+            throw std::runtime_error("radix must be 10 or 16");
+        }
+    };
+
+    validate(value.instr);
+    validate(value.data);
+
+    style = value;
+}
+
+void
 Disassembler::setNumberFormat(DasmNumberFormat instrFormat, DasmNumberFormat dataFormat)
 {
-    auto validPrefix = [&](DasmNumberFormat fmt) { return fmt.prefix != nullptr; };
-    auto validRadix = [&](DasmNumberFormat fmt) { return fmt.radix == 10 || fmt.radix == 16; };
+    auto newStyle = style;
 
-    if (!validPrefix(instrFormat) || !validPrefix(dataFormat)) {
-        throw std::runtime_error("prefix must not be NULL");
-    }
-    if (!validRadix(instrFormat) || !validRadix(dataFormat)) {
-        throw std::runtime_error("radix must be 10 or 16");
-    }
+    newStyle.instr = instrFormat;
+    newStyle.data = dataFormat;
 
-    style.instr = instrFormat;
-    style.data = dataFormat;
+    setStyle(newStyle);
 }
 
 void
 Disassembler::setIndentation(int value)
 {
     style.tab = value;
+}
+
+std::string
+Disassembler::format(const std::string &fmt, const RecordedInstruction &instr, const DasmStyle &style) const
+{
+    std::string result;
+
+    for (usize i = 0; i < fmt.size(); i++) {
+
+        if (fmt[i] != '%') { result += fmt[i]; continue; }
+
+        // Parse the optional width
+        isize tab = 0;
+        while (++i < fmt.size() && fmt[i] >= '0' && fmt[i] <= '9') {
+            tab = 10 * tab + (fmt[i] - '0');
+        }
+        if (i == fmt.size()) {
+            throw std::runtime_error("Incomplete directive in format string '" + fmt + "'");
+        }
+
+        // Allocate a buffer that is large enough for a single directive
+        isize labelLen = 0;
+        if (fmt[i] == 'l') {
+            if (auto label = cpu.symbolTable.symbols.seek(instr.pc); label) {
+                labelLen = (isize)label->name.length();
+            }
+        }
+        isize prefixLen = (isize)(strlen(style.instr.prefix) + strlen(style.data.prefix));
+        std::vector<char> buffer(usize(128 + tab + style.tab + labelLen + 4 * prefixLen));
+        char *dst = buffer.data();
+        isize len = 0;
+
+        switch (fmt[i]) {
+
+            case 'l': // Label
+
+                len = disassL(instr.pc, dst, tab, style);
+                break;
+
+            case 'p': // Program counter (instruction address)
+
+                len = disass16(instr.pc, dst, tab, style);
+                break;
+
+            case 'a': // Accumulator
+
+                len = disass8(instr.a, dst, tab, style);
+                break;
+
+            case 'x': // X register
+
+                len = disass8(instr.x, dst, tab, style);
+                break;
+
+            case 'y': // Y register
+
+                len = disass8(instr.y, dst, tab, style);
+                break;
+
+            case 's': // Stack pointer
+
+                len = disass8(instr.sp, dst, tab, style);
+                break;
+
+            case 'b': // Instruction bytes (1 - 3)
+
+                len = disassB(instr.byte1, instr.byte2, instr.byte3, dst, tab, style);
+                break;
+
+            case 'i': // Disassembled instruction
+
+                len = disassI(instr.pc, instr.byte1, instr.byte2, instr.byte3, dst, tab, style);
+                break;
+
+            case 'f': // Flags
+
+                len = disassF(instr.flags, dst, tab);
+                break;
+
+            default:
+                throw std::runtime_error(std::string("Invalid directive '%") + fmt[i] +
+                                         "' in format string '" + fmt + "'");
+        }
+
+        result.append(dst, usize(len));
+    }
+
+    return result;
 }
 
 isize
@@ -70,77 +173,8 @@ Disassembler::disass(char *dst, const char *fmt, const RecordedInstruction &inst
 isize
 Disassembler::disass(char *dst, const char *fmt, const RecordedInstruction &instr, const DasmStyle &style) const
 {
-    bool ctrl = false;
-    isize tab = 0;
-
-    for (char c = fmt[0]; c != 0; c = (++fmt)[0]) {
-
-        if (!ctrl) {
-
-            if (c == '%') { ctrl = true; tab = 0; } else *dst++ = c;
-            continue;
-        }
-
-        if (c >= '0' && c <= '9') {
-
-            tab = 10 * tab + (c - '0');
-            continue;
-        }
-
-        switch (c) {
-
-            case 'l': // Label
-
-                dst += disassL(instr.pc, dst, tab, style);
-                break;
-
-            case 'p': // Program counter (instruction address)
-
-                dst += disass16(instr.pc, dst, tab, style);
-                break;
-
-            case 'a': // Accumulator
-
-                dst += disass8(instr.a, dst, tab, style);
-                break;
-
-            case 'x': // X register
-
-                dst += disass8(instr.x, dst, tab, style);
-                break;
-
-            case 'y': // Y register
-
-                dst += disass8(instr.y, dst, tab, style);
-                break;
-
-            case 's': // Stack pointer
-
-                dst += disass8(instr.sp, dst, tab, style);
-                break;
-
-            case 'b': // Instruction bytes (1 - 3)
-
-                dst += disassB(instr.byte1, instr.byte2, instr.byte3, dst, tab, style);
-                break;
-
-            case 'i': // Disassembled instruction
-
-                dst += disassI(instr.pc, instr.byte1, instr.byte2, instr.byte3, dst, tab, style);
-                break;
-
-            case 'f': // Flags
-
-                dst += disassF(instr.flags, dst, tab);
-                break;
-
-            default:
-                fatalError;
-        }
-
-        ctrl = false;
-    }
-    *dst = 0;
+    auto result = format(fmt, instr, style);
+    std::memcpy(dst, result.c_str(), result.size() + 1);
 
     return cpu.getLengthOfInstruction(cpu.readDasm(instr.pc));
 }
@@ -505,5 +539,36 @@ Disassembler::disassembleRange(std::ostream &os, std::pair<u16, u16> range, isiz
     }
 }
 */
+
+//
+// Peddle (disassembler front end)
+//
+
+void
+Peddle::setDasmStyle(const DasmStyle &style)
+{
+    disassembler.setStyle(style);
+}
+
+std::string
+Peddle::disassemble(const std::string &fmt, u16 addr, int *len) const
+{
+    auto instr = RecordedInstruction {
+
+        .cycle = u64(clock),
+        .byte1 = readDasm(addr),
+        .byte2 = readDasm(U16_ADD(addr, 1)),
+        .byte3 = readDasm(U16_ADD(addr, 2)),
+        .pc = addr,
+        .sp = reg.sp,
+        .a = reg.a,
+        .x = reg.x,
+        .y = reg.y,
+        .flags = getP()
+    };
+
+    if (len) *len = int(getLengthOfInstruction(instr.byte1));
+    return disassembler.format(fmt, instr, disassembler.style);
+}
 
 }

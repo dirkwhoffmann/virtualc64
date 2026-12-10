@@ -176,7 +176,7 @@ C64::_dump(Category category, std::ostream &os) const
         os << "\n";
         dump(Category::Current, os);
         os << "\n";
-        cpu.disassembler.disassembleRange(os, cpu.getPC0(), 8);
+        cpu.debugger.disassembleRange(os, cpu.getPC0(), 8);
     }
 }
 

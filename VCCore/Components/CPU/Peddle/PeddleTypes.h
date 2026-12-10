@@ -7,10 +7,32 @@
 
 #pragma once
 
-#include "BasicTypes.h"
-#include "PeddleDebuggerTypes.h"
+#include "PeddleConfig.h"
+#include <stdint.h>
+#include <cstdbool>
+#include <string>
+#include <cstring>
 
-namespace vc64::peddle {
+namespace PEDDLE_NAMESPACE {
+
+//
+// Integers
+//
+
+// Signed integers
+typedef signed char        i8;
+typedef signed short       i16;
+typedef signed int         i32;
+typedef signed long long   i64;
+typedef signed long        isize;
+
+// Unsigned integers
+typedef unsigned char      u8;
+typedef unsigned short     u16;
+typedef unsigned int       u32;
+typedef unsigned long long u64;
+typedef unsigned long      usize;
+
 
 //
 // Constants
@@ -49,13 +71,23 @@ static constexpr int CPU_CHECK_CP           = (1 << 3);
 // Enumerations
 //
 
-/// CPU revision
-enum class CPURevision
+/// CPU model
+enum class CPUModel
 {
     MOS_6502,       ///< PET 2001, VC 20, Atari 800, Apple I/II, BBC Micro
     MOS_6507,       ///< Atari 2600
     MOS_6510,       ///< C64
     MOS_8502        ///< C128
+};
+
+/// Former name of CPUModel (deprecated)
+using CPURevision = CPUModel;
+
+/// Interrupt source
+enum class IntSource
+{
+    IRQ,            ///< Interrupt request (IRQ line)
+    NMI             ///< Non-maskable interrupt (NMI line)
 };
 
 enum class AddrMode : long
@@ -367,14 +399,14 @@ enum MicroInstruction {
     SRE_ind_x, SRE_ind_x_2, SRE_ind_x_3, SRE_ind_x_4, SRE_ind_x_5, SRE_ind_x_6, SRE_ind_x_7,
     SRE_ind_y, SRE_ind_y_2, SRE_ind_y_3, SRE_ind_y_4, SRE_ind_y_5, SRE_ind_y_6, SRE_ind_y_7,
 
-    TAS_abs_y, TAS_abs_y_2, TAS_abs_y_3, TAS_abs_y_4
+    TAS_abs_y, TAS_abs_y_2, TAS_abs_y_3, TAS_abs_y_4,
+
+    // Reset sequence (appended to keep the values of the other entries)
+    res_1, res_2, res_3, res_4, res_5, res_6, res_7,
+
+    // JAM halt (only used if PEDDLE_EMULATE_JAM is enabled)
+    JAM_3, JAM_4, JAM_5, res_nmi_6, res_nmi_7
 };
-
-namespace Async {
-
-enum ReadTarget { IDLE, IR, ADL, ADH, IDL, D, PCL, PCH, P, A };
-
-}
 
 
 //
@@ -440,6 +472,14 @@ typedef struct
     u8 flags;
 }
 RecordedInstruction;
+
+/// @brief Instruction metadata (see Peddle::getInstrInfo())
+struct InstrInfo
+{
+    const char *mnemonic;   ///< Mnemonic, e.g., "LDA"
+    AddrMode mode;          ///< Addressing mode
+    isize length;           ///< Length of the instruction in bytes
+};
 
 typedef struct
 {

@@ -8,11 +8,19 @@
 #pragma once
 
 #include "PeddleTypes.h"
+#include <string>
+#include <string_view>
+#include <optional>
+#include <filesystem>
 #include <unordered_map>
 
-using std::unordered_map;
+namespace PEDDLE_NAMESPACE {
 
-namespace vc64::peddle {
+using std::unordered_map;
+using std::string;
+using std::string_view;
+using std::optional;
+namespace fs = std::filesystem;
 
 struct FileEntry {
 

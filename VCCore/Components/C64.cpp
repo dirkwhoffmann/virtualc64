@@ -314,14 +314,16 @@ C64::_didReset(bool hard)
      * interconnected components. In particular, we need to
      *
      *   (1) update the bank map, as it depends on the expansion port lines.
-     *   (2) rectify the program counter, as it depends on the memory contents,
+     *   (2) rectify the program counter after a soft reset, as it depends on
+     *       the memory contents. After a hard reset, the CPU runs the reset
+     *       sequence, which reads the reset vector by itself.
      */
 
     // (1)
     expansionport.resetCartConfig();
 
     // (2)
-    cpu.reg.pc = cpu.reg.pc0 = mem.resetVector();
+    if (!hard) cpu.reg.pc = cpu.reg.pc0 = mem.resetVector();
 
     // Inform the GUI
     msgQueue.put(Msg::RESET);
@@ -1065,8 +1067,8 @@ C64::computeFrame(bool headless)
 {
     setHeadless(headless);
 
-    cpu.debugger.watchpointPC = -1;
-    cpu.debugger.breakpointPC = -1;
+    cpu.watchpointPC = -1;
+    cpu.breakpointPC = -1;
 
     // Dispatch
     switch ((drive8.isPoweredOn() && drive8.mem.hasRom() ? 4 : 0) |
@@ -1158,7 +1160,7 @@ alwaysinline void C64::executeCycle()
     // Second clock phase (o2 high)
     //
 
-    cpu.execute<CPURevision::MOS_6510>();
+    cpu.executeMicroInstruction<CPUModel::MOS_6510>();
     if constexpr (enable8) { if (drive8.needsEmulation) drive8.execute(durationOfOneCycle); }
     if constexpr (enable9) { if (drive9.needsEmulation) drive9.execute(durationOfOneCycle); }
     if constexpr (execExp) { expansionport.execute(); }
@@ -1172,14 +1174,14 @@ C64::processFlags()
     if (flags & RL::BREAKPOINT) {
 
         clearFlag(RL::BREAKPOINT);
-        msgQueue.put(Msg::BREAKPOINT_REACHED, CpuMsg {u16(cpu.debugger.breakpointPC)});
+        msgQueue.put(Msg::BREAKPOINT_REACHED, CpuMsg {u16(cpu.breakpointPC)});
         interrupt = true;
     }
 
     if (flags & RL::WATCHPOINT) {
 
         clearFlag(RL::WATCHPOINT);
-        msgQueue.put(Msg::WATCHPOINT_REACHED, CpuMsg {u16(cpu.debugger.watchpointPC)});
+        msgQueue.put(Msg::WATCHPOINT_REACHED, CpuMsg {u16(cpu.watchpointPC)});
         interrupt = true;
     }
 
