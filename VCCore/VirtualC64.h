@@ -1877,10 +1877,9 @@ public:
     /** @brief  Loads a virtual machine
      *
      *  Opens the RVM, which becomes the machine's RVM, then loads its
-     *  workspace and runs its startup script. If a snapshot is given, it is
-     *  restored instead of running the startup script. The GUI is told with
-     *  an RVM_CHANGED message. Nothing changes if the RVM cannot be opened
-     *  or has no such snapshot.
+     *  workspace. If a snapshot is given, it is restored afterwards. The GUI
+     *  is told with an RVM_CHANGED message. Nothing changes if the RVM cannot
+     *  be opened or has no such snapshot.
      *
      *  @param  path        Path of the RVM
      *  @param  snapshot    UUID of a snapshot to restore (optional)

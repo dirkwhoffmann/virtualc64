@@ -920,6 +920,7 @@
 		504C42DA24AF29AB00E69CAE /* CRTFile.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = CRTFile.cpp; sourceTree = "<group>"; };
 		504C42DB24AF29AB00E69CAE /* TAPFile.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = TAPFile.cpp; sourceTree = "<group>"; };
 		504C42DD24AF29AB00E69CAE /* Snapshot.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Snapshot.h; sourceTree = "<group>"; };
+		50C64CA12F00A1B200E69CAE /* ProgramCartridge.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ProgramCartridge.h; sourceTree = "<group>"; };
 		504C42DE24AF29AB00E69CAE /* PRGFile.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = PRGFile.h; sourceTree = "<group>"; };
 		504C42DF24AF29AB00E69CAE /* T64File.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = T64File.h; sourceTree = "<group>"; };
 		504C42E124AF29AB00E69CAE /* Memory.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Memory.cpp; sourceTree = "<group>"; };
@@ -2100,6 +2101,7 @@
 				504C42DB24AF29AB00E69CAE /* TAPFile.cpp */,
 				504C42D324AF29AB00E69CAE /* CRTFile.h */,
 				504C42DA24AF29AB00E69CAE /* CRTFile.cpp */,
+				50C64CA12F00A1B200E69CAE /* ProgramCartridge.h */,
 				50E2D9AB25991E4B009A986B /* AnyCollection.h */,
 				50E2D9AA25991E4B009A986B /* AnyCollection.cpp */,
 				504C42DF24AF29AB00E69CAE /* T64File.h */,

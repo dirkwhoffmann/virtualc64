@@ -1709,19 +1709,12 @@ C64::loadVm(const fs::path &path, const utl::UUID &snapshot)
         throw utl::Error(0, "The requested snapshot could not be found.");
     }
 
-    /* A restored snapshot replaces the startup script. The script has done
-     * its work on the machine the snapshot was taken of.
-     */
-    std::stringstream epilogue;
-
-    if (snapshot) {
-        epilogue << "vm restore " << snapshot.toString() << "\n";
-    } else if (!manifest.startup.empty()) {
-        Script(workspace / manifest.startup).writeToStream(epilogue);
-    }
+    // Restore the snapshot after the workspace has been loaded
+    string epilogue;
+    if (snapshot) epilogue = "vm restore " + snapshot.toString() + "\n";
 
     adoptRVM(std::move(newRVM), "load");
-    loadWorkspace(workspace, epilogue.str());
+    loadWorkspace(workspace, epilogue);
 }
 
 void

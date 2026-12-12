@@ -322,9 +322,7 @@ class MyDocument: NSDocument {
         if let url = rvm?.url { try loadRVM(url: url) }
     }
 
-    /* Loads an RVM, which becomes the machine's RVM. The core runs the
-     * RVM's startup script after the workspace script.
-     */
+    // Loads an RVM, which becomes the machine's RVM
     private func loadRVM(url: URL) throws {
 
         loadingRVM = true

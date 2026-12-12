@@ -771,7 +771,6 @@ NSString *EventSlotName(EventSlot slot);
 
 @property (readonly) NSURL *url;
 @property (readonly) NSURL *workspaceUrl;
-@property (readonly) NSURL *startupUrl;
 @property (readonly) NSURL *screenshotUrl;
 @property (readonly) NSString *name;
 @property (readonly) BOOL isC64;

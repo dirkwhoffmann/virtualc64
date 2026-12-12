@@ -1478,15 +1478,6 @@ static NSString *padded(const string &dump, NSInteger pads)
     return [NSURL fileURLWithPath:@(path.c_str())];
 }
 
-- (NSURL *)startupUrl
-{
-    auto &startup = [self info]->manifest.startup;
-    if (startup.empty()) return nil;
-
-    auto path = [self info]->path / retro::vault::RVMFile::workspaceDir / startup;
-    return [NSURL fileURLWithPath:@(path.c_str())];
-}
-
 - (NSString *)name
 {
     return @([self info]->manifest.name.c_str());

@@ -91,7 +91,6 @@ struct Manifest {
 
     // Attachments
     fs::path screenshot {};
-    fs::path startup {};
 
     /* Snapshots, newest first (SnapshotPool::insert keeps that order).
      *

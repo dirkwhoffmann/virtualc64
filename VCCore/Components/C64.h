@@ -717,10 +717,9 @@ public:
     // Returns the RVM the machine is stored in, or nullptr
     const retro::vault::RVMFile *getRVM() const { return rvm.get(); }
 
-    /* Opens an RVM and makes it the machine's RVM. Then loads its workspace
-     * and runs its startup script. If a snapshot is given, it is restored
-     * instead of running the startup script. Nothing changes if the RVM
-     * cannot be opened or has no such snapshot.
+    /* Opens an RVM and makes it the machine's RVM. Then loads its workspace.
+     * If a snapshot is given, it is restored afterwards. Nothing changes if
+     * the RVM cannot be opened or has no such snapshot.
      */
     void loadVm(const fs::path &path, const utl::UUID &snapshot = {});
 

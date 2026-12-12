@@ -437,13 +437,6 @@ namespace retro::vault {
             manifest.screenshot.clear();
         }
 
-        // Check for a missing startup script
-        if (!manifest.startup.empty() && !present(workspace, manifest.startup)) {
-
-            logmsg(LOG_WARN, "Dropping missing startup script '%s'.\n", manifest.startup.string().c_str());
-            manifest.startup.clear();
-        }
-
         // Remove screenshots with a missing file
         std::erase_if(manifest.screenshots, [&](const ScreenshotInfo &info) {
 

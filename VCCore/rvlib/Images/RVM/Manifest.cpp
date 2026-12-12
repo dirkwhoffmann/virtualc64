@@ -95,7 +95,6 @@ Manifest::dump(std::ostream &os) const
     os << "  created          : " << created << "\n";
     os << "  modified         : " << modified << "\n";
     os << "  screenshot       : " << (screenshot.empty() ? "<none>" : screenshot.string()) << "\n";
-    os << "  startup          : " << (startup.empty() ? "<none>" : startup.string()) << "\n";
     os << "  readOnly         : " << (readOnly ? "true" : "false") << "\n";
     os << "  meta             : ";
 
@@ -258,7 +257,6 @@ Manifest::load(std::istream &stream)
         generation  = parse<isize>(data, "generation", 0);
         created     = data["created"].get<time_t>();
         screenshot  = parse<string>(data, "screenshot", "");
-        startup     = parse<string>(data, "startup", "");
         readOnly    = parse<bool>(data, "readOnly", false);
 
         /* The presence of the object is what marks this as a showcase, so it
@@ -378,7 +376,6 @@ Manifest::save(fs::path path) const
     data["generation"] = generation;
 
     if (!screenshot.empty()) data["screenshot"] = screenshot.string();
-    if (!startup.empty()) data["startup"] = startup.string();
     if (readOnly) data["readOnly"] = true;
 
     // Written whenever it exists, even with both members blank: it is the
