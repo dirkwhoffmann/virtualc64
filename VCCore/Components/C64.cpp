@@ -1151,7 +1151,7 @@ alwaysinline void C64::executeCycle()
     // Second clock phase (o2 high)
     //
 
-    cpu.executeMicroInstruction<CPUModel::MOS_6510>();
+    cpu.phi2<CPUModel::MOS_6510>();
     if constexpr (enable8) { if (drive8.needsEmulation) drive8.execute(durationOfOneCycle); }
     if constexpr (enable9) { if (drive9.needsEmulation) drive9.execute(durationOfOneCycle); }
     if constexpr (execExp) { expansionport.execute(); }
@@ -1720,7 +1720,7 @@ C64::loadVm(const fs::path &path, const utl::UUID &snapshot)
         Script(workspace / manifest.startup).writeToStream(epilogue);
     }
 
-    adoptRVM(std::move(newRVM));
+    adoptRVM(std::move(newRVM), "load");
     loadWorkspace(workspace, epilogue.str());
 }
 
@@ -1782,16 +1782,19 @@ C64::saveVmAs(const fs::path &path)
     }
 
     // The new RVM is complete and becomes the machine's RVM
-    adoptRVM(std::move(newRVM));
+    adoptRVM(std::move(newRVM), "saveAs");
 
     // Inform the GUI
     msgQueue.put(Msg::HIBERNATED);
 }
 
 void
-C64::adoptRVM(std::unique_ptr<retro::vault::RVMFile> newRVM)
+C64::adoptRVM(std::unique_ptr<retro::vault::RVMFile> newRVM, const string &reason)
 {
     rvm = std::move(newRVM);
+
+    // Inform the Hub
+    remoteManager.rpcServer.reportRVMSwitch(rvm->root(), rvm->getManifest().uuid.toString(), reason);
 
     // Inform the GUI
     msgQueue.put(Msg::RVM_CHANGED);
@@ -2082,12 +2085,15 @@ C64::updateSnapshot(retro::vault::RVMFile &rvm, Compressor compressor)
 
     SnapshotInfo info {};
     info.version    = snapshotVersion();
-    info.uuid       = utl::UUID::v4();
     info.platform   = Platform::C64;
     info.created    = time(nullptr);
     info.modified   = info.created;
-    info.screenshot = fs::path(info.uuid.toString() + ".png");
-    info.binary     = fs::path(info.uuid.toString() + ".vcsnap");
+
+    // Give the files a unique name
+    const auto name = utl::UUID::v4().toString();
+    info.screenshot = fs::path(name + ".png");
+    info.binary     = fs::path(name + ".vcsnap");
+    info.uuid       = rvm.snapshotUUID(info.binary);
 
     // Take the screenshot and the snapshot, both of the same moment
     videoPort.saveTexture(folder / info.screenshot, 104, 487, 16, vic.pal() ? 299 : 249);

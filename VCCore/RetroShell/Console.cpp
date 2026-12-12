@@ -1828,6 +1828,17 @@ Console::initCommanderCommands(RSCommand &root)
             }
     });
 
+    root.add({
+
+        .tokens = { cmd, "save", "crt" },
+        .chelp  = { "Saves the program in memory as a cartridge" },
+        .args   = { { .name = { "path", "File path" } } },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            mem.debugger.saveCRT(host.makeAbsolute(args.at("path")));
+        }
+    });
+
 
     //
     // Components (CPU)

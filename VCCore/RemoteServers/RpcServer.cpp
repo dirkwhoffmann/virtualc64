@@ -235,6 +235,23 @@ RpcServer::reportRVMChange(const string &kind, const string &uuid)
 }
 
 void
+RpcServer::reportRVMSwitch(const fs::path &path, const string &uuid, const string &reason)
+{
+    std::error_code ec;
+    auto absolute = fs::absolute(path, ec);
+
+    // JSON strings are UTF-8 on all platforms
+    auto utf8 = (ec ? path : absolute).u8string();
+
+    notify("rvmSwitched", {
+
+        {"path", string(utf8.begin(), utf8.end())},
+        {"uuid", uuid},
+        {"reason", reason}
+    });
+}
+
+void
 RpcServer::notify(const string &method, const json &params)
 {
     json packet = { {"jsonrpc", "2.0"}, {"method", method} };

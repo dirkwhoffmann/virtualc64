@@ -103,7 +103,6 @@ namespace retro::vault {
         utl::setPackageBit(this->path);
 
         // Prepare the manifest
-        manifest.uuid = utl::UUID::v4();
         manifest.created = std::time(nullptr);
         manifest.modified = manifest.created;
 
@@ -166,9 +165,6 @@ namespace retro::vault {
         // Update the manifest
         manifest.load(root() / Manifest::fileName);
 
-        // Assign a new UUID to distinguish the clone from the source
-        manifest.uuid = utl::UUID::v4();
-
         // Drop any metadata and make the clone writable
         manifest.meta.reset();
         manifest.readOnly = false;
@@ -192,6 +188,9 @@ namespace retro::vault {
         // Make sure that a consistent machine is written
         tidyUp();
 
+        // Assign UUIDs to new entries
+        assignUUIDs();
+
         // Update the modification date and the generation counter
         manifest.modified = time(nullptr);
         manifest.generation++;
@@ -210,6 +209,51 @@ namespace retro::vault {
 
         if (!fs::exists(file)) throw ImageError(ImageError::VM_NO_MANIFEST);
         manifest = Manifest(file);
+        assignUUIDs();
+    }
+
+    void
+    RVMFile::assignUUIDs()
+    {
+        manifest.uuid = deriveUUID();
+        for (auto &info : manifest.snapshots.get()) info.uuid = snapshotUUID(info.binary);
+        for (auto &info : manifest.screenshots) info.uuid = screenshotUUID(info.file);
+    }
+
+    utl::UUID
+    RVMFile::snapshotUUID(const fs::path &binary) const
+    {
+        return deriveUUID(fs::path(snapshotDir) / binary);
+    }
+
+    utl::UUID
+    RVMFile::screenshotUUID(const fs::path &file) const
+    {
+        return deriveUUID(fs::path(screenshotDir) / file);
+    }
+
+    utl::UUID
+    RVMFile::deriveUUID(const fs::path &file) const
+    {
+        // The same RVM can be opened by different paths (e.g., symbolic links)
+        std::error_code ec;
+        auto base = fs::canonical(root(), ec);
+        if (ec) base = fs::absolute(root(), ec).lexically_normal();
+
+        const auto name = (file.empty() ? base : base / file).generic_u8string();
+        const auto eman = std::u8string(name.rbegin(), name.rend());
+
+        // Hash the name in both directions to get two independent halves
+        utl::UUID uuid {
+            Hashable::fnv64((const u8 *)name.data(), isize(name.size())),
+            Hashable::fnv64((const u8 *)eman.data(), isize(eman.size()))
+        };
+
+        // Mark as version 8 (custom) with the standard variant
+        uuid.high = (uuid.high & 0xFFFFFFFFFFFF0FFFULL) | 0x0000000000008000ULL;
+        uuid.low  = (uuid.low  & 0x3FFFFFFFFFFFFFFFULL) | 0x8000000000000000ULL;
+
+        return uuid;
     }
 
     bool
@@ -269,7 +313,7 @@ namespace retro::vault {
 
         // List it in the manifest
         ScreenshotInfo info {
-            .uuid = utl::UUID::v4(),
+            .uuid = screenshotUUID(file),
             .name = "",
             .created = now,
             .modified = now,
@@ -315,9 +359,9 @@ namespace retro::vault {
         for (const auto &info : list) {
 
             fs::copy_file(source.screenshotPath(info), to / info.file, fs::copy_options::overwrite_existing);
-            // Replace an entry describing the same screenshot or the same file
+            // Replace an entry describing the same file
             std::erase_if(manifest.screenshots, [&](const ScreenshotInfo &other) {
-                return other.uuid == info.uuid || other.file == info.file;
+                return other.file == info.file;
             });
             manifest.appendScreenshot(info);
         }
@@ -342,6 +386,8 @@ namespace retro::vault {
             if (!info.screenshot.empty()) {
                 fs::copy_file(from / info.screenshot, to / info.screenshot, fs::copy_options::overwrite_existing);
             }
+
+            // The files keep their names, which the manifest refers to
             manifest.appendSnapshot(info);
         }
         persist();
@@ -436,7 +482,7 @@ namespace retro::vault {
 
                 logmsg(LOG_INFO, "Adding unlisted screenshot '%s'.\n", file.string().c_str());
                 manifest.appendScreenshot({
-                    .uuid = utl::UUID::v4(),
+                    .uuid = screenshotUUID(file),
                     .name = "",
                     .created = created,
                     .modified = created,

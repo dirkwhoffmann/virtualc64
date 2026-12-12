@@ -134,7 +134,7 @@ doNmi |= (edgeDetector.delayed() != 0);
  * current cycle (edgeDetector.delayed()). An edge that is detected in the
  * current cycle is handled as if it occurred between this cycle and the next.
  * This matters for applications that change the NMI line in the first clock
- * phase of a cycle (see executeCycle(F)). For applications that change the
+ * phase of a cycle (see phi1()). For applications that change the
  * line between two cycles, current() and delayed() agree.
  *
  * CLEAR_NMI clears a detected NMI edge. An edge that is detected in the
@@ -402,21 +402,22 @@ Peddle::executeCycle()
 template <CPUModel C> void
 Peddle::executeCycle()
 {
-    // Advance the clock (the microcode sees the number of the current cycle)
+    // Advance the clock (both phases see the number of the current cycle)
     clock++;
 
-    executeMicroInstruction<C>();
+    phi1();
+    phi2<C>();
 }
 
 void
-Peddle::executeMicroInstruction()
+Peddle::phi2()
 {
     switch (cpuModel) {
 
-        case CPUModel::MOS_6502: executeMicroInstruction<CPUModel::MOS_6502>(); break;
-        case CPUModel::MOS_6507: executeMicroInstruction<CPUModel::MOS_6507>(); break;
-        case CPUModel::MOS_6510: executeMicroInstruction<CPUModel::MOS_6510>(); break;
-        case CPUModel::MOS_8502: executeMicroInstruction<CPUModel::MOS_8502>(); break;
+        case CPUModel::MOS_6502: phi2<CPUModel::MOS_6502>(); break;
+        case CPUModel::MOS_6507: phi2<CPUModel::MOS_6507>(); break;
+        case CPUModel::MOS_6510: phi2<CPUModel::MOS_6510>(); break;
+        case CPUModel::MOS_8502: phi2<CPUModel::MOS_8502>(); break;
 
         default:
             fatalError;
@@ -424,7 +425,7 @@ Peddle::executeMicroInstruction()
 }
 
 template <CPUModel C> void
-Peddle::executeMicroInstruction()
+Peddle::phi2()
 {
     switch (next) {
             
@@ -658,7 +659,13 @@ Peddle::executeMicroInstruction()
             // Adressing mode: Immediate (shared behavior)
             //
 
-        case BRK: case RTI: case RTS:
+        case BRK:
+
+            willInterrupt(IntSource::BRK);
+            IDLE_READ_IMMEDIATE
+            CONTINUE
+
+        case RTI: case RTS:
             
             IDLE_READ_IMMEDIATE
             CONTINUE
@@ -1302,13 +1309,9 @@ Peddle::executeMicroInstruction()
             doNmi = false; // Only the level detector is polled here. This is
             // the reason why only IRQs can be triggered right
             // after a BRK command, but not NMIs.
+            didJumpToVector(0xFFFE, reg.pc);
             NOTIFY_PC
             DONE
-            
-        case BRK_nmi_4: // Unused (kept to preserve the enum values)
-            
-            PUSH_P
-            CONTINUE
             
         case BRK_nmi_5:
             
@@ -1323,6 +1326,7 @@ Peddle::executeMicroInstruction()
             SET_PCH(reg.d);
             CLEAR_NMI
             POLL_INT
+            didJumpToVector(0xFFFA, reg.pc);
             NOTIFY_PC
             DONE
 

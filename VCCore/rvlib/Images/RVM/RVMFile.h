@@ -162,6 +162,12 @@ class RVMFile : public AnyImage {
     // Loads the manifest from the file tree
     void readManifest();
 
+    /* Returns the UUID of a snapshot or a screenshot. It is derived from the
+     * location of the RVM and the name of the file.
+     */
+    utl::UUID snapshotUUID(const fs::path &binary) const;
+    utl::UUID screenshotUUID(const fs::path &file) const;
+
     // True if another process has updated the manifest in the file tree
     bool isOutdated() const;
 
@@ -186,7 +192,7 @@ class RVMFile : public AnyImage {
     // Deletes a screenshot file and removes it from the manifest
     void removeScreenshot(utl::UUID uuid);
 
-    // Copies the screenshots of another RVM into this one (UUIDs are kept)
+    // Copies the screenshots of another RVM into this one
     void copyScreenshots(const RVMFile &source);
 
 
@@ -196,10 +202,17 @@ class RVMFile : public AnyImage {
 
   public:
 
-    // Copies the snapshots of another RVM into this one (UUIDs are kept)
+    // Copies the snapshots of another RVM into this one
     void copySnapshots(const RVMFile &source);
 
 private:
+
+    /* Derives the UUIDs of the machine, the snapshots, and the screenshots.
+     * The same file always gets the same UUID, no matter how often or in which
+     * process the RVM is opened. Moving an RVM changes all of them.
+     */
+    void assignUUIDs();
+    utl::UUID deriveUUID(const fs::path &file = {}) const;
 
     // Reconciles the manifest with the contents of the root folder
     void tidyUp();

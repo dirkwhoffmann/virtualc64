@@ -70,10 +70,6 @@ ImageError::ImageError(long code, const string &s) : utl::Error(code)
                     "The virtual machine is corrupted: " + s);
             break;
 
-        case VM_SAME_UUID:
-            set_msg("A virtual machine with the same UUID is already present.");
-            break;
-
         case VM_READ_ONLY:
             set_msg("The virtual machine is write-protected.");
             break;

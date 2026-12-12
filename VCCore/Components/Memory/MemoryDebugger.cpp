@@ -12,6 +12,8 @@
 
 #include "vcconfig.h"
 #include "MemoryDebugger.h"
+#include "CRTFile.h"
+#include "MediaError.h"
 #include "C64.h"
 #include "utl/abilities/Dumpable.h"
 
@@ -251,6 +253,22 @@ MemoryDebugger::save(fs::path &path, u16 addr, isize count)
     if (!stream.is_open()) throw IOError(IOError::FILE_CANT_CREATE, path);
 
     save(stream, addr, count);
+}
+
+void
+MemoryDebugger::saveCRT(const fs::path &path)
+{
+    // The program begins at the standard address and ends at VARTAB
+    const isize start = 0x0801;
+    const isize end = LO_HI(mem.ram[0x2D], mem.ram[0x2E]);
+
+    // Without a program, BASIC has zeroed out the first line pointer
+    if (end <= start + 2 || (!mem.ram[start] && !mem.ram[start + 1])) {
+        throw MediaError(MediaError::CRT_NO_PROGRAM);
+    }
+
+    auto name = path.stem().string();
+    CRTFile::makeWithProgram(mem.ram + start, end - start, u16(start), name)->writeToFile(path);
 }
 
 void

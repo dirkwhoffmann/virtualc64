@@ -57,7 +57,13 @@ MediaError::MediaError(long code, const string &s) : Error(code)
             break;
 
         case CRT_CORRUPTED_PACKET:
-            set_msg("Corrputed packet detected.");
+            set_msg("Corrupted packet detected.");
+            break;
+
+        case CRT_NO_PROGRAM:
+            set_msg("There is no program in memory that can be converted to a cartridge."
+                    " It must start at $0801 and end below $A000.");
+            break;
 
         default:
             set_msg(string("MediaError ") + std::to_string(code) + " (" + errstr() + ").");

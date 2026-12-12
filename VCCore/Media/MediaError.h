@@ -38,6 +38,7 @@ struct MediaError : public utl::Error {
     static constexpr long CRT_UNSUPPORTED       = 22;  ///< Unsupported cartridge type
     static constexpr long CRT_TOO_MANY_PACKETS  = 23;  ///< CRT file contains too many Rom packets
     static constexpr long CRT_CORRUPTED_PACKET  = 24;  ///< CRT file contains a corrupted Rom package
+    static constexpr long CRT_NO_PROGRAM        = 25;  ///< Memory contains no program to create a cartridge from
 
     
     /// Returns the name of the error code
@@ -58,6 +59,7 @@ struct MediaError : public utl::Error {
             case CRT_UNSUPPORTED:             return "CRT_UNSUPPORTED";
             case CRT_TOO_MANY_PACKETS:        return "CRT_TOO_MANY_PACKETS";
             case CRT_CORRUPTED_PACKET:        return "CRT_CORRUPTED_PACKET";
+            case CRT_NO_PROGRAM:              return "CRT_NO_PROGRAM";
         }
         return "???";
     }

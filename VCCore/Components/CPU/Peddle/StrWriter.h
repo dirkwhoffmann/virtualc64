@@ -69,7 +69,7 @@ public:
     isize length() { return isize(ptr - base); }
     void fill(isize tab) { while (ptr < base + tab) *ptr++ = ' '; }
 
-    optional<string_view> resolveSymbol(u16 addr) {
+    optional<string> resolveSymbol(u16 addr) {
 
         if (symTable) {
             if (auto symbol = symTable->symbols.seek(addr); symbol) {

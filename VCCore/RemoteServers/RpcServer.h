@@ -96,6 +96,11 @@ public:
      */
     void reportRVMChange(const string &kind, const string &uuid = "");
 
+    /* Reports that the machine is stored in another RVM now ("rvmSwitched").
+     * 'reason' is "load" or "saveAs". The path is absolute.
+     */
+    void reportRVMSwitch(const fs::path &path, const string &uuid, const string &reason);
+
 private:
 
     void notify(const string &method, const nlohmann::json &params);

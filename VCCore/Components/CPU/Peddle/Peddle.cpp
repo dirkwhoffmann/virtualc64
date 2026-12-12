@@ -225,6 +225,19 @@ Peddle::setPWithoutB(u8 p)
 #include "PeddleExec_cpp.h"
 #include "PeddleMemory_cpp.h"
 
+// Instantiate the public model-specific execution functions for all models
+#define PEDDLE_INSTANTIATE(C) \
+template void Peddle::executeCycle<C>(); \
+template void Peddle::phi2<C>(); \
+template i64 Peddle::execute<C>();
+
+PEDDLE_INSTANTIATE(CPUModel::MOS_6502)
+PEDDLE_INSTANTIATE(CPUModel::MOS_6507)
+PEDDLE_INSTANTIATE(CPUModel::MOS_6510)
+PEDDLE_INSTANTIATE(CPUModel::MOS_8502)
+
+#undef PEDDLE_INSTANTIATE
+
 void
 Peddle::copyState(const Peddle &other)
 {

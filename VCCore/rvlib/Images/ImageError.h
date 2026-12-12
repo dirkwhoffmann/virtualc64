@@ -39,7 +39,6 @@ struct ImageError : public utl::Error {
     static constexpr long VM_RUNNING           = 104;
     static constexpr long VM_NO_MANIFEST       = 105;
     static constexpr long VM_CORRUPTED         = 106;
-    static constexpr long VM_SAME_UUID         = 107;
     static constexpr long VM_READ_ONLY         = 108;
     static constexpr long NO_CORE              = 109;
     static constexpr long NO_RVM           = 110;
@@ -70,7 +69,6 @@ struct ImageError : public utl::Error {
             case VM_RUNNING:                  return "VM_RUNNING";
             case VM_NO_MANIFEST:              return "VM_NO_MANIFEST";
             case VM_CORRUPTED:                return "VM_CORRUPTED";
-            case VM_SAME_UUID:                return "VM_SAME_UUID";
             case VM_READ_ONLY:                return "VM_READ_ONLY";
             case NO_CORE:                     return "NO_CORE";
             case NO_RVM:                  return "NO_RVM";

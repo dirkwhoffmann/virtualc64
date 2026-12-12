@@ -211,7 +211,6 @@ Manifest::load(std::istream &stream)
 
         SnapshotInfo snapshot {};
         snapshot.version    = parse<string>(item, "version");
-        snapshot.uuid       = parse<string>(item, "uuid");
         snapshot.name       = parse<string>(item, "name", "");
         snapshot.platform   = parse<Platform, PlatformEnum>(item, "platform");
         snapshot.created    = parse<time_t>(item, "created");
@@ -225,7 +224,6 @@ Manifest::load(std::istream &stream)
     auto parseScreenshot = [&](const json &item) -> ScreenshotInfo {
 
         ScreenshotInfo screenshot {};
-        screenshot.uuid     = parse<string>(item, "uuid");
         screenshot.name     = parse<string>(item, "name", "");
         screenshot.created  = parse<time_t>(item, "created");
         screenshot.modified = parse<time_t>(item, "modified", screenshot.created);
@@ -252,7 +250,6 @@ Manifest::load(std::istream &stream)
             throw utl::IOError(utl::IOError::JSON_ERROR, "Not an RVM manifest.");
         }
 
-        uuid        = parse<string>(data, "uuid");
         version     = parse<string>(data, "version");
         platform    = parse<Platform, PlatformEnum>(data, "platform", Platform::C64);
         name        = parse<string>(data, "name", "Virtual Machine");
@@ -295,15 +292,11 @@ Manifest::load(std::istream &stream)
                 }
 
                 if (snapshot.binary.empty()) {
-                    printf("Skipping snapshot %s: no binary.\n", snapshot.uuid.toString().c_str());
+                    printf("Skipping snapshot: no binary.\n");
                     continue;
                 }
-                if (snapshot.uuid.isZero()) {
-                    printf("Skipping snapshot: nil uuid.\n");
-                    continue;
-                }
-                if (lookupSnapshot(snapshot.uuid)) {
-                    printf("Skipping snapshot %s: duplicate uuid.\n", snapshot.uuid.toString().c_str());
+                if (std::ranges::find(snapshots.get(), snapshot.binary, &SnapshotInfo::binary) != snapshots.get().end()) {
+                    printf("Skipping snapshot %s: duplicate entry.\n", snapshot.binary.string().c_str());
                     continue;
                 }
 
@@ -327,15 +320,11 @@ Manifest::load(std::istream &stream)
                 }
 
                 if (screenshot.file.empty()) {
-                    printf("Skipping screenshot %s: no file.\n", screenshot.uuid.toString().c_str());
+                    printf("Skipping screenshot: no file.\n");
                     continue;
                 }
-                if (screenshot.uuid.isZero()) {
-                    printf("Skipping screenshot: nil uuid.\n");
-                    continue;
-                }
-                if (lookupScreenshot(screenshot.uuid)) {
-                    printf("Skipping screenshot %s: duplicate uuid.\n", screenshot.uuid.toString().c_str());
+                if (std::ranges::find(screenshots, screenshot.file, &ScreenshotInfo::file) != screenshots.end()) {
+                    printf("Skipping screenshot %s: duplicate entry.\n", screenshot.file.string().c_str());
                     continue;
                 }
 
@@ -353,7 +342,6 @@ Manifest::save(fs::path path) const
     auto snapshotToJson = [](const SnapshotInfo &snapshot) {
         json data;
 
-        data["uuid"]       = snapshot.uuid.toString();
         data["version"]    = snapshot.version;
         data["platform"]   = PlatformEnum::key(snapshot.platform);
         data["name"]       = snapshot.name;
@@ -368,7 +356,6 @@ Manifest::save(fs::path path) const
     auto screenshotToJson = [](const ScreenshotInfo &screenshot) {
         json data;
 
-        data["uuid"]       = screenshot.uuid.toString();
         data["name"]       = screenshot.name;
         data["created"]    = screenshot.created;
         data["modified"]   = screenshot.modified;
@@ -383,7 +370,6 @@ Manifest::save(fs::path path) const
     json data;
 
     data["format"]     = formatId;
-    data["uuid"]       = uuid.toString();
     data["version"]    = version;
     data["platform"]   = PlatformEnum::key(platform);
     data["name"]       = name;

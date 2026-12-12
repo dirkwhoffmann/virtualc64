@@ -18,7 +18,7 @@ namespace retro::vault {
 struct SnapshotInfo {
 
     string version;
-    utl::UUID uuid;
+    utl::UUID uuid; // Not saved (see Manifest::uuid)
     string name;
     Platform platform;
     time_t created = 0;

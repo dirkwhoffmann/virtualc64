@@ -9,8 +9,8 @@
  *
  * This file is included inside the class body of Peddle. It declares the
  * functions the application provides: The memory access functions, which are
- * mandatory, the processor port functions, and a set of optional delegates
- * that inform the application about events.
+ * mandatory, the processor port functions, the first clock phase, and a set of
+ * optional delegates that inform the application about events.
  *
  * Each function is declared once, using one of the following macros:
  *
@@ -76,6 +76,7 @@ PEDDLE_REQUIRED(u8 readDasm(u16 addr) const)
 
 public:
 
+///@{
 /** @brief Reads the port register or the port direction register
  *
  * The port register combines the output bits (direction bit set) with the
@@ -85,10 +86,13 @@ PEDDLE_DEFAULT(u8 readPort() const,
                return (reg.pport.data & reg.pport.direction) |
                       (externalPortBits() & ~reg.pport.direction);)
 PEDDLE_DEFAULT(u8 readPortDir() const, return reg.pport.direction;)
+///@}
 
+///@{
 /// @brief Writes the port register or the port direction register
 PEDDLE_DEFAULT(void writePort(u8 val), reg.pport.data = val;)
 PEDDLE_DEFAULT(void writePortDir(u8 val), reg.pport.direction = val;)
+///@}
 
 protected:
 
@@ -98,6 +102,29 @@ protected:
  * as inputs. The default implementation returns 0.
  */
 PEDDLE_DEFAULT(u8 externalPortBits() const, return 0;)
+
+
+//
+// Clock phases
+//
+
+/** @brief Emulates the first clock phase of a cycle (o2 low)
+ *
+ * executeCycle() calls this function after advancing the clock and before
+ * the CPU executes its part of the cycle (see phi2()). It emulates the
+ * activity of other components in the first clock phase, e.g., a video chip
+ * that accesses the bus and changes the RDY line. Line changes made here are
+ * time-stamped with the current cycle, which is the order the RDY-related
+ * effects require (see releaseRdyLine()).
+ *
+ * Note: Interrupt line changes made here are seen one cycle later than
+ * changes made before calling executeCycle(), because the CPU sees changes of
+ * the interrupt lines with a delay of one cycle.
+ *
+ * Applications that advance the clock themselves don't need this function.
+ * They emulate the first clock phase on their own and call phi2() afterwards.
+ */
+PEDDLE_DELEGATE(void phi1())
 
 
 //
@@ -127,14 +154,20 @@ PEDDLE_DELEGATE(void didHaltCPU())
 
 /** @brief Informs the application that an interrupt sequence is about to start
  *
- * @param source  IntSource::IRQ or IntSource::NMI
+ * For IRQs and NMIs, the CPU calls this function in the first cycle of the
+ * interrupt sequence. For BRK, it calls the function in the second cycle,
+ * after the opcode has been fetched.
+ *
+ * @param source  IntSource::IRQ, IntSource::NMI, or IntSource::BRK
  */
 PEDDLE_DELEGATE(void willInterrupt(IntSource source))
 
 /** @brief Informs the application that an interrupt sequence has completed
  *
- * The CPU calls this function after reading the interrupt vector. If an NMI
- * takes over an IRQ sequence, the vector is the one of the NMI.
+ * The CPU calls this function after reading the interrupt vector, also for
+ * BRK. If an NMI takes over an IRQ or BRK sequence, the vector is the one of
+ * the NMI. Hence, the source passed to willInterrupt() and the vector don't
+ * always match.
  *
  * @param vector  The address of the vector ($FFFE or $FFFA)
  * @param addr    The address of the interrupt handler

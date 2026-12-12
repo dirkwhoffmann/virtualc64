@@ -29,12 +29,11 @@ struct Meta {
 
 /* A screenshot stored in the RVM's screenshots folder. The file is named
  * after the date the screenshot was taken (see RVMFile::addScreenshot),
- * which keeps the folder readable in Finder. The UUID is what identifies the
- * screenshot, so it stays the same if the file is renamed.
+ * which keeps the folder readable in Finder.
  */
 struct ScreenshotInfo {
 
-    utl::UUID uuid;
+    utl::UUID uuid; // Not saved (see Manifest::uuid)
     string name;
     time_t created = 0;
     time_t modified = 0;
@@ -51,8 +50,15 @@ struct Manifest {
      */
     static constexpr auto formatId = "retro-virtual-machine";
 
-    // General
+    /* UUIDs are not part of the manifest file. RVMFile derives them from the
+     * location of the machine and the names of the files inside (see
+     * RVMFile::assignUUIDs). Hence, copying a machine in any way, including in
+     * Finder, never results in duplicates. They are zero in a manifest that
+     * has been loaded without an RVMFile.
+     */
     utl::UUID uuid {};
+
+    // General
     string version {};
     Platform platform {};
     string name {};

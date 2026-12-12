@@ -67,7 +67,7 @@ Drive::execute(u64 duration)
             
             // Execute CPU and VIAs
             i64 cycle = ++cpu.clock;
-            cpu.executeMicroInstruction<CPUModel::MOS_6502>();
+            cpu.phi2<CPUModel::MOS_6502>();
             if (cycle >= via1.wakeUpCycle) via1.execute(); else via1.idleCounter++;
             if (cycle >= via2.wakeUpCycle) via2.execute(); else via2.idleCounter++;
             updateByteReady();

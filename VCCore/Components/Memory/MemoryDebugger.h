@@ -114,6 +114,9 @@ public:
     void save(std::ostream &is, u16 addr, isize count);
     void save(fs::path &path, u16 addr, isize count);
 
+    // Saves the BASIC program in memory as a cartridge that starts it
+    void saveCRT(const fs::path &path);
+
     //
     // Displaying expressions
     //

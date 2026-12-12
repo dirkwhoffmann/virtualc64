@@ -91,8 +91,8 @@
  *
  * In this mode, the higher-level API, which is used inside the instruction
  * handlers, is synthesized automatically. Alternatively, Peddle offers you
- * to implement the high-level API by yourself. This is done, e.g., by
- * VirtualC64 to speed up emulation.
+ * to implement the high-level API by yourself, e.g., to give zero-page and
+ * stack accesses a fast path.
  *
  * Enable to simplify usage, disable to gain speed.
  */

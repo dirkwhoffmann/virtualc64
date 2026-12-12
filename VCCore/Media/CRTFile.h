@@ -59,6 +59,13 @@ public:
     CRTFile(const u8 *buf, isize len) { init(buf, len); }
     CRTFile(class ExpansionPort &expansion) { init(expansion); }
 
+    /* Creates a Magic Desk cartridge that starts a program. The C64 boots as
+     * usual. When BASIC waits for input, the cartridge copies the program to
+     * 'addr', switches itself off, and types RUN. The program must end below
+     * $A000.
+     */
+    static std::unique_ptr<CRTFile> makeWithProgram(const u8 *program, isize size, u16 addr, const string &name);
+
 private:
 
     using AnyFile::init;

@@ -345,9 +345,10 @@ public:
 
     /** @brief Turns instruction logging on
      *
-     * While logging is on, the register state is recorded before each
-     * instruction is executed. The log buffer is a ring buffer that holds the
-     * last LOG_BUFFER_CAPACITY entries.
+     * While logging is on, the CPU records each instruction when it has been
+     * executed, together with the register values at that time (i.e., after
+     * the instruction). The log buffer is a ring buffer that holds the last
+     * LOG_BUFFER_CAPACITY entries.
      */
     void enableLogging();
 
@@ -359,9 +360,10 @@ public:
 
     /** @brief Logs an instruction
      *
-     * The CPU calls this function automatically if logging is enabled. It
-     * records the current registers and the instruction bytes. Afterwards,
-     * the CPU calls didLogInstruction().
+     * The CPU calls this function automatically at the end of each
+     * instruction if logging is enabled. It records the address and the bytes
+     * of the instruction and the current register values. Afterwards, the CPU
+     * calls didLogInstruction().
      */
     void logInstruction();
 
