@@ -812,9 +812,10 @@ public:
 
     /* Components whose options are not part of a workspace. Workspace scripts
      * leave them out (see writeWorkspace), and loading a workspace leaves
-     * them alone (see initWorkspace).
+     * them alone (see initWorkspace). The remote servers belong to the app
+     * session rather than to a virtual machine.
      */
-    inline static const std::vector<Class> workspaceExclusions = { Class::Host };
+    inline static const std::vector<Class> workspaceExclusions = { Class::Host, Class::RemoteManager };
 
     // Checks whether an option is part of a workspace (see workspaceExclusions)
     bool isWorkspaceOption(Opt opt);

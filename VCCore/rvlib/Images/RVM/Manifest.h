@@ -131,6 +131,7 @@ struct Manifest {
 
     bool isAmiga() const { return platform == Platform::AMIGA; }
     bool isC64() const { return platform == Platform::C64; }
+    bool isAtari2600() const { return platform == Platform::ATARI2600; }
 
     /* Preinstalled showcases are exactly the machines carrying editorial data,
      * so this is derived from the meta entry rather than tracked separately.

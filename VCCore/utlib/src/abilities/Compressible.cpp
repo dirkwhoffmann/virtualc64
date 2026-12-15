@@ -301,7 +301,7 @@ Compressible::unrle2(u8 *buffer, isize len, std::vector<u8> &result, isize sizeE
 
 void
 Compressible::rle3(u8 *buffer, isize len, std::vector<u8> &result) {
-    unrle(3, buffer, len, result);
+    rle(3, buffer, len, result);
 }
 
 void

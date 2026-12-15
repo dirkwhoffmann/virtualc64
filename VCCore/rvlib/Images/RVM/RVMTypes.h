@@ -20,19 +20,20 @@ using utl::u8;
 // Enumerations
 //
 
-enum class Platform : long { AMIGA, C64 };
+enum class Platform : long { AMIGA, C64, ATARI2600 };
 
 struct PlatformEnum : utl::Reflectable<PlatformEnum, Platform> {
 
     static constexpr long minVal = 0;
-    static constexpr long maxVal = long(Platform::C64);
+    static constexpr long maxVal = long(Platform::ATARI2600);
 
     static const char *_key(Platform value)
     {
         switch (value) {
 
-            case Platform::AMIGA: return "AMIGA";
-            case Platform::C64:   return "C64";
+            case Platform::AMIGA:     return "AMIGA";
+            case Platform::C64:       return "C64";
+            case Platform::ATARI2600: return "ATARI2600";
         }
         return "???";
     }

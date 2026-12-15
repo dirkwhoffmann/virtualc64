@@ -31,6 +31,9 @@ void VIA6522::_didReset(bool hard)
     t1_latch_hi = 0x01;
     t1_latch_lo = 0xFF;
     t2_latch_lo = 0xAA;
+    ca2 = true;
+    cb2 = true;
+    
     feed = (VIACountA0 | VIACountB0);
 }
 
@@ -1005,7 +1008,7 @@ u8
 VIA2::portAexternal() const
 {
     // TODO: Which value is returned in write mode?
-    return drive.readShiftreg & 0xFF;
+    return u8(drive.readShiftreg >> ((drive.byteReadyCounter + 1) & 7));    
 }
 
 u8

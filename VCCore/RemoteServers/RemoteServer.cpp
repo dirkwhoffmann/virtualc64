@@ -47,13 +47,6 @@ RemoteServer::_powerOff()
     
 }
 
-void
-RemoteServer::_didLoad()
-{
-    // Stop the server (will be restarted by the launch daemon in auto-run mode)
-    stop();
-}
-
 i64
 RemoteServer::getOption(Opt option) const
 {

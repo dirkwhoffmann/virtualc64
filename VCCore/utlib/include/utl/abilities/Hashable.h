@@ -10,6 +10,7 @@
 #pragma once
 
 #include "utl/common.h"
+#include <array>
 
 namespace utl {
 
@@ -41,6 +42,16 @@ public:
     // Computes a CRC checksum for a given buffer
     [[nodiscard]] static u16 crc16(const u8 *addr, isize size);
     [[nodiscard]] static u32 crc32(const u8 *addr, isize size);
+
+    /* Computes the SHA-1 digest for a given buffer (FIPS 180-4). The second
+     * variant returns it as a string of 40 lowercase hex digits. The digest
+     * does not fit into 64 bits, which is why it is no HashAlgorithm.
+     *
+     * Use it to identify files, only. It offers no protection against files
+     * that have been manipulated on purpose.
+     */
+    [[nodiscard]] static std::array<u8, 20> sha1(const u8 *addr, isize size);
+    [[nodiscard]] static string sha1str(const u8 *addr, isize size);
 
     //
     // Instance methods

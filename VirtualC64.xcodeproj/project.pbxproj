@@ -724,6 +724,12 @@
 		50FF818F1F88D9100004548A /* GamePad.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50FF818E1F88D9100004548A /* GamePad.swift */; };
 		8D15AC2C0486D014006FF6A4 /* Credits.rtf in Resources */ = {isa = PBXBuildFile; fileRef = 2A37F4B9FDCFA73011CA2CEA /* Credits.rtf */; };
 		8D15AC340486D014006FF6A4 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1058C7A7FEA54F5311CA2CBB /* Cocoa.framework */; };
+		BDDFE150C959CE4803659FE3 /* CartManager.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 13644182AD76BB0DF51FA6F9 /* CartManager.cpp */; };
+		061D33A9952F2F17B0726ACB /* CartDetector.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 48246C4D93C5AAFCEB6FB497 /* CartDetector.cpp */; };
+		225296F0DBE8DBDF9AB3E3F2 /* CartsAtari2600.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CB1CA2A4C29E673E5ADC9790 /* CartsAtari2600.cpp */; };
+		FA40A0CFB674D664C776F88E /* CartManager.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 13644182AD76BB0DF51FA6F9 /* CartManager.cpp */; };
+		E8FC1D722AEB1D11D375074C /* CartDetector.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 48246C4D93C5AAFCEB6FB497 /* CartDetector.cpp */; };
+		2958660B0AD36286FC17D8FB /* CartsAtari2600.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CB1CA2A4C29E673E5ADC9790 /* CartsAtari2600.cpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -1619,6 +1625,12 @@
 		50FF818E1F88D9100004548A /* GamePad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamePad.swift; sourceTree = "<group>"; };
 		8D15AC360486D014006FF6A4 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		8D15AC370486D014006FF6A4 /* VirtualC64.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VirtualC64.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C4949B3A608CE7BA1C444114 /* CartTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CartTypes.h; sourceTree = "<group>"; };
+		69D5FF4A3A92A4EC0D6789F4 /* CartManager.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CartManager.h; sourceTree = "<group>"; };
+		13644182AD76BB0DF51FA6F9 /* CartManager.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CartManager.cpp; sourceTree = "<group>"; };
+		9A9A5C7ED9F31DBAE7830749 /* CartDetector.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CartDetector.h; sourceTree = "<group>"; };
+		48246C4D93C5AAFCEB6FB497 /* CartDetector.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CartDetector.cpp; sourceTree = "<group>"; };
+		CB1CA2A4C29E673E5ADC9790 /* CartsAtari2600.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CartsAtari2600.cpp; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -3049,6 +3061,7 @@
 				50AC27162F436A2B0016265E /* Devices */,
 				50AC275F2F436A2B0016265E /* FileSystems */,
 				50AC27A92F436A2B0016265E /* Images */,
+				7E73F001C4D50B0E31C45686 /* Carts */,
 				50AD0460305C000000A1B2C3 /* Roms */,
 				5020D0382F45C87E006D3BF1 /* ThirdParty */,
 				50AC27AA2F436A2B0016265E /* AmigaFileSystem.h */,
@@ -3271,6 +3284,19 @@
 			path = Misc;
 			sourceTree = "<group>";
 		};
+		7E73F001C4D50B0E31C45686 /* Carts */ = {
+			isa = PBXGroup;
+			children = (
+				C4949B3A608CE7BA1C444114 /* CartTypes.h */,
+				69D5FF4A3A92A4EC0D6789F4 /* CartManager.h */,
+				13644182AD76BB0DF51FA6F9 /* CartManager.cpp */,
+				9A9A5C7ED9F31DBAE7830749 /* CartDetector.h */,
+				48246C4D93C5AAFCEB6FB497 /* CartDetector.cpp */,
+				CB1CA2A4C29E673E5ADC9790 /* CartsAtari2600.cpp */,
+			);
+			path = Carts;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -3431,6 +3457,9 @@
 				50AC282C2F4468460016265E /* HDFFile.cpp in Sources */,
 				50AD0420305C000000A1B2C3 /* HDFLayout.cpp in Sources */,
 				50AD0421305C000000A1B2C3 /* RomManager.cpp in Sources */,
+				BDDFE150C959CE4803659FE3 /* CartManager.cpp in Sources */,
+				061D33A9952F2F17B0726ACB /* CartDetector.cpp in Sources */,
+				225296F0DBE8DBDF9AB3E3F2 /* CartsAtari2600.cpp in Sources */,
 				50AD0422305C000000A1B2C3 /* RomsAmiga.cpp in Sources */,
 				50AD0423305C000000A1B2C3 /* RomsC64.cpp in Sources */,
 				50AC282D2F4468460016265E /* EXEFile.cpp in Sources */,
@@ -4008,6 +4037,9 @@
 				50AC28272F4468460016265E /* HDFFile.cpp in Sources */,
 				50AD0440305C000000A1B2C3 /* HDFLayout.cpp in Sources */,
 				50AD0441305C000000A1B2C3 /* RomManager.cpp in Sources */,
+				FA40A0CFB674D664C776F88E /* CartManager.cpp in Sources */,
+				E8FC1D722AEB1D11D375074C /* CartDetector.cpp in Sources */,
+				2958660B0AD36286FC17D8FB /* CartsAtari2600.cpp in Sources */,
 				50AD0442305C000000A1B2C3 /* RomsAmiga.cpp in Sources */,
 				50AD0443305C000000A1B2C3 /* RomsC64.cpp in Sources */,
 				50AC28282F4468460016265E /* EXEFile.cpp in Sources */,

@@ -16,6 +16,23 @@
 
 namespace vc64 {
 
+/* Returns the key of an option that belongs to a certain component, e.g.,
+ * "SID.ENABLE1". If this is the key of another option, the key without the
+ * number is returned. E.g., "XRAY.COLOR1" with number 0 must not be mixed up
+ * with "XRAY.COLOR10".
+ */
+static string
+numberedKey(Opt option, isize nr)
+{
+    auto key = string(OptEnum::fullKey(option));
+    auto result = key + std::to_string(nr);
+
+    for (long i = OptEnum::minVal; i <= OptEnum::maxVal; i++) {
+        if (result == OptEnum::fullKey(Opt(i))) return key;
+    }
+    return result;
+}
+
 Defaults::Defaults()
 {
     setFallback(Opt::HOST_REFRESH_RATE,         60);
@@ -419,7 +436,7 @@ Defaults::get(Opt option, isize nr) const
 {
     try {
 
-        return get(string(OptEnum::fullKey(option)) + std::to_string(nr));
+        return get(numberedKey(option, nr));
 
     } catch (...) {
 
@@ -458,7 +475,7 @@ Defaults::getFallback(Opt option, isize nr) const
 {
     try {
 
-        return getFallback(string(OptEnum::fullKey(option)) + std::to_string(nr));
+        return getFallback(numberedKey(option, nr));
 
     } catch (...) {
 
@@ -493,10 +510,8 @@ Defaults::set(Opt option, const string &value)
 void
 Defaults::set(Opt option, const string &value, std::vector <isize> objids)
 {
-    auto key = string(OptEnum::fullKey(option));
-
     for (auto &nr : objids) {
-        set(key + std::to_string(nr), value);
+        set(numberedKey(option, nr), value);
     }
 }
 
@@ -531,10 +546,8 @@ Defaults::setFallback(Opt option, const string &value)
 void
 Defaults::setFallback(Opt option, const string &value, std::vector <isize> objids)
 {
-    auto key = string(OptEnum::fullKey(option));
-
     for (auto &nr : objids) {
-        setFallback(key + std::to_string(nr), value);
+        setFallback(numberedKey(option, nr), value);
     }
 }
 
@@ -586,7 +599,7 @@ void
 Defaults::remove(Opt option, std::vector <isize> nrs)
 {
     for (auto &nr : nrs) {
-        remove(string(OptEnum::fullKey(option)) + std::to_string(nr));
+        remove(numberedKey(option, nr));
     }
 }
 

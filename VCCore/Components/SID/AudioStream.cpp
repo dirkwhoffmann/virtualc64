@@ -74,7 +74,7 @@ AudioStream::copyMono(float *buffer, isize n)
             for (isize i = 0; i < cnt; i++) {
 
                 auto pair = read();
-                *buffer++ = (pair.l + pair.r) * float(cnt - i) / float(cnt);
+                *buffer++ = 0.5f * (pair.l + pair.r) * float(cnt - i) / float(cnt);
             }
             assert(isEmpty());
 
