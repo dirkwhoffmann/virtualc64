@@ -256,10 +256,15 @@ AudioPort::setOption(Opt opt, i64 value)
             return;
 
         case Opt::AUD_BUFFER_SIZE:
-
+        {
             config.bufferSize = isize(value);
-            // TODO: stream.resize(isize(value));
+
+            utl::AutoMutex lock(stream.mutex);
+            stream.resize(config.bufferSize);
+            stream.wipeOut();
+            stream.alignWritePtr();
             return;
+        }
 
         case Opt::AUD_ASR:
 
