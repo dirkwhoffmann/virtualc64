@@ -371,7 +371,7 @@ class Inspector: DialogController {
 
         // Enter debug mode
         emu?.trackOnAsync()
-        updateInspectionTarget()
+        emu?.c64.autoInspectionMask = Int.max
         
         // Adjust window height to match what we see in interface builder
         
@@ -397,7 +397,7 @@ class Inspector: DialogController {
 
         // Enter debug mode
         emu?.trackOnAsync()
-        updateInspectionTarget()
+        emu?.c64.autoInspectionMask = Int.max
     }
     */
     
@@ -640,40 +640,10 @@ extension Inspector {
 
 extension Inspector: NSTabViewDelegate {
     
-    func updateInspectionTarget() {
-
-        func mask(_ types: [Class]) -> Int {
-
-            var result = 0
-            for type in types { result = result | 1 << type.rawValue }
-            return result
-        }
-        func mask(_ type: Class) -> Int { return mask([type]) }
-
-        if let id = panel.selectedTabViewItem?.label {
-                    
-            switch id {
-                
-            case "CPU":     c64?.autoInspectionMask = mask([.CPU])
-            case "Memory":  c64?.autoInspectionMask = mask([.Memory])
-            case "Bus":     c64?.autoInspectionMask = mask([.VICII])
-            case "CIA":     c64?.autoInspectionMask = mask([.CIA])
-            case "VICII":   c64?.autoInspectionMask = mask([.VICII])
-            case "SID":     c64?.autoInspectionMask = mask([.SID])
-            case "Events":  c64?.autoInspectionMask = mask([.C64])
-
-            default:
-                break
-            }
-            
-            fullRefresh()
-        }
-    }
-    
     func tabView(_ tabView: NSTabView, didSelect tabViewItem: NSTabViewItem?) {
 
         if tabView === panel {
-            updateInspectionTarget()
+            fullRefresh()
         }
         
         if tabView === cpuTab {

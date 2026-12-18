@@ -207,7 +207,7 @@ struct EventSlotEnum : utl::Reflectable<EventSlotEnum, EventSlot>
     static constexpr long minVal = 0;
     static constexpr long maxVal = SLOT_COUNT - 1;
 
-    static long count() { return maxVal; }
+    static long count() { return SLOT_COUNT; }
     
     static const char *_key(long value)
     {
