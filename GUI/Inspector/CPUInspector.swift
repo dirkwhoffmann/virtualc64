@@ -13,7 +13,47 @@ private let INTSRC_VIC = 0b00000010
 private let INTSRC_EXP = 0b00010000
 private let INTSRC_KBD = 0b00100000
 
-extension Inspector {
+class CPUInspector: Inspector {
+
+    // Outlets
+    @IBOutlet weak var cpuInstrView: InstrTableView!
+    @IBOutlet weak var cpuTraceView: TraceTableView!
+    @IBOutlet weak var cpuBreakView: BreakTableView!
+    @IBOutlet weak var cpuWatchView: WatchTableView!
+    @IBOutlet weak var cpuPc: NSTextField!
+    @IBOutlet weak var cpuPcWarning: NSTextField!
+    @IBOutlet weak var cpuSp: NSTextField!
+    @IBOutlet weak var cpuA: NSTextField!
+    @IBOutlet weak var cpuX: NSTextField!
+    @IBOutlet weak var cpuY: NSTextField!
+    @IBOutlet weak var cpuN: NSButton!
+    @IBOutlet weak var cpuZ: NSButton!
+    @IBOutlet weak var cpuC: NSButton!
+    @IBOutlet weak var cpuI: NSButton!
+    @IBOutlet weak var cpuB: NSButton!
+    @IBOutlet weak var cpuD: NSButton!
+    @IBOutlet weak var cpuV: NSButton!
+    @IBOutlet weak var cpuPortReg: NSTextField!
+    @IBOutlet weak var cpuPortDir: NSTextField!
+    @IBOutlet weak var cpuIrq: NSButton!
+    @IBOutlet weak var cpuIrqCIA: NSButton!
+    @IBOutlet weak var cpuIrqVIC: NSButton!
+    @IBOutlet weak var cpuIrqEXP: NSButton!
+    @IBOutlet weak var cpuNmi: NSButton!
+    @IBOutlet weak var cpuNmiCIA: NSButton!
+    @IBOutlet weak var cpuNmiKBD: NSButton!
+    @IBOutlet weak var cpuNmiEXP: NSButton!
+    @IBOutlet weak var cpuRdy: NSButton!
+
+    // Cached state
+    var cpuInfo: vc64.CPUInfo!
+
+    override var displayedPanel: Panel { return .cpu }
+
+    override func refreshPanel(count: Int, full: Bool) {
+
+        refreshCPU(count: count, full: full)
+    }
     
     private func cacheCPU() {
 
@@ -76,6 +116,53 @@ extension Inspector {
         }
     }
     
+    override func process(messsage msg: Message) {
+
+        var pc: Int { return Int(msg.cpu.pc) }
+
+        switch msg.type {
+
+        case .RUN, .STEP, .RESET, .BREAKPOINT_REACHED:
+
+            cpuInstrView.alertAddr = nil
+
+        case .WATCHPOINT_REACHED:
+
+            cpuInstrView.alertAddr = pc
+
+        default:
+            break
+        }
+
+        super.process(messsage: msg)
+
+        switch msg.type {
+
+        case .STEP, .CPU_JUMPED:
+
+            scrollToPC()
+
+        case .BREAKPOINT_REACHED, .WATCHPOINT_REACHED:
+
+            scrollToPC(pc: pc)
+
+        default:
+            break
+        }
+    }
+
+    func scrollToPC() {
+
+        if cpuInfo != nil {
+            scrollToPC(pc: Int(cpuInfo.pc0))
+        }
+    }
+
+    func scrollToPC(pc: Int) {
+
+        cpuInstrView.jumpTo(addr: pc)
+    }
+
     @IBAction func cpuClearTraceBufferAction(_ sender: NSButton!) {
 
         emu?.cpu.clearLog()

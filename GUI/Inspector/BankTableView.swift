@@ -9,7 +9,7 @@
 
 class BankTableView: NSTableView, NSTableViewDelegate {
     
-    @IBOutlet weak var inspector: Inspector!
+    @IBOutlet weak var inspector: MemoryInspector!
    
     var emu: EmulatorProxy? { return inspector?.parent.emu }
 

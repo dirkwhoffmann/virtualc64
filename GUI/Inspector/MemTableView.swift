@@ -9,7 +9,7 @@
 
 class MemTableView: NSTableView {
     
-    @IBOutlet weak var inspector: Inspector!
+    @IBOutlet weak var inspector: MemoryInspector!
 
     var emu: EmulatorProxy? { return inspector?.parent.emu }
     var mem: MemoryProxy? { return emu?.mem }

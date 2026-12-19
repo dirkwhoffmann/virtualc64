@@ -20,7 +20,56 @@ struct MemColors {
     static let io       = NSColor(r: 0x99, g: 0xFF, b: 0xFF, a: 0xFF)
 }
 
-extension Inspector {
+class MemoryInspector: Inspector {
+
+    // Outlets
+    @IBOutlet weak var memTab: NSTabView!
+    @IBOutlet weak var memLayoutButton: NSButton!
+    @IBOutlet weak var memLayoutSlider: NSSlider!
+    @IBOutlet weak var memRamButton: NSButton!
+    @IBOutlet weak var memKernalButton: NSButton!
+    @IBOutlet weak var memBasicButton: NSButton!
+    @IBOutlet weak var memCharButton: NSButton!
+    @IBOutlet weak var memPPButton: NSButton!
+    @IBOutlet weak var memIOButton: NSButton!
+    @IBOutlet weak var memCartLoButton: NSButton!
+    @IBOutlet weak var memCartHiButton: NSButton!
+    @IBOutlet weak var memSearchField: NSSearchField!
+    @IBOutlet weak var memBankTableView: BankTableView!
+    @IBOutlet weak var memTableView: MemTableView!
+    @IBOutlet weak var memExrom: NSButton!
+    @IBOutlet weak var memGame: NSButton!
+    @IBOutlet weak var memCharen: NSButton!
+    @IBOutlet weak var memHiram: NSButton!
+    @IBOutlet weak var memLoram: NSButton!
+    @IBOutlet weak var memSource: NSPopUpButton!
+
+
+    // Cached state
+    var memInfo: vc64.MemInfo!
+    var bankType: [Int: vc64.MemType] = [:]
+    var displayedBank = 0
+
+    var layoutIsDirty = true
+    var nextLayoutRefresh = 0
+
+    override var displayedPanel: Panel { return .memory }
+
+    override func refreshPanel(count: Int, full: Bool) {
+
+        refreshMemory(count: count, full: full)
+    }
+
+    override func dialogWillShow() {
+
+        super.dialogWillShow()
+
+        // Setup the bank map before the memory table is drawn for the first time
+        cacheMemory()
+        updateBankMap()
+
+        jumpTo(addr: 0)
+    }
     
     var mem: MemoryProxy? { return emu?.mem }
 
@@ -238,7 +287,7 @@ extension Inspector {
     }
 }
 
-extension Inspector {
+extension MemoryInspector {
     
     var memLayoutImage: NSImage? {
                 
@@ -303,3 +352,6 @@ extension Inspector {
         return resizedImage
     }
 }
+
+// The memory panel's tab view has the inspector as delegate
+extension MemoryInspector: NSTabViewDelegate { }

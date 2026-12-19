@@ -289,28 +289,25 @@ extension MyController: NSMenuItemValidation {
     // Action methods (Machine menu)
     //
     
-    func addInspector() {
-        
-        let count = inspectors.count
-        
-        // Allow 8 inspectors at a time
-        if count < 8, let inspector = Inspector(with: self, nibName: "Inspector") {
-            
+    @IBAction func inspectorAction(_ sender: Any!) {
+
+        let tag = (sender as? NSMenuItem)?.tag ?? 0
+        openInspector(panel: Inspector.Panel(rawValue: tag) ?? .cpu)
+    }
+
+    // Opens an inspector window or brings it to front if it is already open
+    func openInspector(panel: Inspector.Panel) {
+
+        if let inspector = inspectors.first(where: { $0.displayedPanel == panel }) {
+
+            inspector.showWindow(self)
+            return
+        }
+
+        if let inspector = panel.makeInspector(with: self) {
+
             inspectors.append(inspector)
             inspector.showAsWindow()
-            
-        } else {
-            
-            NSSound.beep();
-        }
-    }
-    
-    @IBAction func inspectorAction(_ sender: Any!) {
-        
-        if inspectors.isEmpty {
-            addInspector()
-        } else {
-            inspectors[0].showAsWindow()
         }
     }
     

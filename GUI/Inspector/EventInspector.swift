@@ -7,7 +7,24 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-extension Inspector {
+class EventInspector: Inspector {
+
+    // Outlets
+    @IBOutlet weak var evCpuProgress: NSTextField!
+    @IBOutlet weak var evVicProgress: NSTextField!
+    @IBOutlet weak var evCia1Progress: NSTextField!
+    @IBOutlet weak var evCia2Progress: NSTextField!
+    @IBOutlet weak var evTableView: EventTableView!
+
+    // Cached state
+    var eventInfo: vc64.C64Info!
+
+    override var displayedPanel: Panel { return .events }
+
+    override func refreshPanel(count: Int, full: Bool) {
+
+        refreshEvents(count: count, full: full)
+    }
 
     private func cacheEvents() {
 

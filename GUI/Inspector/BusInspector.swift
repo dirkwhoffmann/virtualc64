@@ -7,7 +7,36 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-extension Inspector {
+class BusInspector: Inspector {
+
+    // Outlets
+    @IBOutlet weak var busDebug: NSButton!
+    @IBOutlet weak var busChannelR: NSButton!
+    @IBOutlet weak var busChannelI: NSButton!
+    @IBOutlet weak var busChannelC: NSButton!
+    @IBOutlet weak var busChannelG: NSButton!
+    @IBOutlet weak var busChannelP: NSButton!
+    @IBOutlet weak var busChannelS: NSButton!
+    
+    @IBOutlet weak var busColorR: NSColorWell!
+    @IBOutlet weak var busColorI: NSColorWell!
+    @IBOutlet weak var busColorC: NSColorWell!
+    @IBOutlet weak var busColorG: NSColorWell!
+    @IBOutlet weak var busColorP: NSColorWell!
+    @IBOutlet weak var busColorS: NSColorWell!
+
+    @IBOutlet weak var busOverlay: NSButton!
+    @IBOutlet weak var busDisplayMode: NSPopUpButton!
+    @IBOutlet weak var busOpacity: NSSlider!
+
+    @IBOutlet weak var busDmaView: DmaView!
+
+    override var displayedPanel: Panel { return .bus }
+
+    override func refreshPanel(count: Int, full: Bool) {
+
+        refreshBus(count: count, full: full)
+    }
     
     func refreshBus(count: Int = 0, full: Bool = false) {
           

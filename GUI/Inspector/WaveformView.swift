@@ -11,7 +11,7 @@ import Foundation
 
 class WaveformView: NSImageView {
 
-    @IBOutlet weak var inspector: Inspector!
+    @IBOutlet weak var inspector: SIDInspector!
 
     var sid: SIDProxy? { return inspector?.emu?.sid }
 
@@ -38,7 +38,7 @@ class WaveformView: NSImageView {
         super.init(frame: frameRect)
     }
 
-    func resizeBuffer(inspector: Inspector) {
+    func resizeBuffer(inspector: SIDInspector) {
 
         let w = inspector.sidWaveformView.visibleRect.width
         let h = inspector.sidWaveformView.visibleRect.height

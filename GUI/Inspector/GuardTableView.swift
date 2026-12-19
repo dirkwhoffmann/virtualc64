@@ -9,7 +9,7 @@
 
 class GuardTableView: NSTableView {
 
-    @IBOutlet weak var inspector: Inspector!
+    @IBOutlet weak var inspector: CPUInspector!
     var emu: EmulatorProxy? { return inspector?.parent.emu }
     var cpu: CPUProxy? { return emu?.cpu }
 

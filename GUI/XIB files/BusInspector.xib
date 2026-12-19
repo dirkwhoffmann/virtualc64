@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="25509" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" customObjectInstantitationMethod="direct">
+    <dependencies>
+        <deployment identifier="macosx"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="25509"/>
+        <capability name="Named colors" minToolsVersion="9.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <objects>
+        <customObject id="-2" userLabel="File's Owner" customClass="BusInspector" customModule="VirtualC64" customModuleProvider="target">
+            <connections>
+                <outlet property="busChannelC" destination="aGo-1A-MZc" id="7tq-0f-pWc"/>
+                <outlet property="busChannelG" destination="BSK-N7-iD5" id="KRl-ij-fbE"/>
+                <outlet property="busChannelI" destination="OWx-yL-vRq" id="5md-0Q-aad"/>
+                <outlet property="busChannelP" destination="pbm-MX-AYW" id="Lcg-vy-tLz"/>
+                <outlet property="busChannelR" destination="79z-36-yaI" id="iHf-on-xV6"/>
+                <outlet property="busChannelS" destination="VMF-dd-8fQ" id="SP1-dD-mbH"/>
+                <outlet property="busColorC" destination="OQ1-IV-4BS" id="OOL-Pe-n92"/>
+                <outlet property="busColorG" destination="Gte-kg-CL8" id="m70-gh-wFh"/>
+                <outlet property="busColorI" destination="Ri4-et-NKS" id="Hpd-nd-x4z"/>
+                <outlet property="busColorP" destination="VKi-xE-Ll9" id="5sY-lD-e1U"/>
+                <outlet property="busColorR" destination="yaO-i4-Al6" id="JTh-QZ-czp"/>
+                <outlet property="busColorS" destination="47V-8h-HGC" id="gmU-yv-IN7"/>
+                <outlet property="busDebug" destination="LpJ-xK-X1f" id="H8j-ay-lMM"/>
+                <outlet property="busDisplayMode" destination="esz-RC-cS0" id="OyX-YA-9uW"/>
+                <outlet property="busDmaView" destination="ReL-KF-gCz" id="l2h-65-zYM"/>
+                <outlet property="busOpacity" destination="dhU-IC-HiZ" id="xHe-GI-5fH"/>
+                <outlet property="busOverlay" destination="2WE-4g-Qn4" id="9eX-VP-6JH"/>
+                <outlet property="window" destination="QvC-M9-y7g" id="4y3-MY-rvW"/>
+            </connections>
+        </customObject>
+        <customObject id="-1" userLabel="First Responder" customClass="FirstResponder"/>
+        <customObject id="-3" userLabel="Application" customClass="NSObject"/>
+        <window title="Inspector" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" hidesOnDeactivate="YES" releasedWhenClosed="NO" visibleAtLaunch="NO" animationBehavior="default" toolbarStyle="unified" titleVisibility="hidden" id="QvC-M9-y7g" customClass="NSPanel">
+            <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="YES"/>
+            <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
+            <rect key="contentRect" x="196" y="240" width="868" height="440"/>
+            <rect key="screenRect" x="0.0" y="0.0" width="1496" height="939"/>
+            <value key="minSize" type="size" width="868" height="440"/>
+            <value key="maxSize" type="size" width="868" height="920"/>
+            <view key="contentView" id="caz-Fg-YlP">
+                <rect key="frame" x="0.0" y="0.0" width="868" height="440"/>
+                <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                <subviews>
+                    <box fixedFrame="YES" title="Bus" translatesAutoresizingMaskIntoConstraints="NO" id="hEr-xC-r4m">
+                        <rect key="frame" x="37" y="16" width="280" height="404"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                        <view key="contentView" id="5fg-7b-0Vp">
+                            <rect key="frame" x="0.0" y="0.0" width="280" height="392"/>
+                            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                            <subviews>
+                                <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="2WE-4g-Qn4">
+                                    <rect key="frame" x="18" y="123" width="193" height="18"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="2D Overlay" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="IxL-tb-dt1">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="system"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="busOverlayAction:" target="-2" id="SaO-HK-O58"/>
+                                    </connections>
+                                </button>
+                                <popUpButton verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="esz-RC-cS0">
+                                    <rect key="frame" x="42" y="84" width="209" height="18"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <popUpButtonCell key="cell" type="roundRect" title="Modulate foreground" bezelStyle="roundedRect" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" selectedItem="KM9-Av-Vye" id="HSe-IF-UnA">
+                                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                        <font key="font" metaFont="cellTitle"/>
+                                        <menu key="menu" id="0q0-NA-YbG">
+                                            <items>
+                                                <menuItem title="Modulate foreground" state="on" id="KM9-Av-Vye"/>
+                                                <menuItem title="Modulate background" tag="1" id="8cE-2Q-bCM"/>
+                                                <menuItem title="Mix layers" tag="2" id="Ggj-wL-6fg"/>
+                                            </items>
+                                        </menu>
+                                    </popUpButtonCell>
+                                    <connections>
+                                        <action selector="busDisplayModeAction:" target="-2" id="YDt-6m-sIw"/>
+                                    </connections>
+                                </popUpButton>
+                                <slider verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="dhU-IC-HiZ">
+                                    <rect key="frame" x="40" y="51" width="213" height="28"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <sliderCell key="cell" controlSize="mini" continuous="YES" state="on" alignment="left" maxValue="255" doubleValue="50" tickMarkPosition="above" sliderType="linear" id="biq-jM-YFT"/>
+                                    <connections>
+                                        <action selector="busOpacityAction:" target="-2" id="jcn-YV-Je5"/>
+                                    </connections>
+                                </slider>
+                                <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="LpJ-xK-X1f">
+                                    <rect key="frame" x="18" y="355" width="193" height="18"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Visualize VICII bus accesses" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="dGU-H1-KR4">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="system"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="busDebugAction:" target="-2" id="3g9-gf-TuH"/>
+                                    </connections>
+                                </button>
+                                <button tag="1" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="OWx-yL-vRq">
+                                    <rect key="frame" x="41" y="289" width="118" height="18"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Idle reads" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="nVU-pY-d37">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="busChannelAction:" target="-2" id="J7x-gZ-kqc"/>
+                                    </connections>
+                                </button>
+                                <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="79z-36-yaI">
+                                    <rect key="frame" x="41" y="315" width="118" height="18"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Refresh cycles" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="R06-fb-Vdx">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="busChannelAction:" target="-2" id="Loc-GC-9UE"/>
+                                    </connections>
+                                </button>
+                                <button tag="2" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="aGo-1A-MZc">
+                                    <rect key="frame" x="41" y="263" width="126" height="18"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Character accesses" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="Ecr-94-rVK">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="busChannelAction:" target="-2" id="OLl-kv-uoK"/>
+                                    </connections>
+                                </button>
+                                <button tag="4" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="pbm-MX-AYW">
+                                    <rect key="frame" x="41" y="211" width="146" height="18"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Sprite pointer accesses" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="7lb-7O-h04">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="busChannelAction:" target="-2" id="n9Y-Qc-kcS"/>
+                                    </connections>
+                                </button>
+                                <button tag="5" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="VMF-dd-8fQ">
+                                    <rect key="frame" x="41" y="185" width="132" height="18"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Sprite data accesses" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="xFo-uV-PnT">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="busChannelAction:" target="-2" id="TGr-va-qbv"/>
+                                    </connections>
+                                </button>
+                                <button tag="3" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BSK-N7-iD5">
+                                    <rect key="frame" x="41" y="237" width="121" height="18"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Graphics accesses" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="Sok-nZ-YCw">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="busChannelAction:" target="-2" id="Uxo-ST-zrr"/>
+                                    </connections>
+                                </button>
+                                <colorWell fixedFrame="YES" tag="1" translatesAutoresizingMaskIntoConstraints="NO" id="Ri4-et-NKS">
+                                    <rect key="frame" x="210" y="286" width="44" height="23"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="busColorAction:" target="-2" id="hqo-Oj-Os8"/>
+                                    </connections>
+                                </colorWell>
+                                <colorWell fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="yaO-i4-Al6">
+                                    <rect key="frame" x="210" y="312" width="44" height="23"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="busColorAction:" target="-2" id="4gc-Lo-w6U"/>
+                                    </connections>
+                                </colorWell>
+                                <colorWell fixedFrame="YES" tag="2" translatesAutoresizingMaskIntoConstraints="NO" id="OQ1-IV-4BS">
+                                    <rect key="frame" x="210" y="260" width="44" height="23"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="busColorAction:" target="-2" id="Jrt-be-dzL"/>
+                                    </connections>
+                                </colorWell>
+                                <colorWell fixedFrame="YES" tag="4" translatesAutoresizingMaskIntoConstraints="NO" id="VKi-xE-Ll9">
+                                    <rect key="frame" x="210" y="208" width="44" height="23"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="busColorAction:" target="-2" id="t6d-fl-d6A"/>
+                                    </connections>
+                                </colorWell>
+                                <colorWell fixedFrame="YES" tag="5" translatesAutoresizingMaskIntoConstraints="NO" id="47V-8h-HGC">
+                                    <rect key="frame" x="210" y="182" width="44" height="23"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="busColorAction:" target="-2" id="eVX-1z-vJX"/>
+                                    </connections>
+                                </colorWell>
+                                <colorWell fixedFrame="YES" tag="3" translatesAutoresizingMaskIntoConstraints="NO" id="Gte-kg-CL8">
+                                    <rect key="frame" x="210" y="234" width="44" height="23"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="busColorAction:" target="-2" id="VYH-ZQ-lrE"/>
+                                    </connections>
+                                </colorWell>
+                            </subviews>
+                        </view>
+                    </box>
+                    <box fixedFrame="YES" title="Box" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="4hX-Ng-7g1">
+                        <rect key="frame" x="335" y="16" width="516" height="394"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                        <view key="contentView" id="axK-xK-rzd">
+                            <rect key="frame" x="0.0" y="0.0" width="516" height="394"/>
+                            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                            <subviews>
+                                <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ReL-KF-gCz" customClass="DmaView" customModule="VirtualC64" customModuleProvider="target">
+                                    <rect key="frame" x="0.0" y="0.0" width="516" height="394"/>
+                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                    <imageCell key="cell" refusesFirstResponder="YES" alignment="left" animates="YES" imageScaling="axesIndependently" image="monitorTemplate" id="k1L-9z-mQX"/>
+                                    <connections>
+                                        <outlet property="inspector" destination="-2" id="vbd-Wt-I2d"/>
+                                    </connections>
+                                </imageView>
+                            </subviews>
+                        </view>
+                    </box>
+                </subviews>
+            </view>
+            <connections>
+                <outlet property="delegate" destination="-2" id="v3S-Mn-i2i"/>
+            </connections>
+            <point key="canvasLocation" x="139" y="132"/>
+        </window>
+    </objects>
+</document>

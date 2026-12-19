@@ -129,6 +129,7 @@ class MyToolbar: NSToolbar, NSToolbarDelegate {
                                             actions: actions,
                                             target: self,
                                             label: "Inspectors")
+            inspectors.setToolTip("Open an inspector", forSegment: 0)
             return inspectors
             
         case .snapshots:
@@ -268,9 +269,39 @@ class MyToolbar: NSToolbar, NSToolbarDelegate {
     // Action methods
     //
     
+    private lazy var inspectorMenu: NSMenu = {
+
+        let menu = NSMenu()
+        let panels: [(Symbol, Inspector.Panel)] = [ (.chip, .cpu),
+                                                    (.chip, .memory),
+                                                    (.bus, .bus),
+                                                    (.chip, .cia),
+                                                    (.chip, .vicii),
+                                                    (.chip, .sid),
+                                                    (.alarm, .events) ]
+        for (image, panel) in panels {
+
+            let item = menu.addItem(withTitle: panel.title,
+                                    action: #selector(openInspectorAction(_:)), keyEquivalent: "")
+            item.tag = panel.rawValue
+            item.image = Symbol.get(image)
+            item.target = self
+        }
+        return menu
+    }()
+
     @objc private func inspectorAction() {
-        
-        controller.inspectorAction(self)
+
+        if let button = inspectors?.button(at: 0) {
+
+            let point = NSPoint(x: 0, y: button.bounds.height)
+            inspectorMenu.popUp(positioning: nil, at: point, in: button)
+        }
+    }
+
+    @objc private func openInspectorAction(_ sender: NSMenuItem) {
+
+        controller.openInspector(panel: Inspector.Panel(rawValue: sender.tag) ?? .cpu)
     }
     
     @objc private func dashboardAction() {

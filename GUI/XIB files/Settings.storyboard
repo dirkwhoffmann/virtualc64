@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.Storyboard.XIB" version="3.0" toolsVersion="25408" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<document type="com.apple.InterfaceBuilder3.Cocoa.Storyboard.XIB" version="3.0" toolsVersion="25509" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
         <deployment identifier="macosx"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="25408"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="25509"/>
         <capability name="Image references" minToolsVersion="12.0"/>
         <capability name="NSView safe area layout guides" minToolsVersion="12.0"/>
         <capability name="System colors introduced in macOS 10.14" minToolsVersion="10.0"/>
@@ -2311,8 +2311,8 @@
                         <outlet property="lockImage" destination="Qav-oj-Z0y" id="SIu-R3-1j0"/>
                         <outlet property="lockInfo1" destination="nvq-5Y-20J" id="utq-bB-8xV"/>
                         <outlet property="lockInfo2" destination="xy6-Vr-HHa" id="QON-Xk-ylX"/>
-                        <outlet property="modelImage" destination="j1s-w4-Khn" id="DKB-ix-VMM"/>
                         <outlet property="modelHeader" destination="eDA-cJ-GHJ" id="WmS-0X-Pjf"/>
+                        <outlet property="modelImage" destination="j1s-w4-Khn" id="DKB-ix-VMM"/>
                         <outlet property="modelText" destination="k7B-7d-teK" id="0lt-ci-dhh"/>
                         <outlet property="monitorText" destination="xSF-Hl-dao" id="Rv8-OP-knP"/>
                         <outlet property="presetPopup" destination="ta5-OA-rZC" id="c8L-qo-Imf"/>

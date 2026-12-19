@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="24765" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="25509" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
         <deployment identifier="macosx"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="24765"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="25509"/>
     </dependencies>
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="NSApplication"/>
@@ -43,11 +43,54 @@
                             <menuItem isSeparatorItem="YES" id="202">
                                 <modifierMask key="keyEquivalentModifierMask" command="YES"/>
                             </menuItem>
-                            <menuItem title="Inspector..." keyEquivalent="" id="lLA-nI-jYm">
-                                <modifierMask key="keyEquivalentModifierMask" shift="YES"/>
-                                <connections>
-                                    <action selector="inspectorAction:" target="-1" id="tpP-z8-bBt"/>
-                                </connections>
+                            <menuItem title="Inspector" id="lLA-nI-jYm">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Inspector" id="InM-Mn-000">
+                                    <items>
+                                        <menuItem title="CPU..." keyEquivalent="" id="In0-Mi-000">
+                                            <modifierMask key="keyEquivalentModifierMask" shift="YES"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In0-Ac-000"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Memory..." tag="1" id="In1-Mi-001">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In1-Ac-001"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Bus..." tag="2" id="In2-Mi-002">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In2-Ac-002"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="CIAs..." tag="3" id="In3-Mi-003">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In3-Ac-003"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="VICII..." tag="4" id="In4-Mi-004">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In4-Ac-004"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="SID..." tag="5" id="In5-Mi-005">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In5-Ac-005"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Events..." tag="6" id="In6-Mi-006">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In6-Ac-006"/>
+                                            </connections>
+                                        </menuItem>
+                                    </items>
+                                </menu>
                             </menuItem>
                             <menuItem title="Dashboard..." id="02W-sT-jHS" userLabel="Dashboard...">
                                 <modifierMask key="keyEquivalentModifierMask"/>

@@ -11,9 +11,7 @@ extension NSToolbarItem.Identifier {
 
     static let progress = NSToolbarItem.Identifier("Inspector.Progress")
     static let execution = NSToolbarItem.Identifier("Inspector.Execution")
-    static let target = NSToolbarItem.Identifier("Inspector.Target")
     static let format = NSToolbarItem.Identifier("Inspector.Format")
-    static let newInspector = NSToolbarItem.Identifier("Inspector.New")
 }
 
 @MainActor
@@ -25,9 +23,7 @@ class InspectorToolbar: NSToolbar, NSToolbarDelegate {
 
     var progress: MyToolbarItem!
     var execution: MyToolbarItemGroup!
-    var target: MyToolbarMenuItem!
     var format: MyToolbarMenuItem!
-    var newInspector: MyToolbarItem!
 
     // Set to true to gray out all toolbar items
     var globalDisable = false
@@ -58,9 +54,7 @@ class InspectorToolbar: NSToolbar, NSToolbarDelegate {
 
         return [ .progress,
                  .execution,
-                 .target,
                  .format,
-                 .newInspector,
                  .flexibleSpace ]
     }
 
@@ -70,9 +64,7 @@ class InspectorToolbar: NSToolbar, NSToolbarDelegate {
                  .flexibleSpace,
                  .execution,
                  .flexibleSpace,
-                 .target,
-                 .format,
-                 .newInspector ]
+                 .format ]
     }
 
     func toolbar(_ toolbar: NSToolbar,
@@ -121,24 +113,6 @@ class InspectorToolbar: NSToolbar, NSToolbarDelegate {
                                            label: "Execution")
             return execution
 
-        case .target:
-
-            let menuItems = [ (Symbol.chip, "CPU", 0),
-                              (Symbol.chip, "Memory", 1),
-                              (Symbol.bus, "Bus", 2),
-                              (Symbol.chip, "CIAs", 3),
-                              (Symbol.chip, "VICII", 4),
-                              (Symbol.chip, "SID", 5),
-                              (Symbol.alarm, "Events", 6) ]
-
-            target = MyToolbarMenuItem(identifier: .target,
-                                       menuItems: menuItems,
-                                       image: .magnifyingglass,
-                                       action: #selector(targetAction(_:)),
-                                       target: self,
-                                       label: "Target")
-            return target
-
         case .format:
 
             let menuItems = [ (Symbol.bulletlist, "Hexadecimal", 0),
@@ -153,15 +127,6 @@ class InspectorToolbar: NSToolbar, NSToolbarDelegate {
                                        target: self,
                                        label: "Format")
             return format
-
-        case .newInspector:
-
-            newInspector = MyToolbarItem(identifier: .newInspector,
-                                         image: .plus,
-                                         action: #selector(plusAction),
-                                         target: self,
-                                         label: "New")
-            return newInspector
 
         default:
             return nil
@@ -258,18 +223,7 @@ class InspectorToolbar: NSToolbar, NSToolbarDelegate {
         emu.finishFrame()
     }
 
-    @objc private func targetAction(_ sender: NSMenuItem) {
-
-        inspector.selectPanel(sender.tag)
-    }
-
     @objc private func formatAction(_ sender: NSMenuItem) {
 
         inspector.format = sender.tag
-    }
-
-    @objc private func plusAction(_ sender: NSButton) {
-
-        inspector.parent.addInspector()
-    }
-}
+    }}
