@@ -56,7 +56,7 @@ class Dashboard: DialogController {
         if let viewController = contentViewController as? DashboardViewController {
             viewController.myController = controller
             viewController.emu = emu
-            viewController.emuFpsPanel.model.range = 0...(2 * emu!.vic.traits.fps)
+            viewController.updateFpsRange()
             viewController.waveformLPanel.audioPort = emu?.audioPort
             viewController.waveformLPanel.sid = emu?.sid
             // viewController.waveformRPanel.audioPort = emu?.audioPort

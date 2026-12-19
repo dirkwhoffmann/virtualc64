@@ -187,6 +187,15 @@ class DashboardViewController: NSViewController {
         }
     }
     
+    // Adjusts the range of the refresh rate panel to the video standard (PAL or NTSC)
+    func updateFpsRange() {
+
+        guard let fps = emu?.vic.traits.fps else { return }
+
+        let range = 0...(2 * fps)
+        if emuFpsPanel.model.range != range { emuFpsPanel.model.range = range }
+    }
+
     func continuousRefresh() {
 
         guard let emu = emu else { return }
@@ -199,13 +208,12 @@ class DashboardViewController: NSViewController {
 
         // Emulator
         emuFpsPanel.model.add(myController.speedometer.emuFps)
+        updateFpsRange()
         emuMhzPanel.model.add(myController.speedometer.mhz)
         
         // CIAs
         cia1Panel.model.add(1.0 - emu.cia1.stats.idlePercentage)
         cia2Panel.model.add(1.0 - emu.cia2.stats.idlePercentage)
-        cia1Panel.model.range = 0...(2 * emu.vic.traits.fps)
-        cia2Panel.model.range = 0...(2 * emu.vic.traits.fps)
 
         // Audio
         fillLevelPanel.model.add(emu.audioPort.stats.fillLevel)

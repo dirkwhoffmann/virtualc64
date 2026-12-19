@@ -43,10 +43,10 @@ typedef struct
 
 AudioPortConfig;
 
-/// State of the audio port (currently carries no data)
+/// State of the audio port
 typedef struct
 {
-
+    bool isMuted;                           ///< Indicates whether the final volume is zero
 }
 AudioPortInfo;
 

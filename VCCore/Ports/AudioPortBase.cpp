@@ -66,7 +66,11 @@ AudioPort::_dump(Category category, std::ostream &os) const
 AudioPortInfo
 AudioPort::cacheInfo() const
 {
-    return AudioPortInfo { };
+    AudioPortInfo info;
+
+    info.isMuted = isMuted();
+
+    return info;
 }
 
 AudioPortMetrics
