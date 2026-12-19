@@ -7,3 +7,4 @@
 #import "VirtualC64.h"
 #import "EmulatorProxy.h"
 #import "iCarousel.h"
+#import "GamepadProxy.h"

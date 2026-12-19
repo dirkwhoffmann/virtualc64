@@ -236,6 +236,9 @@ extension MyController {
     
     func update(frames: Int64) {
         
+        // Process pending game pad events
+        myAppDelegate.gamepads.poll()
+
         // Refresh the GUI if the configuration has changed (once per frame)
         if configIsDirty {
             configIsDirty = false

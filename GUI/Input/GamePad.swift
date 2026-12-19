@@ -9,10 +9,23 @@
 
 import IOKit.hid
 
+// SDL's standard game pad buttons and axes (SDL_GamepadButton, SDL_GamepadAxis)
+enum SDLButton: Int {
+
+    case south = 0, east, west, north, back, guide, start, leftStick, rightStick
+    case leftShoulder, rightShoulder, dpadUp, dpadDown, dpadLeft, dpadRight
+}
+
+enum SDLAxis: Int {
+
+    case leftX = 0, leftY, rightX, rightY, leftTrigger, rightTrigger
+}
+
 /* An object of this class represents an input device connected to the Game
- * Port. The object can either represent a connected HID device or a keyboard
- * emulated device. In the first case, the object serves as a callback handler
- * for HID events. In the latter case, it translates keyboard events to
+ * Port. The object can either represent a connected game pad, a connected HID
+ * mouse, or a keyboard emulated device. In the first case, the object
+ * translates the events delivered by the game pad backend (rilib / SDL) to
+ * GamePadAction events. In the last case, it translates keyboard events to
  * GamePadAction events by utilizing a key map.
  */
 @MainActor
@@ -22,21 +35,34 @@ class GamePad {
     var manager: GamePadManager
     var prefs: Preferences { return manager.controller.pref }
     var config: Configuration { return manager.controller.config }
-    var db: DeviceDatabase { return myAppDelegate.database }
     
     // The control port this device is connected to (0, 1, or nil)
     var port: Int? { didSet { assert(port == nil || port == 0 || port == 1) } }
 
-    // HID mapping
-    var mapping: HIDMapping?
-    
-    // Reference to the HID device
+    // Reference to the HID device (mice)
     var device: IOHIDDevice?
-    var vendorID: String { return device?.vendorID ?? "" }
-    var productID: String { return device?.productID ?? "" }
+
+    // SDL's instance ID (game pads)
+    var sdlId: Int?
+
+    // Device information as reported by SDL (game pads)
+    var sdlInfo: GamepadInfoProxy? {
+        return sdlId.flatMap { myAppDelegate.gamepads.sdl.gamepad($0) }
+    }
+
+    var vendorID: String {
+        if let info = sdlInfo { return "\(info.vendorId)" }
+        return device?.vendorID ?? ""
+    }
+    var productID: String {
+        if let info = sdlInfo { return "\(info.productId)" }
+        return device?.productID ?? ""
+    }
+    var version: String {
+        if let info = sdlInfo { return "\(info.productVersion)" }
+        return device?.versionNumberKey ?? ""
+    }
     var locationID: String { return device?.locationID ?? "" }
-    var version: String { return device?.versionNumberKey ?? "" }
-    var guid: GUID { return device?.guid ?? GUID() }
     
     // Type of the managed device (joystick or mouse)
     var type: ControlPortDevice
@@ -49,9 +75,9 @@ class GamePad {
     // Icon of this device
     var icon: NSImage?
     
-    // Indicates if this device is officially supported
-    var isKnown: Bool { return db.isKnown(guid: guid) }
-    
+    // Indicates if SDL knows this device (only meaningful for game pads)
+    var isKnown: Bool { return sdlInfo?.known ?? false }
+
     // Keymap of the managed device (only set for keyboard emulated devices)
     var keyMap: Int?
     
@@ -67,35 +93,20 @@ class GamePad {
      */
     var oldEvents: [Int: [GamePadAction]] = [:]
     
-    // Receivers for HID events
-    let inputValueCallback: IOHIDValueCallback = {
-        inContext, inResult, inSender, value in
-        let this: GamePad = unsafeBitCast(inContext, to: GamePad.self)
-        this.hidInputValueAction(context: inContext,
-                                 result: inResult,
-                                 sender: inSender,
-                                 value: value)
-    }
-    
-    init(manager: GamePadManager, device: IOHIDDevice? = nil, type: ControlPortDevice) {
+    init(manager: GamePadManager, device: IOHIDDevice? = nil, sdlId: Int? = nil, type: ControlPortDevice) {
         
         self.manager = manager
         self.device = device
+        self.sdlId = sdlId
         self.type = type
         
-        name = device?.name ?? "HID device"
+        if let info = sdlInfo {
+            name = info.name
+        } else {
+            name = device?.name ?? "HID device"
+        }
         // icon = NSImage(named: isMouse ? "devMouseTemplate" : "devGamepad1Template")!
         icon = isMouse ? Symbol.get(.mouse) : Symbol.get(.gamecontroller)
-        
-        updateMapping()
-    }
-    
-    func updateMapping() {
-        
-        if device != nil {
-            
-            mapping = db.query(guid: device!.guid)
-        }
     }
     
     func property(key: String) -> String? {
@@ -223,21 +234,16 @@ class GamePad {
     }
     
     //
-    // Responding to HID events
+    // Responding to game pad events
     //
-    
-    // Based on
-    // http://docs.ros.org/hydro/api/oculus_sdk/html/OSX__Gamepad_8cpp_source.html#l00170
-    
-    func mapAnalogAxis(value: IOHIDValue, element: IOHIDElement) -> Int? {
-        
-        let min = IOHIDElementGetLogicalMin(element)
-        let max = IOHIDElementGetLogicalMax(element)
-        let val = IOHIDValueGetIntegerValue(value)
-        
-        var v = (Double) (val - min) / (Double) (max - min)
-        v = v * 2.0 - 1.0
-        
+
+    /* Maps an axis value to -1, 0, or 1. Returns nil if the value lies in the
+     * hysteresis band between the two thresholds.
+     */
+    func mapAnalogAxis(value: Int) -> Int? {
+
+        let v = (Double(value) + 32768.0) / 65535.0 * 2.0 - 1.0
+
         if v < 0 {
             if v < -0.45 { return -1 }
             if v > -0.35 { return 0 }
@@ -245,129 +251,73 @@ class GamePad {
             if v > 0.45 { return 1 }
             if v < 0.35 { return 0 }
         }
-        
+
         return nil // Dead zone
     }
-    
-    func mapHatSwitch(value: IOHIDValue, element: IOHIDElement) -> Int? {
-        
-        
-        let val = IOHIDValueGetIntegerValue(value)
-        let min = IOHIDElementGetLogicalMin(element)
-        
-        // let max = IOHIDElementGetLogicalMax(element)
-        // print("min = \(min) max = \(max) val = \(val)")
-        
-        switch (val - min) {
-        case 0: return 1
-        case 1: return 1 | 2
-        case 2: return 2
-        case 3: return 2 | 4
-        case 4: return 4
-        case 5: return 4 | 8
-        case 6: return 8
-        case 7: return 8 | 1
-        default: return 0
+
+    func sdlButtonAction(button: Int, down: Bool) {
+
+        var events: [GamePadAction]?
+
+        switch SDLButton(rawValue: button) {
+
+        case .south, .east, .west, .north, .leftShoulder, .rightShoulder:
+            events = down ? [.PRESS_FIRE] : [.RELEASE_FIRE]
+        case .dpadUp:
+            events = down ? [.PULL_UP] : [.RELEASE_Y]
+        case .dpadDown:
+            events = down ? [.PULL_DOWN] : [.RELEASE_Y]
+        case .dpadLeft:
+            events = down ? [.PULL_LEFT] : [.RELEASE_X]
+        case .dpadRight:
+            events = down ? [.PULL_RIGHT] : [.RELEASE_X]
+        default:
+            break
         }
+
+        let text = "\(GamepadManagerProxy.buttonName(button)) = \(down ? 1 : 0)"
+        process(text: text, key: button, events: events)
     }
-    
-    func hidInputValueAction(context: UnsafeMutableRawPointer?,
-                             result: IOReturn,
-                             sender: UnsafeMutableRawPointer?,
-                             value: IOHIDValue) {
-        
-        var hidEvent: (HIDEvent, Int, Int)?
-        
-        let element   = IOHIDValueGetElement(value)
-        let intValue  = Int(IOHIDValueGetIntegerValue(value))
-        let usagePage = Int(IOHIDElementGetUsagePage(element))
-        let usage     = Int(IOHIDElementGetUsage(element))
-        
-        // debug(.hid, "usagePage = \(usagePage) usage = \(usage) value = \(intValue)")
-        
-        if usagePage == kHIDPage_Button {
-            
-            // usage - 1 yields the button number with 0 = first button
-            hidEvent = (.BUTTON, usage - 1, intValue)
+
+    func sdlAxisAction(axis: Int, value: Int) {
+
+        guard let v = mapAnalogAxis(value: value) else { return }
+
+        var events: [GamePadAction]?
+
+        switch SDLAxis(rawValue: axis) {
+
+        case .leftX, .rightX:
+            events = [-1: [.PULL_LEFT], 0: [.RELEASE_X], 1: [.PULL_RIGHT]][v]
+        case .leftY, .rightY:
+            events = [-1: [.PULL_UP], 0: [.RELEASE_Y], 1: [.PULL_DOWN]][v]
+        default:
+            break
         }
-        
-        if usagePage == kHIDPage_GenericDesktop {
-            
-            switch usage {
-                
-            case kHIDUsage_GD_X: // A0
-                if let value = mapAnalogAxis(value: value, element: element) {
-                    hidEvent = (.AXIS, 0, value)
-                }
-                
-            case kHIDUsage_GD_Y: // A1
-                if let value = mapAnalogAxis(value: value, element: element) {
-                    hidEvent = (.AXIS, 1, value)
-                }
-                
-            case kHIDUsage_GD_Z: // A2
-                if let value = mapAnalogAxis(value: value, element: element) {
-                    hidEvent = (.AXIS, 2, value)
-                }
-                
-            case kHIDUsage_GD_Rx: // A3
-                if let value = mapAnalogAxis(value: value, element: element) {
-                    hidEvent = (.AXIS, 3, value)
-                }
-                
-            case kHIDUsage_GD_Ry: // A4
-                if let value = mapAnalogAxis(value: value, element: element) {
-                    hidEvent = (.AXIS, 4, value)
-                }
-                
-            case kHIDUsage_GD_Rz: // A5
-                if let value = mapAnalogAxis(value: value, element: element) {
-                    hidEvent = (.AXIS, 5, value)
-                }
-                
-            case kHIDUsage_GD_Hatswitch:
-                if let value = mapHatSwitch(value: value, element: element) {
-                    hidEvent = (.HATSWITCH, 0, value)
-                }
-                
-            case kHIDUsage_GD_DPadUp:
-                hidEvent = (.DPAD_UP, 0, intValue == 0 ? 0 : 1)
-                
-            case kHIDUsage_GD_DPadDown:
-                hidEvent = (.DPAD_DOWN, 0, intValue == 0 ? 0 : 1)
-                
-            case kHIDUsage_GD_DPadRight:
-                hidEvent = (.DPAD_RIGHT, 0, intValue == 0 ? 0 : 1)
-                
-            case kHIDUsage_GD_DPadLeft:
-                hidEvent = (.DPAD_LEFT, 0, intValue == 0 ? 0 : 1)
-                
-            default:
-                loginfo(.hid, "Unknown HID usage: \(usage)")
-            }
+
+        let text = "\(GamepadManagerProxy.axisName(axis)) = \(v)"
+        process(text: text, key: 100 + axis, events: events)
+    }
+
+    private func process(text: String, key: Int, events: [GamePadAction]?) {
+
+        // Notify the GUI
+        if let controller = myAppDelegate.settingsController, controller.isVisible {
+            controller.devicesVC?.refreshDeviceEvent(text: text)
         }
-        
-        if let hid = hidEvent {
-            
-            // Notify the GUI
-            if let controller = myAppDelegate.settingsController, controller.isVisible {
-                controller.devicesVC?.refreshDeviceEvent(event: hid.0, nr: hid.1, value: hid.2)
-            }
-            
-            // Map the HID event to an action list
-            if let events = mapping?[hid.0]?[hid.1]?[hid.2] {
-                
-                // Only proceed if the event is different than the previous one
-                if oldEvents[usage] != events {
-                    
-                    // Trigger events
-                    processJoystickEvents(events: events)
-                    oldEvents[usage] = events
-                }
+
+        if let events = events {
+
+            // Only proceed if the event is different than the previous one
+            if oldEvents[key] != events {
+
+                // Trigger events
+                processJoystickEvents(events: events)
+                oldEvents[key] = events
             }
         }
     }
-    
+
     //
     // Emulate events on the C64 side
     //

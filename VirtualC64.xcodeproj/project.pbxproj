@@ -621,7 +621,6 @@
 		50B114B92E8FB13400EC854D /* LiveTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50B114B82E8FB12E00EC854D /* LiveTextField.swift */; };
 		50B114BB2E8FB14A00EC854D /* PageDotsIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50B114BA2E8FB14400EC854D /* PageDotsIndicator.swift */; };
 		50B165AE25B06A03009B576D /* TextureToolbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50B165AD25B06A03009B576D /* TextureToolbox.swift */; };
-		50B1A61D25A2368D00201A2C /* DeviceDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50B1A61C25A2368D00201A2C /* DeviceDatabase.swift */; };
 		50B1A61F25A2386F00201A2C /* HIDExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50B1A61E25A2386F00201A2C /* HIDExtensions.swift */; };
 		50B485FD24FA1D3200844133 /* iCarousel.m in Sources */ = {isa = PBXBuildFile; fileRef = 50B485FC24FA1D3200844133 /* iCarousel.m */; };
 		50B7566C2617703100CE1865 /* RessourceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50B7566B2617703100CE1865 /* RessourceManager.swift */; };
@@ -744,6 +743,11 @@
 		FA40A0CFB674D664C776F88E /* CartManager.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 13644182AD76BB0DF51FA6F9 /* CartManager.cpp */; };
 		E8FC1D722AEB1D11D375074C /* CartDetector.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 48246C4D93C5AAFCEB6FB497 /* CartDetector.cpp */; };
 		2958660B0AD36286FC17D8FB /* CartsAtari2600.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CB1CA2A4C29E673E5ADC9790 /* CartsAtari2600.cpp */; };
+		CAE914742C1960953D7D8A3A /* GamepadBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26B1F5009A33E866A51FFE6B /* GamepadBackend.swift */; };
+		B81F4119DCEE8558CC77CF62 /* GamepadManager.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 620FDD00F43DEC9B252A39CD /* GamepadManager.cpp */; };
+		B61C2E15095F0A34160B056B /* GamepadProxy.mm in Sources */ = {isa = PBXBuildFile; fileRef = 8F5DCE9BAF40EB91F5AF395C /* GamepadProxy.mm */; };
+		BEE87E3ADE383088F61260DE /* SDL3.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 94415F0EA0F95B1120C72B9B /* SDL3.framework */; };
+		9E6786885E8FB5F2CCE98EC5 /* SDL3.framework in CopyFiles */ = {isa = PBXBuildFile; fileRef = 94415F0EA0F95B1120C72B9B /* SDL3.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -753,6 +757,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				9E6786885E8FB5F2CCE98EC5 /* SDL3.framework in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1506,7 +1511,6 @@
 		50B1A61825A208D900201A2C /* MouseTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MouseTypes.h; sourceTree = "<group>"; };
 		50B1A61925A209A200201A2C /* CartridgeTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CartridgeTypes.h; sourceTree = "<group>"; };
 		50B1A61A25A20A8900201A2C /* MediaFileTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MediaFileTypes.h; sourceTree = "<group>"; };
-		50B1A61C25A2368D00201A2C /* DeviceDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceDatabase.swift; sourceTree = "<group>"; };
 		50B1A61E25A2386F00201A2C /* HIDExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HIDExtensions.swift; sourceTree = "<group>"; };
 		50B485FC24FA1D3200844133 /* iCarousel.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = iCarousel.m; sourceTree = "<group>"; };
 		50B485FE24FA1D4100844133 /* iCarousel.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = iCarousel.h; sourceTree = "<group>"; };
@@ -1660,6 +1664,12 @@
 		9A9A5C7ED9F31DBAE7830749 /* CartDetector.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CartDetector.h; sourceTree = "<group>"; };
 		48246C4D93C5AAFCEB6FB497 /* CartDetector.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CartDetector.cpp; sourceTree = "<group>"; };
 		CB1CA2A4C29E673E5ADC9790 /* CartsAtari2600.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CartsAtari2600.cpp; sourceTree = "<group>"; };
+		26B1F5009A33E866A51FFE6B /* GamepadBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamepadBackend.swift; sourceTree = "<group>"; };
+		4EAA282514366B4C695278B2 /* GamepadManager.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GamepadManager.h; sourceTree = "<group>"; };
+		620FDD00F43DEC9B252A39CD /* GamepadManager.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = GamepadManager.cpp; sourceTree = "<group>"; };
+		2E9E6CF6844D95ECD7960765 /* GamepadProxy.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GamepadProxy.h; sourceTree = "<group>"; };
+		8F5DCE9BAF40EB91F5AF395C /* GamepadProxy.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = GamepadProxy.mm; sourceTree = "<group>"; };
+		94415F0EA0F95B1120C72B9B /* SDL3.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = Frameworks/SDL3.framework; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1682,6 +1692,7 @@
 				50A0E0250A8F332A0067714C /* System.framework in Frameworks */,
 				025229EF0AF27E740024DAB3 /* CoreAudio.framework in Frameworks */,
 				50F2381E12DF505B00B1F275 /* Quartz.framework in Frameworks */,
+				BEE87E3ADE383088F61260DE /* SDL3.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1741,6 +1752,7 @@
 				025229EE0AF27E740024DAB3 /* CoreAudio.framework */,
 				50A0E0240A8F332A0067714C /* System.framework */,
 				50A0E0200A8F33120067714C /* IOKit.framework */,
+				94415F0EA0F95B1120C72B9B /* SDL3.framework */,
 				1058C7A6FEA54F5311CA2CBB /* Linked Frameworks */,
 				1058C7A8FEA54F5311CA2CBB /* Other Frameworks */,
 			);
@@ -1856,7 +1868,8 @@
 				50B1A61E25A2386F00201A2C /* HIDExtensions.swift */,
 				50FF818E1F88D9100004548A /* GamePad.swift */,
 				50C9B3C41F879A3900EA35C6 /* GamePadManager.swift */,
-				50B1A61C25A2368D00201A2C /* DeviceDatabase.swift */,
+				26B1F5009A33E866A51FFE6B /* GamepadBackend.swift */,
+				B90DF626199EE57A9030EB22 /* rilib */,
 				50653EFB1EF8F347008AA1F2 /* KeyboardController.swift */,
 				50D2A69F210F20F700F13D43 /* VirtualKeyboardController.swift */,
 				50FE5B352039B3B7006CE7C7 /* MacKey.swift */,
@@ -2453,6 +2466,8 @@
 				50B171051EE6AB840019E8D4 /* Bridging-Header.h */,
 				50176C790A6F7357009E80BD /* EmulatorProxy.h */,
 				50176C7A0A6F7357009E80BD /* EmulatorProxy.mm */,
+				2E9E6CF6844D95ECD7960765 /* GamepadProxy.h */,
+				8F5DCE9BAF40EB91F5AF395C /* GamepadProxy.mm */,
 				50F062E2258DE564009A6B21 /* TypeExtensions.swift */,
 				50D3091F24C625B200B92563 /* ProxyExtensions.swift */,
 			);
@@ -3349,6 +3364,15 @@
 			path = Carts;
 			sourceTree = "<group>";
 		};
+		B90DF626199EE57A9030EB22 /* rilib */ = {
+			isa = PBXGroup;
+			children = (
+				4EAA282514366B4C695278B2 /* GamepadManager.h */,
+				620FDD00F43DEC9B252A39CD /* GamepadManager.cpp */,
+			);
+			path = rilib;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -3847,6 +3871,9 @@
 				50763277202989D300575110 /* DialogController.swift in Sources */,
 				5018BFAB24B4843200551848 /* Primitives.swift in Sources */,
 				50176C810A6F7357009E80BD /* EmulatorProxy.mm in Sources */,
+				B61C2E15095F0A34160B056B /* GamepadProxy.mm in Sources */,
+				B81F4119DCEE8558CC77CF62 /* GamepadManager.cpp in Sources */,
+				CAE914742C1960953D7D8A3A /* GamepadBackend.swift in Sources */,
 				504C437624AF29AC00E69CAE /* P00File.cpp in Sources */,
 				5038CA9520B6C2AC000D9193 /* VICIIInspector.swift in Sources */,
 				50BD64192C0373F9007CD347 /* PowerPortBase.cpp in Sources */,
@@ -3975,7 +4002,6 @@
 				507E7AA224FB897D00AB433C /* Screenshot.swift in Sources */,
 				50726F2F295C27360031F2F5 /* EventInspector.swift in Sources */,
 				50B114B92E8FB13400EC854D /* LiveTextField.swift in Sources */,
-				50B1A61D25A2368D00201A2C /* DeviceDatabase.swift in Sources */,
 				50A22A1D261871E600C9FB1E /* Layer.swift in Sources */,
 				50ED5BF812DD99C000596417 /* Speedometer.swift in Sources */,
 				504C43AB24AF29AC00E69CAE /* CIA.cpp in Sources */,
@@ -4231,6 +4257,7 @@
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(PROJECT_DIR)",
+					"$(PROJECT_DIR)/Frameworks",
 				);
 				FRAMEWORK_SEARCH_PATHS_QUOTED_FOR_TARGET_1 = "\"$(SRCROOT)\"";
 				GCC_PREPROCESSOR_DEFINITIONS = (
@@ -4243,6 +4270,7 @@
 					VCCore,
 					VCCore/rvlib,
 					VCCore/utlib/include,
+					GUI/Input/rilib,
 					"$(SRCROOT)",
 				);
 				INFOPLIST_FILE = Resources/Info.plist;
@@ -4292,6 +4320,7 @@
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(PROJECT_DIR)",
+					"$(PROJECT_DIR)/Frameworks",
 				);
 				FRAMEWORK_SEARCH_PATHS_QUOTED_1 = "\"$(SYSTEM_DEVELOPER_DIR)/SDKs/MacOSX10.4u.sdk/System/Library/Frameworks\"";
 				FRAMEWORK_SEARCH_PATHS_QUOTED_FOR_TARGET_1 = "\"$(SRCROOT)\"";
@@ -4302,6 +4331,7 @@
 					VCCore,
 					VCCore/rvlib,
 					VCCore/utlib/include,
+					GUI/Input/rilib,
 					"$(SRCROOT)",
 				);
 				INFOPLIST_FILE = Resources/Info.plist;
