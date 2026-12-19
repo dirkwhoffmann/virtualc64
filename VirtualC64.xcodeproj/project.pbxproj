@@ -636,6 +636,8 @@
 		50BD64122C03396D007CD347 /* DriveBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50BD64102C03396D007CD347 /* DriveBase.cpp */; };
 		50BD64152C035682007CD347 /* Gmod2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50BD64132C035682007CD347 /* Gmod2.cpp */; };
 		50BD64162C035682007CD347 /* Gmod2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50BD64132C035682007CD347 /* Gmod2.cpp */; };
+		50C0DE012F00000100C0FFEE /* Gmod3.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50C0DE032F00000100C0FFEE /* Gmod3.cpp */; };
+		50C0DE022F00000100C0FFEE /* Gmod3.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50C0DE032F00000100C0FFEE /* Gmod3.cpp */; };
 		50BD64192C0373F9007CD347 /* PowerPortBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50BD64182C0373F9007CD347 /* PowerPortBase.cpp */; };
 		50BD641A2C0373F9007CD347 /* PowerPortBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50BD64182C0373F9007CD347 /* PowerPortBase.cpp */; };
 		50BD641D2C04C05A007CD347 /* Heatmap.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50BD641B2C04C05A007CD347 /* Heatmap.cpp */; };
@@ -1531,6 +1533,8 @@
 		50BD64102C03396D007CD347 /* DriveBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DriveBase.cpp; sourceTree = "<group>"; };
 		50BD64132C035682007CD347 /* Gmod2.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Gmod2.cpp; sourceTree = "<group>"; };
 		50BD64142C035682007CD347 /* Gmod2.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Gmod2.h; sourceTree = "<group>"; };
+		50C0DE032F00000100C0FFEE /* Gmod3.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Gmod3.cpp; sourceTree = "<group>"; };
+		50C0DE042F00000100C0FFEE /* Gmod3.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Gmod3.h; sourceTree = "<group>"; };
 		50BD64182C0373F9007CD347 /* PowerPortBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = PowerPortBase.cpp; sourceTree = "<group>"; };
 		50BD641B2C04C05A007CD347 /* Heatmap.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Heatmap.cpp; sourceTree = "<group>"; };
 		50BD641C2C04C05A007CD347 /* Heatmap.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Heatmap.h; sourceTree = "<group>"; };
@@ -2095,6 +2099,8 @@
 				50F0EB7825CC33B3002D0D72 /* GameKiller.cpp */,
 				50BD64142C035682007CD347 /* Gmod2.h */,
 				50BD64132C035682007CD347 /* Gmod2.cpp */,
+				50C0DE042F00000100C0FFEE /* Gmod3.h */,
+				50C0DE032F00000100C0FFEE /* Gmod3.cpp */,
 				504C42AA24AF29AB00E69CAE /* Isepic.h */,
 				504C42BA24AF29AB00E69CAE /* Isepic.cpp */,
 				504C42AE24AF29AB00E69CAE /* Kcs.h */,
@@ -3706,6 +3712,7 @@
 				50BD64122C03396D007CD347 /* DriveBase.cpp in Sources */,
 				50B98B4B2BFDF5FC00FA1EC6 /* AudioPortBase.cpp in Sources */,
 				50BD64162C035682007CD347 /* Gmod2.cpp in Sources */,
+				50C0DE022F00000100C0FFEE /* Gmod3.cpp in Sources */,
 				50726F8E2961CA0D0031F2F5 /* FreezeFrame.cpp in Sources */,
 				50726FA32961CA1C0031F2F5 /* RomFile.cpp in Sources */,
 				50726F582961C9A10031F2F5 /* CIARegs.cpp in Sources */,
@@ -3949,6 +3956,7 @@
 				50CD369C2817D69000E40BFC /* Defaults.cpp in Sources */,
 				507887CC20B1858B00941F7E /* MemTableView.swift in Sources */,
 				50BD64152C035682007CD347 /* Gmod2.cpp in Sources */,
+				50C0DE012F00000100C0FFEE /* Gmod3.cpp in Sources */,
 				504C439A24AF29AC00E69CAE /* dac.cc in Sources */,
 				50A22A202618720100C9FB1E /* SplashScreen.swift in Sources */,
 				50BB3E952B7A426800B2D87B /* CmdQueue.cpp in Sources */,

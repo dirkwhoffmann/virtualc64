@@ -22,7 +22,7 @@ Cartridge::isKnownType(CartridgeType type)
 {
     if (CRT_UNKNOWN) return false;
 
-    return type >= CartridgeType::NORMAL && type <= CartridgeType::GMOD2;
+    return type >= CartridgeType::NORMAL && type <= CartridgeType::GMOD3;
 }
 
 bool
@@ -70,6 +70,7 @@ Cartridge::isSupportedType(CartridgeType type)
         case CartridgeType::PAGEFOX:
         case CartridgeType::KINGSOFT:
         case CartridgeType::GMOD2:
+        case CartridgeType::GMOD3:
 
 
         case CartridgeType::ISEPIC:
@@ -137,6 +138,7 @@ Cartridge::makeWithType(C64 &c64, CartridgeType type)
         case CartridgeType::PAGEFOX:           cart = new PageFox(c64); break;
         case CartridgeType::KINGSOFT:          cart = new Kingsoft(c64); break;
         case CartridgeType::GMOD2:             cart = new Gmod2(c64); break;
+        case CartridgeType::GMOD3:             cart = new Gmod3(c64); break;
         case CartridgeType::ISEPIC:            cart = new Isepic(c64); break;
         case CartridgeType::GEO_RAM:           cart = new GeoRAM(c64); break;
         case CartridgeType::REU:               cart = new Reu(c64); break;

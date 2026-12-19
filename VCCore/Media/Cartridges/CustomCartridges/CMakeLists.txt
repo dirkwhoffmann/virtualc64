@@ -14,6 +14,7 @@ Funplay.cpp
 GameKiller.cpp
 GeoRam.cpp
 Gmod2.cpp
+Gmod3.cpp
 Isepic.cpp
 Kcs.cpp
 Kingsoft.cpp

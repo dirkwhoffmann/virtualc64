@@ -47,8 +47,8 @@ public:
         return traits;
     }
 
-    // Maximum number of chip packets on a single cartridge
-    static const isize MAX_PACKETS = 128;
+    // Maximum number of chip packets on a single cartridge (16 MB GMOD3)
+    static const isize MAX_PACKETS = 2048;
 
 
     //
@@ -330,6 +330,13 @@ public:
 
     //  Banks out a chip (RAM will be visible again)
     void bankOut(isize nr);
+
+protected:
+
+    // Provides write access to the data of a chip (used by flash cartridges)
+    u8 *romData(isize nr) const { return packet[nr] ? packet[nr]->rom : nullptr; }
+
+public:
 
 
     //

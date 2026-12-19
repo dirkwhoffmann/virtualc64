@@ -28,7 +28,7 @@ namespace vc64 {
 class CRTFile : public AnyFile {
 
     // Maximum number of chip packets in a CRT file
-    static const isize MAX_PACKETS = 128;
+    static const isize MAX_PACKETS = 2048;
 
     // Number of chips contained in cartridge file
     isize numberOfChips = 0;

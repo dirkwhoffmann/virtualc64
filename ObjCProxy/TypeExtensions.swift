@@ -257,6 +257,8 @@ extension CartridgeType {
         case .RRNETMK3: return "RRNETMK3"
         case .EASYCALC: return "Easy Calc"
         case .GMOD2: return "GMOD 2"
+        case .MAX_BASIC: return "MAX Basic"
+        case .GMOD3: return "GMOD 3"
             
         default: return "CRT type \(self.rawValue) (Unknown)"
         }
