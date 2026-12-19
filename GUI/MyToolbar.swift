@@ -272,14 +272,18 @@ class MyToolbar: NSToolbar, NSToolbarDelegate {
     private lazy var inspectorMenu: NSMenu = {
 
         let menu = NSMenu()
-        let panels: [(Symbol, Inspector.Panel)] = [ (.chip, .cpu),
-                                                    (.chip, .memory),
-                                                    (.bus, .bus),
-                                                    (.chip, .cia),
-                                                    (.chip, .vicii),
-                                                    (.chip, .sid),
-                                                    (.alarm, .events) ]
-        for (image, panel) in panels {
+        let panels: [(Symbol, Inspector.Panel)?] = [ (.chip, .cpu),
+                                                     (.chip, .memory),
+                                                     (.chip, .cia),
+                                                     (.chip, .vicii),
+                                                     (.chip, .sid),
+                                                     (.alarm, .events),
+                                                     nil,
+                                                     (.bus, .logicAnalyzer),
+                                                     (.bus, .xray) ]
+        for entry in panels {
+
+            guard let (image, panel) = entry else { menu.addItem(NSMenuItem.separator()); continue }
 
             let item = menu.addItem(withTitle: panel.title,
                                     action: #selector(openInspectorAction(_:)), keyEquivalent: "")

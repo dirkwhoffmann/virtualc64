@@ -17,7 +17,10 @@
 		5008784B2ECB680A0077F45F /* StdioTransport.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5008784A2ECB68040077F45F /* StdioTransport.cpp */; };
 		5008784C2ECB680A0077F45F /* StdioTransport.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5008784A2ECB68040077F45F /* StdioTransport.cpp */; };
 		5009CF3324C0B8EF00F674FF /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5009CF3224C0B8EF00F674FF /* Preferences.swift */; };
-		500A52B12DD4F93C00B06D23 /* BusInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 500A52B02DD4F93800B06D23 /* BusInspector.swift */; };
+		500A52B12DD4F93C00B06D23 /* XRayInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 500A52B02DD4F93800B06D23 /* XRayInspector.swift */; };
+		DBA41ECCCC3FC1626E53A130 /* LogicViewFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC84D8DBC74254770F58904 /* LogicViewFormatter.swift */; };
+		8F219E9CB0EB53F16947CCF2 /* LogicView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 729FAE923D5A4FD12AABFE22 /* LogicView.swift */; };
+		149D439536B3216FDAEEB975 /* LogicAnalyzerInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C123B1612DD272D1371C17 /* LogicAnalyzerInspector.swift */; };
 		500C1C752965D10F00071AF3 /* StrWriter.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 501C46BD2965C54200C4B27B /* StrWriter.cpp */; };
 		500C1C762965D11000071AF3 /* StrWriter.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 501C46BD2965C54200C4B27B /* StrWriter.cpp */; };
 		500C1C792965E7D300071AF3 /* PeddleDisassembler.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 500C1C772965E7D300071AF3 /* PeddleDisassembler.cpp */; };
@@ -668,7 +671,8 @@
 		50D3092024C625B200B92563 /* ProxyExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50D3091F24C625B200B92563 /* ProxyExtensions.swift */; };
 		5E77C0C1000000000000A002 /* CPUInspector.xib in Resources */ = {isa = PBXBuildFile; fileRef = 5E77C0C1000000000000A001 /* CPUInspector.xib */; };
 		5E77C0C1000000000001A002 /* MemoryInspector.xib in Resources */ = {isa = PBXBuildFile; fileRef = 5E77C0C1000000000001A001 /* MemoryInspector.xib */; };
-		5E77C0C1000000000002A002 /* BusInspector.xib in Resources */ = {isa = PBXBuildFile; fileRef = 5E77C0C1000000000002A001 /* BusInspector.xib */; };
+		5E77C0C1000000000002A002 /* XRayInspector.xib in Resources */ = {isa = PBXBuildFile; fileRef = 5E77C0C1000000000002A001 /* XRayInspector.xib */; };
+		F506B40928B5B7A767C76FB0 /* LogicAnalyzerInspector.xib in Resources */ = {isa = PBXBuildFile; fileRef = 43B026C48BBF33FEFF9243A8 /* LogicAnalyzerInspector.xib */; };
 		5E77C0C1000000000003A002 /* CIAInspector.xib in Resources */ = {isa = PBXBuildFile; fileRef = 5E77C0C1000000000003A001 /* CIAInspector.xib */; };
 		5E77C0C1000000000004A002 /* VICIIInspector.xib in Resources */ = {isa = PBXBuildFile; fileRef = 5E77C0C1000000000004A001 /* VICIIInspector.xib */; };
 		5E77C0C1000000000005A002 /* SIDInspector.xib in Resources */ = {isa = PBXBuildFile; fileRef = 5E77C0C1000000000005A001 /* SIDInspector.xib */; };
@@ -783,7 +787,10 @@
 		500878492ECB67FA0077F45F /* StdioTransport.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = StdioTransport.h; sourceTree = "<group>"; };
 		5008784A2ECB68040077F45F /* StdioTransport.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = StdioTransport.cpp; sourceTree = "<group>"; };
 		5009CF3224C0B8EF00F674FF /* Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
-		500A52B02DD4F93800B06D23 /* BusInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BusInspector.swift; sourceTree = "<group>"; };
+		500A52B02DD4F93800B06D23 /* XRayInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XRayInspector.swift; sourceTree = "<group>"; };
+		5EC84D8DBC74254770F58904 /* LogicViewFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogicViewFormatter.swift; sourceTree = "<group>"; };
+		729FAE923D5A4FD12AABFE22 /* LogicView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogicView.swift; sourceTree = "<group>"; };
+		A4C123B1612DD272D1371C17 /* LogicAnalyzerInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogicAnalyzerInspector.swift; sourceTree = "<group>"; };
 		500C1C772965E7D300071AF3 /* PeddleDisassembler.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = PeddleDisassembler.cpp; sourceTree = "<group>"; };
 		500C1C782965E7D300071AF3 /* PeddleDisassembler.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PeddleDisassembler.h; sourceTree = "<group>"; };
 		500E2D632824EBE30015C46F /* CartridgeInspector.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = CartridgeInspector.xib; sourceTree = "<group>"; };
@@ -1557,7 +1564,8 @@
 		50D3091F24C625B200B92563 /* ProxyExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyExtensions.swift; sourceTree = "<group>"; };
 		5E77C0C1000000000000A001 /* CPUInspector.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = CPUInspector.xib; sourceTree = "<group>"; };
 		5E77C0C1000000000001A001 /* MemoryInspector.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = MemoryInspector.xib; sourceTree = "<group>"; };
-		5E77C0C1000000000002A001 /* BusInspector.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = BusInspector.xib; sourceTree = "<group>"; };
+		5E77C0C1000000000002A001 /* XRayInspector.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = XRayInspector.xib; sourceTree = "<group>"; };
+		43B026C48BBF33FEFF9243A8 /* LogicAnalyzerInspector.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = LogicAnalyzerInspector.xib; sourceTree = "<group>"; };
 		5E77C0C1000000000003A001 /* CIAInspector.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = CIAInspector.xib; sourceTree = "<group>"; };
 		5E77C0C1000000000004A001 /* VICIIInspector.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = VICIIInspector.xib; sourceTree = "<group>"; };
 		5E77C0C1000000000005A001 /* SIDInspector.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = SIDInspector.xib; sourceTree = "<group>"; };
@@ -1863,7 +1871,10 @@
 				50DA1BBB2DD5B80400004964 /* InspectorToolbar.swift */,
 				5038CA8E20B6C263000D9193 /* CPUInspector.swift */,
 				5038CA9020B6C281000D9193 /* MemoryInspector.swift */,
-				500A52B02DD4F93800B06D23 /* BusInspector.swift */,
+				500A52B02DD4F93800B06D23 /* XRayInspector.swift */,
+				5EC84D8DBC74254770F58904 /* LogicViewFormatter.swift */,
+				729FAE923D5A4FD12AABFE22 /* LogicView.swift */,
+				A4C123B1612DD272D1371C17 /* LogicAnalyzerInspector.swift */,
 				5038CA9220B6C298000D9193 /* CIAInspector.swift */,
 				5038CA9420B6C2AC000D9193 /* VICIIInspector.swift */,
 				5038CA9620B6C2BE000D9193 /* SIDInspector.swift */,
@@ -3214,7 +3225,8 @@
 				505F45532E96940700418105 /* Settings.storyboard */,
 				5E77C0C1000000000000A001 /* CPUInspector.xib */,
 				5E77C0C1000000000001A001 /* MemoryInspector.xib */,
-				5E77C0C1000000000002A001 /* BusInspector.xib */,
+				5E77C0C1000000000002A001 /* XRayInspector.xib */,
+				43B026C48BBF33FEFF9243A8 /* LogicAnalyzerInspector.xib */,
 				5E77C0C1000000000003A001 /* CIAInspector.xib */,
 				5E77C0C1000000000004A001 /* VICIIInspector.xib */,
 				5E77C0C1000000000005A001 /* SIDInspector.xib */,
@@ -3447,7 +3459,8 @@
 				5051A15C1B885E1B00CBFB5A /* 1541_door_open_1.aiff in Resources */,
 				5E77C0C1000000000000A002 /* CPUInspector.xib in Resources */,
 				5E77C0C1000000000001A002 /* MemoryInspector.xib in Resources */,
-				5E77C0C1000000000002A002 /* BusInspector.xib in Resources */,
+				5E77C0C1000000000002A002 /* XRayInspector.xib in Resources */,
+				F506B40928B5B7A767C76FB0 /* LogicAnalyzerInspector.xib in Resources */,
 				5E77C0C1000000000003A002 /* CIAInspector.xib in Resources */,
 				5E77C0C1000000000004A002 /* VICIIInspector.xib in Resources */,
 				5E77C0C1000000000005A002 /* SIDInspector.xib in Resources */,
@@ -4008,7 +4021,10 @@
 				504C43AA24AF29AC00E69CAE /* TOD.cpp in Sources */,
 				505F45612E9695F800418105 /* SidebarViewController.swift in Sources */,
 				50B7566C2617703100CE1865 /* RessourceManager.swift in Sources */,
-				500A52B12DD4F93C00B06D23 /* BusInspector.swift in Sources */,
+				500A52B12DD4F93C00B06D23 /* XRayInspector.swift in Sources */,
+				DBA41ECCCC3FC1626E53A130 /* LogicViewFormatter.swift in Sources */,
+				8F219E9CB0EB53F16947CCF2 /* LogicView.swift in Sources */,
+				149D439536B3216FDAEEB975 /* LogicAnalyzerInspector.swift in Sources */,
 				506D4D0D20B331A00093C5C6 /* MyFormatter.swift in Sources */,
 				5038CA8F20B6C263000D9193 /* CPUInspector.swift in Sources */,
 				508C1E5A2C0B20EE0097473C /* SerialPortBase.cpp in Sources */,

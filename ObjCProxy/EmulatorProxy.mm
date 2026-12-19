@@ -646,6 +646,49 @@ static NSString *padded(const string &dump, NSInteger pads)
 
 
 //
+// Logic analyzer
+//
+
+@implementation LogicAnalyzerProxy {
+
+    std::vector<LogicAnalyzerSample> trace;
+}
+
+- (LogicAnalyzerAPI *)la
+{
+    return (LogicAnalyzerAPI *)obj;
+}
+
+- (LogicAnalyzerConfig)getConfig
+{
+    return [self la]->getConfig();
+}
+
+- (void)cacheTrace
+{
+    trace = [self la]->getTrace();
+}
+
+- (NSInteger)traceCount
+{
+    return (NSInteger)trace.size();
+}
+
+- (LogicAnalyzerSample)traceSample:(NSInteger)nr
+{
+    // The core delivers the oldest sample first
+    return trace[trace.size() - 1 - nr];
+}
+
++ (NSString *)symbolize:(NSInteger)addr type:(MemType)type
+{
+    return @(LogicAnalyzerAPI::symbolize(u16(addr), type).c_str());
+}
+
+@end
+
+
+//
 // SID
 //
 
@@ -1960,6 +2003,7 @@ static NSString *padded(const string &dump, NSInteger pads)
 @synthesize cpu;
 @synthesize datasette;
 @synthesize xray;
+@synthesize logicAnalyzer;
 @synthesize drive8;
 @synthesize drive9;
 @synthesize expansionport;
@@ -1991,6 +2035,7 @@ static NSString *padded(const string &dump, NSInteger pads)
     cpu = [[CPUProxy alloc] initWith:&emu->cpu emu:emu];
     datasette = [[DatasetteProxy alloc] initWith:&emu->datasette emu:emu];
     xray = [[XRayProxy alloc] initWith:&emu->xray];
+    logicAnalyzer = [[LogicAnalyzerProxy alloc] initWith:&emu->logicAnalyzer];
     drive8 = [[DriveProxy alloc] initWith:&emu->drive8 emu:emu];
     drive9 = [[DriveProxy alloc] initWith:&emu->drive9 emu:emu];
     expansionport = [[ExpansionPortProxy alloc] initWith:&emu->expansionPort emu:emu];

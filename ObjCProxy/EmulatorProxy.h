@@ -57,6 +57,7 @@ NS_SWIFT_UI_ACTOR
 @class SerialPortProxy;
 @class JoystickProxy;
 @class KeyboardProxy;
+@class LogicAnalyzerProxy;
 @class MemoryProxy;
 @class MouseProxy;
 @class MyController;
@@ -145,6 +146,7 @@ NSString *EventSlotName(EventSlot slot);
     CPUProxy *cpu;
     DatasetteProxy *datasette;
     XRayProxy *xray;
+    LogicAnalyzerProxy *logicAnalyzer;
     DriveProxy *drive8;
     DriveProxy *drive9;
     ExpansionPortProxy *expansionport;
@@ -170,6 +172,7 @@ NSString *EventSlotName(EventSlot slot);
 @property (readonly, strong) CPUProxy *cpu;
 @property (readonly, strong) DatasetteProxy *datasette;
 @property (readonly, strong) XRayProxy *xray;
+@property (readonly, strong) LogicAnalyzerProxy *logicAnalyzer;
 @property (readonly, strong) DriveProxy *drive8;
 @property (readonly, strong) DriveProxy *drive9;
 @property (readonly, strong) ExpansionPortProxy *expansionport;
@@ -451,6 +454,27 @@ NSString *EventSlotName(EventSlot slot);
 @interface XRayProxy : SubComponentProxy { }
 
 - (XRayConfig)getConfig;
+
+@end
+
+
+//
+// Logic analyzer
+//
+
+@interface LogicAnalyzerProxy : SubComponentProxy { }
+
+- (LogicAnalyzerConfig)getConfig;
+
+// Takes a snapshot of the recorded cycles
+- (void)cacheTrace;
+
+// Accesses the snapshot (sample 0 is the most recent one)
+@property (readonly) NSInteger traceCount;
+- (LogicAnalyzerSample)traceSample:(NSInteger)nr;
+
+// Returns the name of the register or the memory an access has reached
++ (NSString *)symbolize:(NSInteger)addr type:(MemType)type;
 
 @end
 

@@ -14,17 +14,19 @@ class Inspector: DialogController {
     // The available inspector panels
     enum Panel: Int, CaseIterable {
 
-        case cpu, memory, bus, cia, vicii, sid, events
+        // The raw values are the tags of the menu items
+        case cpu, memory, xray, cia, vicii, sid, events, logicAnalyzer
 
         var title: String {
             switch self {
             case .cpu:      return "CPU"
             case .memory:   return "Memory"
-            case .bus:      return "Bus"
+            case .xray:     return "XRay"
             case .cia:      return "CIAs"
             case .vicii:    return "VICII"
             case .sid:      return "SID"
             case .events:   return "Events"
+            case .logicAnalyzer: return "Logic Analyzer"
             }
         }
 
@@ -34,11 +36,12 @@ class Inspector: DialogController {
             switch self {
             case .cpu:      return CPUInspector(with: controller, nibName: "CPUInspector")
             case .memory:   return MemoryInspector(with: controller, nibName: "MemoryInspector")
-            case .bus:      return BusInspector(with: controller, nibName: "BusInspector")
+            case .xray:     return XRayInspector(with: controller, nibName: "XRayInspector")
             case .cia:      return CIAInspector(with: controller, nibName: "CIAInspector")
             case .vicii:    return VICIIInspector(with: controller, nibName: "VICIIInspector")
             case .sid:      return SIDInspector(with: controller, nibName: "SIDInspector")
             case .events:   return EventInspector(with: controller, nibName: "EventInspector")
+            case .logicAnalyzer: return LogicAnalyzerInspector(with: controller, nibName: "LogicAnalyzerInspector")
             }
         }
     }

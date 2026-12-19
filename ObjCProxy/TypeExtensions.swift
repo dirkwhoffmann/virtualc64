@@ -14,6 +14,7 @@ typealias Compressor = utl.Compressor
 typealias FSFormat = retro.vault.cbm.FSFormat
 
 // 'vc64' namespace
+typealias BusOwner = vc64.BusOwner
 typealias CartridgeType = vc64.CartridgeType
 typealias Class = vc64.Class
 typealias ModelPreset = vc64.ModelPreset
@@ -27,8 +28,10 @@ typealias FileType = vc64.FileType
 // typealias FSFileType = vc64.FSFileType
 // typealias FSUsage = vc64.FSUsage
 typealias GamePadAction = vc64.GamePadAction
+typealias LogicAnalyzerSample = vc64.LogicAnalyzerSample
 typealias Message = vc64.Message
 typealias Opt = vc64.Opt
+typealias Probe = vc64.Probe
 typealias ProfilePreset = vc64.ProfilePreset
 typealias RemoteServerInfo = vc64.RemoteServerInfo
 typealias RomType = vc64.RomType
