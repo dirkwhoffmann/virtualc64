@@ -184,6 +184,16 @@ Defaults::Defaults()
 
     setFallback(Opt::RS232_BAUD,                600);
 
+    setFallback(Opt::LA_CONNECT,                false);
+    setFallback(Opt::LA_PROBE0,                 (i64)Probe::NONE);
+    setFallback(Opt::LA_PROBE1,                 (i64)Probe::NONE);
+    setFallback(Opt::LA_PROBE2,                 (i64)Probe::NONE);
+    setFallback(Opt::LA_PROBE3,                 (i64)Probe::NONE);
+    setFallback(Opt::LA_ADDR0,                  0);
+    setFallback(Opt::LA_ADDR1,                  0);
+    setFallback(Opt::LA_ADDR2,                  0);
+    setFallback(Opt::LA_ADDR3,                  0);
+
     setFallback(Opt::SRV_ENABLE,                false,                  { (i64)ServerType::RSH });
     setFallback(Opt::SRV_PORT,                  8081,                   { (i64)ServerType::RSH });
     setFallback(Opt::SRV_TRANSPORT,             (i64)TransportProtocol::TCP, { (i64)ServerType::RSH });

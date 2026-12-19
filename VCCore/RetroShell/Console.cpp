@@ -2454,6 +2454,13 @@ Console::initCommanderCommands(RSCommand &root)
 
 
     //
+    // Components (Logic Analyzer)
+    //
+
+    cmd = registerComponent(logicAnalyzer);
+
+
+    //
     // Miscellaneous (Remote server)
     //
 

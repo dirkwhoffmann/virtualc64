@@ -297,6 +297,10 @@
 		50726FB52961CA290031F2F5 /* RetroShell.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5036E0B3261AEF000048E66A /* RetroShell.cpp */; };
 		50726FB62961CA290031F2F5 /* Console.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5036E0AF261AEF000048E66A /* Console.cpp */; };
 		50726FB92961CA290031F2F5 /* TextStorage.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50B7E26A2813F8C400A405A3 /* TextStorage.cpp */; };
+		950B1F0C00B9884C14C19F00 /* LogicAnalyzerBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 8B1755D7AE4EACD87E867A91 /* LogicAnalyzerBase.cpp */; };
+		C8E9555B3EA8F4432134600F /* LogicAnalyzer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A7CD0539A55055624FBCC070 /* LogicAnalyzer.cpp */; };
+		BFAFEF024E1685DC7A00203B /* LogicAnalyzerBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 8B1755D7AE4EACD87E867A91 /* LogicAnalyzerBase.cpp */; };
+		AB90583554B31E4E3EA14FE2 /* LogicAnalyzer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A7CD0539A55055624FBCC070 /* LogicAnalyzer.cpp */; };
 		50726FBA2961CA2F0031F2F5 /* RegressionTester.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50AE193A2633E9B0005A5898 /* RegressionTester.cpp */; };
 		50726FBD2961CA5A0031F2F5 /* Headless.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50726FBB2961CA5A0031F2F5 /* Headless.cpp */; };
 		50763277202989D300575110 /* DialogController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50763276202989D300575110 /* DialogController.swift */; };
@@ -1471,6 +1475,11 @@
 		50AD0406305C000000A1B2C3 /* RomsC64.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = RomsC64.cpp; sourceTree = "<group>"; };
 		50AE19372632B787005A5898 /* Script.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Script.cpp; sourceTree = "<group>"; };
 		50AE19382632B787005A5898 /* Script.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Script.h; sourceTree = "<group>"; };
+		FE1D2F6E967901217FF4AC4F /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
+		72D3C9A7AFE29405DD0412AC /* LogicAnalyzerTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LogicAnalyzerTypes.h; sourceTree = "<group>"; };
+		5E7A8178D9D735715F8A80BB /* LogicAnalyzer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LogicAnalyzer.h; sourceTree = "<group>"; };
+		8B1755D7AE4EACD87E867A91 /* LogicAnalyzerBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = LogicAnalyzerBase.cpp; sourceTree = "<group>"; };
+		A7CD0539A55055624FBCC070 /* LogicAnalyzer.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = LogicAnalyzer.cpp; sourceTree = "<group>"; };
 		50AE193A2633E9B0005A5898 /* RegressionTester.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = RegressionTester.cpp; sourceTree = "<group>"; };
 		50AE193B2633E9B0005A5898 /* RegressionTester.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RegressionTester.h; sourceTree = "<group>"; };
 		50AEEE7126305625001DED20 /* C64Key.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = C64Key.cpp; sourceTree = "<group>"; };
@@ -3293,10 +3302,23 @@
 			path = RegressionTester;
 			sourceTree = "<group>";
 		};
+		C8C5435F08007254FDECF968 /* LogicAnalyzer */ = {
+			isa = PBXGroup;
+			children = (
+				FE1D2F6E967901217FF4AC4F /* CMakeLists.txt */,
+				72D3C9A7AFE29405DD0412AC /* LogicAnalyzerTypes.h */,
+				5E7A8178D9D735715F8A80BB /* LogicAnalyzer.h */,
+				8B1755D7AE4EACD87E867A91 /* LogicAnalyzerBase.cpp */,
+				A7CD0539A55055624FBCC070 /* LogicAnalyzer.cpp */,
+			);
+			path = LogicAnalyzer;
+			sourceTree = "<group>";
+		};
 		50EF22312815925100440C4D /* Misc */ = {
 			isa = PBXGroup;
 			children = (
 				50EF22322815927D00440C4D /* CMakeLists.txt */,
+				C8C5435F08007254FDECF968 /* LogicAnalyzer */,
 				50EF22302815922300440C4D /* RegressionTester */,
 			);
 			path = Misc;
@@ -3459,6 +3481,8 @@
 				50726F942961CA0D0031F2F5 /* GeoRam.cpp in Sources */,
 				50726FB42961CA290031F2F5 /* RSCommand.cpp in Sources */,
 				50B064F02C888F2C0080FCA0 /* RegressionTesterBase.cpp in Sources */,
+				950B1F0C00B9884C14C19F00 /* LogicAnalyzerBase.cpp in Sources */,
+				C8E9555B3EA8F4432134600F /* LogicAnalyzer.cpp in Sources */,
 				508C1E612C0B4A6A0097473C /* DriveMemoryBase.cpp in Sources */,
 				50726F592961C9A10031F2F5 /* TOD.cpp in Sources */,
 				50726F972961CA0D0031F2F5 /* Dinamic.cpp in Sources */,
@@ -4099,6 +4123,8 @@
 				5016F02829574FDF00F2063B /* Reu.cpp in Sources */,
 				50A5B7D12C74E44C00D6DDAD /* RemoteServer.cpp in Sources */,
 				50B064EF2C888F2C0080FCA0 /* RegressionTesterBase.cpp in Sources */,
+				BFAFEF024E1685DC7A00203B /* LogicAnalyzerBase.cpp in Sources */,
+				AB90583554B31E4E3EA14FE2 /* LogicAnalyzer.cpp in Sources */,
 				50C72DE61BC7F42100F1863B /* Shaders.metal in Sources */,
 				5036E0B7261AEF000048E66A /* Console.cpp in Sources */,
 				50A92A202EC85E1B00F90519 /* Transport.cpp in Sources */,

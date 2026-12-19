@@ -64,6 +64,7 @@
 // Misc
 #include "Host.h"
 #include "RegressionTester.h"
+#include "LogicAnalyzer.h"
 #include "RemoteManager.h"
 #include "RetroShell.h"
 #include "RshServer.h"
@@ -179,6 +180,7 @@ public:
     RetroShell rpcShell = RetroShell(*this, 2);
     RemoteManager remoteManager = RemoteManager(*this);
     RegressionTester regressionTester = RegressionTester(*this);
+    LogicAnalyzer logicAnalyzer = LogicAnalyzer(*this);
 
 
     //

@@ -16,6 +16,27 @@
 
 namespace vc64 {
 
+alwaysinline u8
+VICII::memAccessPhi1(u16 addr, MemAccess type)
+{
+    auto result = memAccess(addr);
+    addrBusPhi1 = addrBus;
+    accessPhi1 = type;
+    phi1Cycle = cpu.clock;
+    return result;
+}
+
+alwaysinline u8
+VICII::memAccessPhi2(u16 addr, MemAccess type)
+{
+    auto result = memAccess(addr);
+    addrBusPhi2 = addrBus;
+    dataLatchPhi2 = result;
+    accessPhi2 = type;
+    phi2Cycle = cpu.clock;
+    return result;
+}
+
 /* All cycles are processed in this order:
  *
  *   Previous cycle  |  Phi2.5 Fetch (previous cycle)
@@ -833,7 +854,7 @@ VICII::sAccess1()
         
         if (BApulledDownForAtLeastThreeCycles()) {
             
-            dataBusPhi2 = memAccess(spritePtr[sprite] | mc[sprite]);
+            dataBusPhi2 = memAccessPhi2(spritePtr[sprite] | mc[sprite], MemAccess::S);
             
             if constexpr (bool(flags & DEBUG_CYCLE)) {
                 xray.visualizeDma(bufferoffset, dataBusPhi2, MemAccess::S);
@@ -857,7 +878,7 @@ VICII::sAccess2()
     if (spriteDmaOnOff & (1 << sprite)) {
         
         assert(BApulledDownForAtLeastThreeCycles());
-        dataBusPhi1 = memAccess(spritePtr[sprite] | mc[sprite]);
+        dataBusPhi1 = memAccessPhi1(spritePtr[sprite] | mc[sprite], MemAccess::S);
         mc[sprite] = (mc[sprite] + 1) & 0x3F;
         
         if constexpr (bool(flags & DEBUG_CYCLE)) {
@@ -867,7 +888,7 @@ VICII::sAccess2()
 
     } else {
         
-        dataBusPhi1 = memAccess(0x3FFF); // Idle access
+        dataBusPhi1 = memAccessPhi1(0x3FFF, MemAccess::I); // Idle access
     }
     
     spriteSr[sprite].chunk2 = dataBusPhi1;
@@ -881,7 +902,7 @@ VICII::sAccess3()
     if (spriteDmaOnOff & (1 << sprite)) {
         
         assert(BApulledDownForAtLeastThreeCycles());
-        dataBusPhi2 = memAccess(spritePtr[sprite] | mc[sprite]);
+        dataBusPhi2 = memAccessPhi2(spritePtr[sprite] | mc[sprite], MemAccess::S);
         mc[sprite] = (mc[sprite] + 1) & 0x3F;
 
         if constexpr (bool(flags & DEBUG_CYCLE)) {
@@ -895,7 +916,7 @@ VICII::sAccess3()
 template <u16 flags> void
 VICII::rAccess()
 {
-    dataBusPhi1 = memAccess(0x3F00 | refreshCounter--);
+    dataBusPhi1 = memAccessPhi1(0x3F00 | refreshCounter--, MemAccess::R);
     
     if constexpr (bool(flags & DEBUG_CYCLE)) {
         xray.visualizeDma(bufferoffset, dataBusPhi1, MemAccess::R);
@@ -905,7 +926,7 @@ VICII::rAccess()
 template <u16 flags> void
 VICII::iAccess()
 {
-    dataBusPhi1 = memAccess(0x3FFF);
+    dataBusPhi1 = memAccessPhi1(0x3FFF, MemAccess::I);
     
     if constexpr (bool(flags & DEBUG_CYCLE)) {
         xray.visualizeDma(bufferoffset, dataBusPhi1, MemAccess::I);
@@ -921,7 +942,7 @@ VICII::cAccess()
         // |VM13|VM12|VM11|VM10| VC9| VC8| VC7| VC6| VC5| VC4| VC3| VC2| VC1| VC0|
         u16 addr = (u16)(VM13VM12VM11VM10() << 6 | vc);
         
-        dataBusPhi2 = memAccess(addr);
+        dataBusPhi2 = memAccessPhi2(addr, MemAccess::C);
         videoMatrix[vmli] = dataBusPhi2;
         colorLine[vmli] = mem.colorRam[vc] & 0x0F;
         
@@ -977,7 +998,7 @@ VICII::gAccess()
         addr = is856x ? gAccessAddr85x() : gAccessAddr65x();
         
         // Fetch
-        dataBusPhi1 = memAccess(addr);
+        dataBusPhi1 = memAccessPhi1(addr, MemAccess::G);
         
         // Store result
         gAccessResult.write(LO_LO_HI(dataBusPhi1,         // Character
@@ -1000,7 +1021,7 @@ VICII::gAccess()
         }
         
         // Fetch
-        dataBusPhi1 = memAccess(addr);
+        dataBusPhi1 = memAccessPhi1(addr, MemAccess::G);
 
         // Store result
         gAccessResult.write(dataBusPhi1);
@@ -1078,7 +1099,7 @@ VICII::pAccess(isize sprite)
     assert(sprite < 8);
     
     // |VM13|VM12|VM11|VM10|  1 |  1 |  1 |  1 |  1 |  1 |  1 |  Spr.-Nummer |
-    dataBusPhi1 = memAccess((u16)(VM13VM12VM11VM10() << 6 | 0x03F8 | sprite));
+    dataBusPhi1 = memAccessPhi1((u16)(VM13VM12VM11VM10() << 6 | 0x03F8 | sprite), MemAccess::P);
     spritePtr[sprite] = (u16)(dataBusPhi1 << 6);
     
     if constexpr (bool(flags & DEBUG_CYCLE)) {

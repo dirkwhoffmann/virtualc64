@@ -389,7 +389,12 @@ CPU::read(u16 addr)
 {
     switch (id) {
 
-        case 0: return mem.peek(addr);
+        case 0:
+        {
+            auto result = mem.peek(addr);
+            busAddr = addr; busData = result; busRead = true; busCycle = clock;
+            return result;
+        }
         case 1: return drive8.mem.peek(addr);
         case 2: return drive9.mem.peek(addr);
 
@@ -403,7 +408,12 @@ CPU::write(u16 addr, u8 val)
 {
     switch (id) {
 
-        case 0: mem.poke(addr, val); break;
+        case 0:
+
+            mem.poke(addr, val);
+            busAddr = addr; busData = val; busRead = false; busCycle = clock;
+            break;
+
         case 1: drive8.mem.poke(addr, val); break;
         case 2: drive9.mem.poke(addr, val); break;
 

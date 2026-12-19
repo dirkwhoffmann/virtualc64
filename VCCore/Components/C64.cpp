@@ -367,7 +367,8 @@ C64::operator << (SerResetter &worker)
     // Restore persistent events
     if (insEventId) { data[SLOT_INS] = insMask; scheduleRel<SLOT_INS>(0, insEventId); }
 
-    flags = 0;
+    // Clear pending runloop flags (the logic analyzer keeps recording)
+    flags = logicAnalyzer.runLoopFlags();
     rasterCycle = 1;
 }
 
@@ -1162,6 +1163,9 @@ C64::processFlags()
 {
     bool interrupt = false;
 
+    // Record the cycle before anything can interrupt the run loop
+    if (flags & RL::LOGIC_ANALYZER) logicAnalyzer.record();
+
     if (flags & RL::BREAKPOINT) {
 
         clearFlag(RL::BREAKPOINT);
@@ -1292,8 +1296,8 @@ C64::_pause()
     logmsg(LOG_RUN, "_pause\n");
     // assert(cpu.inFetchPhase());
 
-    // Clear pending runloop flags
-    flags = 0;
+    // Clear pending runloop flags (the logic analyzer keeps recording)
+    flags = logicAnalyzer.runLoopFlags();
 
     msgQueue.put(Msg::PAUSE);
     remoteManager.rpcServer.reportState();
@@ -1436,6 +1440,7 @@ C64::endFrame()
     retroShell.endFrame();
     rshShell.endFrame();
     rpcShell.endFrame();
+    logicAnalyzer.endFrame();
 }
 
 void

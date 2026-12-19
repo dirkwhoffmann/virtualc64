@@ -35,6 +35,7 @@ public:
     class Host &host;
     class SerialPort &serialPort;
     class Keyboard &keyboard;
+    class LogicAnalyzer &logicAnalyzer;
     class Memory &mem;
     class Monitor &monitor;
     class MsgQueue &msgQueue;

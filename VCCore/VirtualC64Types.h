@@ -59,5 +59,6 @@
 #include "RemoteServers/RemoteManagerTypes.h"
 #include "RemoteServers/RemoteServerTypes.h"
 #include "RetroShell/RetroShellTypes.h"
+#include "Misc/LogicAnalyzer/LogicAnalyzerTypes.h"
 
 #include "Constants.h"

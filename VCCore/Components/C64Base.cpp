@@ -48,7 +48,8 @@ C64::C64(class Emulator& ref, isize id) : CoreComponent(ref, id)
         &retroShell,
         &rshShell,
         &rpcShell,
-        &regressionTester
+        &regressionTester,
+        &logicAnalyzer
     };
 
     // Assign a unique ID to the CPU

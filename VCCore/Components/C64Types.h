@@ -457,6 +457,8 @@ constexpr u32 SINGLE_CYCLE  = (1 << 7);
 constexpr u32 FINISH_LINE   = (1 << 8);
 /// Run until the end of the frame
 constexpr u32 FINISH_FRAME  = (1 << 9);
+/// Record the cycle for the logic analyzer (stays set while it is connected)
+constexpr u32 LOGIC_ANALYZER = (1 << 10);
 }
 
 }

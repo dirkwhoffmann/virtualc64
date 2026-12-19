@@ -53,6 +53,15 @@ public:
     using Peddle::clock;
     using Peddle::reg;
 
+    /* Latches for the logic analyzer. They keep the latest bus access of the
+     * CPU and the cycle it happened in. Accesses to the processor port ($00,
+     * $01) are not latched, as they don't go through read() and write().
+     */
+    u16 busAddr = 0;
+    u8 busData = 0;
+    bool busRead = true;
+    i64 busCycle = -1;
+
     /* Processor port
      *
      * Clock cycles when floating pins reach zero. Bit 3, 6, and 7 of the
