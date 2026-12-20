@@ -155,6 +155,9 @@ class Inspector: DialogController {
         // Create toolbar
         window?.toolbar = InspectorToolbar(inspector: self)
         window?.toolbarStyle = .unifiedCompact
+
+        // A visible title would push all toolbar items to the right
+        window?.titleVisibility = .hidden
         refresh(full: true)
     }
     

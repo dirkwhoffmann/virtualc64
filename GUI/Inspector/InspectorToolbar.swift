@@ -32,7 +32,7 @@ class InspectorToolbar: NSToolbar, NSToolbarDelegate {
 
         super.init(identifier: "InspectorToolbar")
         self.delegate = self
-        self.allowsUserCustomization = true
+        self.allowsUserCustomization = false
         self.displayMode = .iconOnly
     }
 
@@ -40,7 +40,7 @@ class InspectorToolbar: NSToolbar, NSToolbarDelegate {
 
         super.init(identifier: identifier)
         self.delegate = self
-        self.allowsUserCustomization = true
+        self.allowsUserCustomization = false
         self.displayMode = .iconOnly
     }
 
@@ -52,18 +52,16 @@ class InspectorToolbar: NSToolbar, NSToolbarDelegate {
 
     func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
 
-        return [ .progress,
-                 .execution,
-                 .format,
-                 .flexibleSpace ]
+        return toolbarDefaultItemIdentifiers(toolbar)
     }
 
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
 
-        return [ .progress,
+        // The space keeps macOS from merging the counter and the format button
+        return [ .execution,
                  .flexibleSpace,
-                 .execution,
-                 .flexibleSpace,
+                 .progress,
+                 .space,
                  .format ]
     }
 
@@ -79,7 +77,7 @@ class InspectorToolbar: NSToolbar, NSToolbarDelegate {
                                      image: nil,
                                      action: nil,
                                      target: self,
-                                     size: CGSize(width: 128, height: 24),
+                                     size: CGSize(width: 128, height: 26),
                                      label: "Progress")
             return progress
 
