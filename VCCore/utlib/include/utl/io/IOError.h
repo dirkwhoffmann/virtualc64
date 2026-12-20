@@ -81,43 +81,63 @@ struct IOError : public Error {
         switch (fault) {
 
             case DIR_NOT_FOUND:
-                set_msg("Folder \"" + msg + "\" not found.");
+                set_msg(msg.empty() ?
+                        "Folder not found." :
+                        "Folder \"" + msg + "\" not found.");
                 break;
 
             case DIR_ACCESS_DENIED:
-                set_msg("Unable to access folder \"" + msg + "\". Permission denied.");
+                set_msg(msg.empty() ?
+                        "Unable to access folder. Permission denied." :
+                        "Unable to access folder \"" + msg + "\". Permission denied.");
                 break;
 
             case DIR_CANT_CREATE:
-                set_msg("Failed to create folder \"" + msg + "\".");
+                set_msg(msg.empty() ?
+                        "Failed to create folder." :
+                        "Failed to create folder \"" + msg + "\".");
                 break;
 
             case DIR_CANT_DELETE:
-              set_msg("Failed to delete folder \"" + msg + "\".");
+              set_msg(msg.empty() ?
+                        "Failed to delete folder." :
+                        "Failed to delete folder \"" + msg + "\".");
               break;
 
             case DIR_NOT_EMPTY:
-                set_msg("Folder \"" + msg + "\" is not empty.");
+                set_msg(msg.empty() ?
+                        "Folder is not empty." :
+                        "Folder \"" + msg + "\" is not empty.");
                 break;
 
             case FILE_NOT_FOUND:
-                set_msg("File \"" + msg + "\" not found.");
+                set_msg(msg.empty() ?
+                        "File not found." :
+                        "File \"" + msg + "\" not found.");
                 break;
 
             case FILE_EXISTS:
-                set_msg("File \"" + msg + "\" exists.");
+                set_msg(msg.empty() ?
+                        "File exists." :
+                        "File \"" + msg + "\" exists.");
                 break;
 
             case FILE_IS_DIRECTORY:
-                set_msg("File \"" + msg + "\" is a directory.");
+                set_msg(msg.empty() ?
+                        "File is a directory." :
+                        "File \"" + msg + "\" is a directory.");
                 break;
 
             case FILE_ACCESS_DENIED:
-                set_msg("Unable to access file \"" + msg + "\". Permission denied.");
+                set_msg(msg.empty() ?
+                        "Unable to access file. Permission denied." :
+                        "Unable to access file \"" + msg + "\". Permission denied.");
                 break;
 
             case FILE_TYPE_MISMATCH:
-                set_msg("File \"" + msg + "\" does not match its type.");
+                set_msg(msg.empty() ?
+                        "File does not match its type." :
+                        "File \"" + msg + "\" does not match its type.");
                 break;
 
             case FILE_TYPE_UNSUPPORTED:
@@ -127,27 +147,39 @@ struct IOError : public Error {
                 break;
 
             case FILE_CANT_READ:
-                set_msg("Failed to read from file \"" + msg + "\".");
+                set_msg(msg.empty() ?
+                        "Failed to read from file." :
+                        "Failed to read from file \"" + msg + "\".");
                 break;
 
             case FILE_CANT_WRITE:
-                set_msg("Failed to write to file \"" + msg + "\".");
+                set_msg(msg.empty() ?
+                        "Failed to write to file." :
+                        "Failed to write to file \"" + msg + "\".");
                 break;
 
             case FILE_CANT_CREATE:
-                set_msg("Failed to create file \"" + msg + "\".");
+                set_msg(msg.empty() ?
+                        "Failed to create file." :
+                        "Failed to create file \"" + msg + "\".");
                 break;
 
             case FILE_CANT_DELETE:
-              set_msg("Failed to delete file \"" + msg + "\".");
+              set_msg(msg.empty() ?
+                        "Failed to delete file." :
+                        "Failed to delete file \"" + msg + "\".");
               break;
 
             case FILE_INVALID_DATA:
-                set_msg("File \"" + msg + "\" contains invalid data.");
+                set_msg(msg.empty() ?
+                        "File contains invalid data." :
+                        "File \"" + msg + "\" contains invalid data.");
                 break;
 
             case FILE_IN_USE:
-                set_msg("File \"" + msg + "\" is in use.");
+                set_msg(msg.empty() ?
+                        "File is in use." :
+                        "File \"" + msg + "\" is in use.");
                 break;
 
             case JSON_ERROR:
