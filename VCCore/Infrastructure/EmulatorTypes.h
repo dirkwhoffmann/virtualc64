@@ -13,7 +13,7 @@
 
 #pragma once
 
-#include "Infrastructure/ThreadTypes.h"
+#include "ThreadTypes.h"
 #include "Components/C64Types.h"
 
 namespace vc64 {

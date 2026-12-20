@@ -13,7 +13,7 @@
 
 #pragma once
 
-#include "Infrastructure/BasicTypes.h"
+#include "BasicTypes.h"
 
 namespace vc64 {
 

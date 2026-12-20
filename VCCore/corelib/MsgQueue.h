@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // This FILE is dual-licensed. You are free to choose between:
@@ -12,12 +12,13 @@
 
 #pragma once
 
+#include "CoreConfig.h"
 #include "MsgQueueTypes.h"
 #include "CoreObject.h"
 #include "utl/abilities/Synchronizable.h"
 #include <deque>
 
-namespace vc64 {
+namespace CORE_NAMESPACE {
 
 class MsgQueue final : CoreObject, utl::Synchronizable {
 
@@ -69,6 +70,9 @@ public:
 
 public:
 
+    void lock() { mutex.lock(); }
+    void unlock() { mutex.unlock(); }
+
     // Registers a listener together with it's callback function
     void setListener(const void *listener, Callback *func);
 
@@ -80,15 +84,24 @@ public:
 
     // Sends a message
     void put(const Message &msg, const string &str = "", std::exception_ptr exception = nullptr);
-    void put(Msg type, i64 payload = 0, i64 payload2 = 0, const string &str = "");
+    void put(Msg type, i64 payload = 0, i64 payload2 = 0, const string &str = "",
+             std::exception_ptr exception = nullptr);
     void put(Msg type, const string &payload);
 
     // Sends a message that reports a failure
     void put(Msg type, std::exception_ptr exception);
-    void put(Msg type, CpuMsg payload);
-    void put(Msg type, ConfigMsg payload, const string &str = "", std::exception_ptr exception = nullptr);
-    void put(Msg type, DriveMsg payload);
-    void put(Msg type, ScriptMsg payload);
+
+    /* Sends a message with a structured payload. The emulator core declares
+     * the payload types by providing a setPayload() function for each of them
+     * (see MsgQueueTypes.h).
+     */
+    template <typename T> requires requires (Message &msg, const T &payload) { setPayload(msg, payload); }
+    void put(Msg type, const T &payload, const string &str = "", std::exception_ptr exception = nullptr)
+    {
+        Message msg { .type = type };
+        setPayload(msg, payload);
+        put(msg, str, exception);
+    }
 };
 
 }

@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // This FILE is dual-licensed. You are free to choose between:
@@ -12,21 +12,31 @@
 
 #pragma once
 
+#include "CoreConfig.h"
 #include "CoreObject.h"
 #include "OptionTypes.h"
 #include "utl/abilities/Synchronizable.h"
 #include "utl/concurrency.h"
 #include <map>
 
-namespace vc64 {
+namespace CORE_NAMESPACE {
 
 class Defaults final : public CoreObject, public utl::Synchronizable {
 
     // The key-value storage
     std::map <string, string> values;
 
-    // The default value storage
-    std::map <string, string> fallbacks;
+    /* The default values. They are kept in the key-value storage of a separate
+     * instance, which is created on first use. This makes them independent of
+     * the order in which static objects are initialized.
+     */
+    static Defaults &fallbacks();
+
+    // Registers the default values of the emulator (see DefaultsTable.cpp)
+    void registerFallbacks();
+    void registerFallback(const string &key, const string &value);
+    void registerFallback(Opt option, i64 value);
+    void registerFallback(Opt option, i64 value, std::vector<isize> objids);
 
 
     //

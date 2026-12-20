@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // This FILE is dual-licensed. You are free to choose between:
@@ -12,6 +12,7 @@
 
 #pragma once
 
+#include "CoreConfig.h"
 #include "utl/abilities/Reflectable.h"
 #include "utl/abilities/Compressible.h"
 #include <sys/types.h>
@@ -21,7 +22,7 @@
 // Integers
 //
 
-namespace vc64 {
+namespace CORE_NAMESPACE {
 
 using utl::i8;
 using utl::i16;
@@ -46,7 +47,7 @@ using utl::Compressor;
 //
 
 #include <memory>
-namespace vc64 { using std::unique_ptr, std::make_unique; }
+namespace CORE_NAMESPACE { using std::unique_ptr, std::make_unique; }
 
 
 //
@@ -55,7 +56,7 @@ namespace vc64 { using std::unique_ptr, std::make_unique; }
 
 #include <string>
 #include <cstring>
-namespace vc64 { using std::string; using std::string_view; }
+namespace CORE_NAMESPACE { using std::string; using std::string_view; }
 
 
 //
@@ -63,7 +64,7 @@ namespace vc64 { using std::string; using std::string_view; }
 //
 
 #include <vector>
-namespace vc64 { using std::vector; }
+namespace CORE_NAMESPACE { using std::vector; }
 
 
 //
@@ -71,7 +72,7 @@ namespace vc64 { using std::vector; }
 //
 
 #include <optional>
-namespace vc64 { using std::optional; }
+namespace CORE_NAMESPACE { using std::optional; }
 
 
 //
@@ -79,4 +80,4 @@ namespace vc64 { using std::optional; }
 //
 
 #include <filesystem>
-namespace vc64 { namespace fs = std::filesystem; }
+namespace CORE_NAMESPACE { namespace fs = std::filesystem; }

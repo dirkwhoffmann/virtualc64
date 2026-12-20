@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // This FILE is dual-licensed. You are free to choose between:
@@ -10,7 +10,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "vcconfig.h"
+#include "CoreConfig.h"
+#include CORE_CONFIG
 #include "CoreComponent.h"
 #include "Emulator.h"
 #include "Defaults.h"
@@ -18,7 +19,7 @@
 #include "MediaError.h"
 #include <algorithm>
 
-namespace vc64 {
+namespace CORE_NAMESPACE {
 
 bool
 CoreComponent::operator== (CoreComponent &other)
@@ -325,13 +326,13 @@ CoreComponent::saveState(u8 *buffer)
         // Check integrity
         if (count != c->size(false) || SNAP_CORRUPTED) {
 
-            logmsg(LOG_SNP, "Saved %ld bytes (expected %ld)\n", count, c->size(false));
+            logmsg(LOG_SNP, "Saved %td bytes (expected %td)\n", count, c->size(false));
             if CONSTEXPR (SNP_VERIFY) { fatalError; }
             
             throw MediaError(MediaError::SNAP_CORRUPTED);
         }
 
-        // logmsg(LOG_SNP, "Saved %ld bytes (expected %ld)\n", count, c->size(false));
+        // logmsg(LOG_SNP, "Saved %td bytes (expected %td)\n", count, c->size(false));
         result += count;
     });
 

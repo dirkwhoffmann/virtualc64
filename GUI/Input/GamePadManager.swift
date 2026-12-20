@@ -97,8 +97,14 @@ class GamePadManager {
         IOHIDManagerRegisterDeviceRemovalCallback(hidManager, removalCallback, hidContext)
         IOHIDManagerScheduleWithRunLoop(hidManager, CFRunLoopGetCurrent(), CFRunLoopMode.defaultMode.rawValue)
         IOHIDManagerOpen(hidManager, IOOptionBits(kIOHIDOptionsTypeNone))
+    }
 
-        // Prepare to accept game pads
+    /* Registers with the game pad backend. The backend announces all connected
+     * game pads right away, and starting it may process pending window events.
+     * Hence, this must not be called before the controller is fully set up.
+     */
+    func registerWithBackend() {
+
         myAppDelegate.gamepads.register(self)
     }
     

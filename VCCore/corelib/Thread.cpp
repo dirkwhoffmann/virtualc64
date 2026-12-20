@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // This FILE is dual-licensed. You are free to choose between:
@@ -10,12 +10,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "vcconfig.h"
+#include "CoreConfig.h"
+#include CORE_CONFIG
 #include "Thread.h"
 #include "utl/chrono.h"
 #include <iostream>
 
-namespace vc64 {
+namespace CORE_NAMESPACE {
 
 void
 Thread::launch()
@@ -77,9 +78,9 @@ Thread::execute()
 
         // The emulator is out of sync
         if (missing > 0) {
-            logmsg(LOG_RUN, "Emulation is way too slow (%ld frames behind)\n", missing);
+            logmsg(LOG_RUN, "Emulation is way too slow (%td frames behind)\n", missing);
         } else {
-            logmsg(LOG_RUN, "Emulation is way too fast (%ld time slices ahead)\n", -missing);
+            logmsg(LOG_RUN, "Emulation is way too fast (%td time slices ahead)\n", -missing);
         }
 
         resync();
@@ -124,7 +125,7 @@ Thread::computeStats()
         nonstopClock.restart();
 
         cpuLoad = 0.3 * cpuLoad + 0.7 * used / total;
-        fps = 0.3 * fps + 0.7 * statsCounter / total;
+        fps = 0.3 * fps + 0.7 * double(statsCounter) / total;
 
         statsCounter = 0;
     }

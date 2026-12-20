@@ -27,7 +27,7 @@
 
 namespace vc64 {
 
-struct VICIIRegisters : Serializable
+struct VICIIRegisters : Streamable
 {
     // Registers
     u16 sprX[8];     // D000, D002, ..., D00E, upper bits from D010
@@ -89,7 +89,7 @@ struct VICIIRegisters : Serializable
     */
 };
 
-struct SpriteSR : Serializable
+struct SpriteSR : Streamable
 {
     // Shift register data (24 bit)
     u32 data;

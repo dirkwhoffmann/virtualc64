@@ -170,6 +170,9 @@ extension MyController {
         // Apply all GUI related user defaults
         pref.applyUserDefaults()
         config.applyUserDefaults()
+
+        // Start receiving game pad events
+        gamePadManager.registerWithBackend()
         
         do {
             // Press the virtual power switch

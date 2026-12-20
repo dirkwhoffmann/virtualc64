@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // This FILE is dual-licensed. You are free to choose between:
@@ -12,6 +12,7 @@
 
 #pragma once
 
+#include "CoreConfig.h"
 #include "ThreadTypes.h"
 #include "CoreComponent.h"
 // #include "utl/chrono.h"
@@ -21,7 +22,7 @@
 #include <atomic>
 #include <latch>
 
-namespace vc64 {
+namespace CORE_NAMESPACE {
 
 /** Requests a state change from within the emulator.
  *  This exception is thrown inside the emulator core when the CPU stops

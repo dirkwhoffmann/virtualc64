@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // This FILE is dual-licensed. You are free to choose between:
@@ -13,11 +13,12 @@
 
 #pragma once
 
+#include "CoreConfig.h"
 #include "OptionTypes.h"
 #include "utl/io/Parser.h"
 #include <memory>
 
-namespace vc64 {
+namespace CORE_NAMESPACE {
 
 class OptionParser {
 

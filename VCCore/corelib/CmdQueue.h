@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // This FILE is dual-licensed. You are free to choose between:
@@ -13,6 +13,7 @@
 
 #pragma once
 
+#include "CoreConfig.h"
 #include "CmdQueueTypes.h"
 #include "CoreObject.h"
 #include "utl/abilities/Synchronizable.h"
@@ -22,7 +23,7 @@
 #include <exception>
 #include <functional>
 
-namespace vc64 {
+namespace CORE_NAMESPACE {
 
 /// Command queue
 class CmdQueue final : public CoreObject, Synchronizable {

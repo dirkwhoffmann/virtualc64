@@ -55,6 +55,10 @@ endif()
 # Add include paths
 target_include_directories(VCCore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
+# Core framework
+include(corelib/corelib.cmake)
+add_corelib(VCCore)
+
 # Subdirectories
 add_subdirectory(utlib)
 add_subdirectory(rvlib)

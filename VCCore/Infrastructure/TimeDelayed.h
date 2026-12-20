@@ -18,7 +18,7 @@
 
 namespace vc64 {
 
-template <class T, isize delay> class TimeDelayed : public Serializable {
+template <class T, isize delay> class TimeDelayed : public Streamable {
     
     static constexpr isize capacity = delay + 1;
     

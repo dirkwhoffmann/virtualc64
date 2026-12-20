@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // This FILE is dual-licensed. You are free to choose between:
@@ -12,18 +12,20 @@
 
 #pragma once
 
+#include "CoreConfig.h"
 #include "BasicTypes.h"
 #include "utl/support/Bits.h"
 #include "utl/storage.h"
 #include "utl/abilities/Hashable.h"
+#include "utl/abilities/Streamable.h"
 #include <concepts>
 
-namespace vc64 {
+namespace CORE_NAMESPACE {
 
-struct Serializable {
-
-    ~Serializable() = default;
-};
+/* Objects of classes derived from utl::Streamable can be passed to the
+ * serializers below. They implement operator<< for all serializer types.
+ */
+using utl::Streamable;
 
 
 //
@@ -231,7 +233,7 @@ public:
         return *this;
     }
 
-    template <std::derived_from<Serializable> T>
+    template <std::derived_from<Streamable> T>
     SerCounter& operator<<(T &v)
     {
         v << *this;
@@ -357,7 +359,7 @@ public:
         return *this;
     }
 
-    template <std::derived_from<Serializable> T>
+    template <std::derived_from<Streamable> T>
     SerChecker& operator<<(T &v)
     {
         v << *this;
@@ -498,7 +500,7 @@ public:
         return *this;
     }
 
-    template <std::derived_from<Serializable> T>
+    template <std::derived_from<Streamable> T>
     SerReader& operator<<(T &v)
     {
         v << *this;
@@ -637,7 +639,7 @@ public:
         return *this;
     }
 
-    template <std::derived_from<Serializable> T>
+    template <std::derived_from<Streamable> T>
     SerWriter& operator<<(T &v)
     {
         v << *this;
@@ -765,7 +767,7 @@ public:
         v = (E)0;
         return *this;
     }
-    template <std::derived_from<Serializable> T>
+    template <std::derived_from<Streamable> T>
     SerResetter & operator<<(T &v)
     {
         v << *this;

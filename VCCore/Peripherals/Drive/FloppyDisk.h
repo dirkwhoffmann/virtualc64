@@ -29,7 +29,7 @@ namespace vc64 {
  *    - data.halftack[i] points to the first byte of halftrack i
  *    - data.track[i] points to the first byte of track i
  */
-struct DiskData : public Serializable
+struct DiskData : public Streamable
 {
     union {
 
@@ -71,7 +71,7 @@ struct DiskData : public Serializable
  *     - length.track[i][1] is the length of halftrack above track i
  */
 
-struct DiskLength : public Serializable
+struct DiskLength : public Streamable
 {
     union {
 

@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // This FILE is dual-licensed. You are free to choose between:
@@ -10,10 +10,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "vcconfig.h"
+#include "CoreConfig.h"
+#include CORE_CONFIG
 #include "MsgQueue.h"
 
-namespace vc64 {
+namespace CORE_NAMESPACE {
 
 void
 MsgQueue::setListener(const void *listener, Callback *callback)
@@ -96,9 +97,9 @@ MsgQueue::put(const Message &msg, const string &str, std::exception_ptr exceptio
 }
 
 void
-MsgQueue::put(Msg type, i64 payload, i64 payload2, const string &str)
+MsgQueue::put(Msg type, i64 payload, i64 payload2, const string &str, std::exception_ptr exception)
 {
-    put( Message { .type = type, .value = payload, .value2 = payload2 }, str);
+    put( Message { .type = type, .value = payload, .value2 = payload2 }, str, exception);
 }
 
 void
@@ -111,30 +112,6 @@ void
 MsgQueue::put(Msg type, std::exception_ptr exception)
 {
     put( Message { .type = type }, "", exception );
-}
-
-void
-MsgQueue::put(Msg type, CpuMsg payload)
-{
-    put( Message { .type = type, .cpu = payload } );
-}
-
-void
-MsgQueue::put(Msg type, ConfigMsg payload, const string &str, std::exception_ptr exception)
-{
-    put( Message { .type = type, .config = payload }, str, exception);
-}
-
-void
-MsgQueue::put(Msg type, DriveMsg payload)
-{
-    put( Message { .type = type, .drive = payload } );
-}
-
-void
-MsgQueue::put(Msg type, ScriptMsg payload)
-{
-    put( Message { .type = type, .script = payload } );
 }
 
 }
