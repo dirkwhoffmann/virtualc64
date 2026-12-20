@@ -7,29 +7,30 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
+//
+// Type aliases
+//
+
 // 'utl' namespace
 typealias Compressor = utl.Compressor
 
-// 'retro::vault::amiga' namespace
+// 'retro::vault::cbm' namespace
 typealias FSFormat = retro.vault.cbm.FSFormat
 
 // 'vc64' namespace
 typealias BusOwner = vc64.BusOwner
 typealias CartridgeType = vc64.CartridgeType
 typealias Class = vc64.Class
-typealias ModelPreset = vc64.ModelPreset
-typealias MonitorPreset = vc64.MonitorPreset
 typealias ControlPortDevice = vc64.ControlPortDevice
 typealias EventSlot = vc64.EventSlot
 typealias EventSlotEnum = vc64.EventSlotEnum
 typealias EventSlotInfo = vc64.EventSlotInfo
 typealias FileType = vc64.FileType
-// typealias FSBlockType = vc64.FSBlockType
-// typealias FSFileType = vc64.FSFileType
-// typealias FSUsage = vc64.FSUsage
 typealias GamePadAction = vc64.GamePadAction
 typealias LogicAnalyzerSample = vc64.LogicAnalyzerSample
 typealias Message = vc64.Message
+typealias ModelPreset = vc64.ModelPreset
+typealias MonitorPreset = vc64.MonitorPreset
 typealias Opt = vc64.Opt
 typealias Probe = vc64.Probe
 typealias ProfilePreset = vc64.ProfilePreset
@@ -39,11 +40,16 @@ typealias SrvState = vc64.SrvState
 typealias TAPVersion = vc64.TAPVersion
 typealias VICIIRev = vc64.VICIIRev
 typealias Warp = vc64.Warp
-typealias XRayMode = vc64.XRayMode
 typealias XRayCompositor = vc64.XRayCompositor
+typealias XRayMode = vc64.XRayMode
 
+// Drive numbers
 let DRIVE8 = vc64.DRIVE8
 let DRIVE9 = vc64.DRIVE9
+
+//
+// Type extensions
+//
 
 extension Compressor: CustomStringConvertible {
 

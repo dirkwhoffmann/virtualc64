@@ -7,62 +7,9 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-@MainActor
-extension C64Proxy {
-
-    func loadSnapshot(url: URL) throws {
-
-        let exc = ExceptionWrapper()
-        loadSnapshot(from: url, exception: exc)
-        if let _ = exc.fault { throw AppError(exc) }
-    }
-
-    func saveSnapshot(url: URL, compressor: Compressor) throws {
-
-        let exc = ExceptionWrapper()
-        saveSnapshot(to: url, compressor: compressor, exception: exc)
-        if let _ = exc.fault { throw AppError(exc) }
-    }
-
-    func loadWorkspace(url: URL) throws {
-        
-        let exc = ExceptionWrapper()
-        loadWorkspace(url, exception: exc)
-        if let _ = exc.fault { throw AppError(exc) }
-    }
-
-    // Loads an RVM, which becomes the machine's RVM
-    func loadVm(url: URL, snapshot: String? = nil) throws {
-
-        let exc = ExceptionWrapper()
-        loadVm(url, snapshot: snapshot, exception: exc)
-        if let _ = exc.fault { throw AppError(exc) }
-    }
-
-    func removeSnapshot(uuid: String) throws {
-
-        let exc = ExceptionWrapper()
-        removeSnapshot(uuid, exception: exc)
-        if let _ = exc.fault { throw AppError(exc) }
-    }
-
-    // Stores an encoded image in the machine's RVM. Returns the screenshot's UUID.
-    @discardableResult
-    func saveScreenshot(data: Data, extension ext: String) throws -> String {
-
-        let exc = ExceptionWrapper()
-        let uuid = saveScreenshot(data, extension: ext, exception: exc)
-        if let _ = exc.fault { throw AppError(exc) }
-        return uuid ?? ""
-    }
-
-    func removeScreenshot(uuid: String) throws {
-
-        let exc = ExceptionWrapper()
-        removeScreenshot(uuid, exception: exc)
-        if let _ = exc.fault { throw AppError(exc) }
-    }
-}
+//
+// Factory extensions
+//
 
 extension RVMProxy {
 
@@ -76,59 +23,7 @@ extension RVMProxy {
         if !rvm.isC64 { throw AppError(what: "\(url.lastPathComponent) does not contain a C64.") }
         return rvm
     }
-
-    // The snapshots stored in the RVM, oldest first
-    var snapshots: [RVMSnapshot] {
-
-        var result: [RVMSnapshot] = []
-        for nr in (0..<snapshotCount).reversed() {
-            if let uuid = snapshotUuid(nr), let date = snapshotDate(nr), let url = snapshotUrl(nr) {
-                result.append(RVMSnapshot(uuid: uuid, date: date, url: url, previewUrl: snapshotPreviewUrl(nr)))
-            }
-        }
-        return result
-    }
-
-    // The screenshots stored in the RVM, oldest first
-    var screenshots: [RVMScreenshot] {
-
-        var result: [RVMScreenshot] = []
-        for nr in (0..<screenshotCount).reversed() {
-            if let uuid = screenshotUuid(nr), let date = screenshotDate(nr), let url = screenshotFileUrl(nr) {
-                result.append(RVMScreenshot(uuid: uuid, date: date, url: url))
-            }
-        }
-        return result
-    }
 }
-
-// A screenshot stored in an RVM
-struct RVMScreenshot {
-
-    let uuid: String
-    let date: Date
-    let url: URL
-}
-
-// A snapshot stored in an RVM
-struct RVMSnapshot {
-
-    let uuid: String
-    let date: Date
-    let url: URL
-    let previewUrl: URL?
-
-    // Size of the snapshot file in bytes
-    var size: Int { (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0 }
-
-    var previewImage: NSImage? { previewUrl.flatMap { NSImage(contentsOf: $0) } }
-}
-
-//
-// Factory extensions
-//
-
-
 
 //
 // Exception passing
@@ -143,14 +38,14 @@ extension EmulatorProxy {
         launch(exc)
         if let _ = exc.fault { throw AppError(exc) }
     }
-    
+
     func launch(listener: MessageListener) throws
     {
         let exc = ExceptionWrapper()
         launch(listener, exception: exc)
         if let _ = exc.fault { throw AppError(exc) }
     }
-    
+
     func checkReady() throws {
         
         let exc = ExceptionWrapper()
@@ -209,22 +104,97 @@ extension EmulatorProxy {
 }
 
 @MainActor
+extension C64Proxy {
+
+    func loadSnapshot(url: URL) throws {
+
+        let exc = ExceptionWrapper()
+        loadSnapshot(from: url, exception: exc)
+        if let _ = exc.fault { throw AppError(exc) }
+    }
+
+    func saveSnapshot(url: URL, compressor: Compressor) throws {
+
+        let exc = ExceptionWrapper()
+        saveSnapshot(to: url, compressor: compressor, exception: exc)
+        if let _ = exc.fault { throw AppError(exc) }
+    }
+
+    func loadWorkspace(url: URL) throws {
+        
+        let exc = ExceptionWrapper()
+        loadWorkspace(url, exception: exc)
+        if let _ = exc.fault { throw AppError(exc) }
+    }
+
+    // Loads an RVM, which becomes the machine's RVM
+    func loadVm(url: URL, snapshot: String? = nil) throws {
+
+        let exc = ExceptionWrapper()
+        loadVm(url, snapshot: snapshot, exception: exc)
+        if let _ = exc.fault { throw AppError(exc) }
+    }
+
+    func removeSnapshot(uuid: String) throws {
+
+        let exc = ExceptionWrapper()
+        removeSnapshot(uuid, exception: exc)
+        if let _ = exc.fault { throw AppError(exc) }
+    }
+
+    // Stores an encoded image in the machine's RVM. Returns the screenshot's UUID.
+    @discardableResult
+    func saveScreenshot(data: Data, extension ext: String) throws -> String {
+
+        let exc = ExceptionWrapper()
+        let uuid = saveScreenshot(data, extension: ext, exception: exc)
+        if let _ = exc.fault { throw AppError(exc) }
+        return uuid ?? ""
+    }
+
+    func removeScreenshot(uuid: String) throws {
+
+        let exc = ExceptionWrapper()
+        removeScreenshot(uuid, exception: exc)
+        if let _ = exc.fault { throw AppError(exc) }
+    }
+}
+
+@MainActor
+extension ExpansionPortProxy {
+
+    func attachCartridge(_ url: URL, reset: Bool) throws {
+        
+        let exc = ExceptionWrapper()
+        attachCartridge(url, reset: reset, exception: exc)
+        if let _ = exc.fault { throw AppError(exc) }
+    }
+
+    func write(toFile url: URL) throws {
+        
+        let exc = ExceptionWrapper()
+        write(toFile: url, exception: exc)
+        if let _ = exc.fault { throw AppError(exc) }
+    }
+}
+
+@MainActor
 extension DriveProxy {
-    
+
     func insert(url: URL, protected wp: Bool) throws {
         
         let exc = ExceptionWrapper()
         insert(url, protected: wp, exception: exc)
         if let _ = exc.fault { throw AppError(exc) }
     }
-    
+
     func insert(format: FSFormat, name: String) throws {
     
         let exc = ExceptionWrapper()
         insertBlankDisk(format, name: name, exception: exc)
         if let _ = exc.fault { throw AppError(exc) }
     }
-        
+
     func write(toFile url: URL) throws {
         
         let exc = ExceptionWrapper()
@@ -242,7 +212,7 @@ extension DriveProxy {
 
 @MainActor
 extension DatasetteProxy {
-    
+
     func insertTape(_ url: URL) throws {
         
         let exc = ExceptionWrapper()
@@ -259,26 +229,19 @@ extension DatasetteProxy {
 }
 
 @MainActor
-extension ExpansionPortProxy {
-    
-    func attachCartridge(_ url: URL, reset: Bool) throws {
-        
-        let exc = ExceptionWrapper()
-        attachCartridge(url, reset: reset, exception: exc)
-        if let _ = exc.fault { throw AppError(exc) }
-    }
+extension RetroShellProxy {
 
-    func write(toFile url: URL) throws {
+    func executeScript(url: URL) throws {
         
         let exc = ExceptionWrapper()
-        write(toFile: url, exception: exc)
+        executeScript(url, exception: exc)
         if let _ = exc.fault { throw AppError(exc) }
     }
 }
 
 @MainActor
 extension AnyFileProxy {
-    
+
     func writeToFile(url: URL) throws {
         
         let exc = ExceptionWrapper()
@@ -287,16 +250,95 @@ extension AnyFileProxy {
     }
 }
 
+//
+// Other extensions
+//
+
 @MainActor
-extension RetroShellProxy {
-  
-    func executeScript(url: URL) throws {
+extension EmulatorProxy {
+
+    func drive(_ nr: NSInteger) -> DriveProxy {
         
-        let exc = ExceptionWrapper()
-        executeScript(url, exception: exc)
-        if let _ = exc.fault { throw AppError(exc) }
+        switch nr {
+            
+        case DRIVE8: return drive8
+        case DRIVE9: return drive9
+        
+        default:
+            fatalError()
+        }
     }
 
+    func drive(_ item: NSButton!) -> DriveProxy {
+        
+        return drive(item.tag)
+    }
+
+    func drive(_ item: NSMenuItem!) -> DriveProxy {
+        
+        return drive(item.tag)
+    }
+
+    func image(data: UnsafeMutablePointer<UInt8>?, size: NSSize) -> NSImage {
+        
+        var bitmap = data
+        let width = Int(size.width)
+        let height = Int(size.height)
+        
+        let imageRep = NSBitmapImageRep(bitmapDataPlanes: &bitmap,
+                                        pixelsWide: width,
+                                        pixelsHigh: height,
+                                        bitsPerSample: 8,
+                                        samplesPerPixel: 4,
+                                        hasAlpha: true,
+                                        isPlanar: false,
+                                        colorSpaceName: NSColorSpaceName.calibratedRGB,
+                                        bytesPerRow: 4 * width,
+                                        bitsPerPixel: 32)
+        
+        let image = NSImage(size: (imageRep?.size)!)
+        image.addRepresentation(imageRep!)
+        image.makeGlossy()
+        
+        return image
+    }
+}
+
+@MainActor
+extension KeyboardProxy {
+
+    func isPressed(_ key: C64Key) -> Bool {
+
+        return isPressed(key.nr)
+    }
+}
+
+@MainActor
+extension DriveProxy {
+
+    static let ledGray = NSImage(named: "LEDgray")!
+    static let ledGreen = NSImage(named: "LEDgreen")!
+    static let ledRed = NSImage(named: "LEDred")!
+    static let diskProt = NSImage(named: "diskTemplate")!
+    static let diskProtGray = NSImage(named: "diskGrayTemplate")!
+    static let diskUnprot = NSImage(named: "diskWritableTemplate")!
+    static let diskUnprotGray = NSImage(named: "diskWritableGrayTemplate")!
+
+    var greenLedImage: NSImage {        
+        return config.switchedOn ? DriveProxy.ledGreen : DriveProxy.ledGray
+    }
+
+    var redLedImage: NSImage {
+        return info.redLED ? DriveProxy.ledRed : DriveProxy.ledGray
+    }
+
+    var icon: NSImage {
+        if info.hasProtectedDisk {
+            return info.hasModifiedDisk ? DriveProxy.diskProtGray : DriveProxy.diskProt
+        } else {
+            return info.hasModifiedDisk ? DriveProxy.diskUnprotGray : DriveProxy.diskUnprot
+        }
+    }
 }
 
 @MainActor
@@ -327,97 +369,55 @@ extension RemoteManagerProxy {
     }
 }
 
-//
-// Keyboard
-//
+extension RVMProxy {
 
-@MainActor
-extension KeyboardProxy {
+    // The snapshots stored in the RVM, oldest first
+    var snapshots: [RVMSnapshot] {
 
-    func isPressed(_ key: C64Key) -> Bool {
+        var result: [RVMSnapshot] = []
+        for nr in (0..<snapshotCount).reversed() {
+            if let uuid = snapshotUuid(nr), let date = snapshotDate(nr), let url = snapshotUrl(nr) {
+                result.append(RVMSnapshot(uuid: uuid, date: date, url: url, previewUrl: snapshotPreviewUrl(nr)))
+            }
+        }
+        return result
+    }
 
-        return isPressed(key.nr)
+    // The screenshots stored in the RVM, oldest first
+    var screenshots: [RVMScreenshot] {
+
+        var result: [RVMScreenshot] = []
+        for nr in (0..<screenshotCount).reversed() {
+            if let uuid = screenshotUuid(nr), let date = screenshotDate(nr), let url = screenshotFileUrl(nr) {
+                result.append(RVMScreenshot(uuid: uuid, date: date, url: url))
+            }
+        }
+        return result
     }
 }
 
 //
-// Other extensions
+// Helper types
 //
 
-@MainActor
-extension EmulatorProxy {
-    
-    func drive(_ nr: NSInteger) -> DriveProxy {
-        
-        switch nr {
-            
-        case DRIVE8: return drive8
-        case DRIVE9: return drive9
-        
-        default:
-            fatalError()
-        }
-    }
-    
-    func drive(_ item: NSButton!) -> DriveProxy {
-        
-        return drive(item.tag)
-    }
-    
-    func drive(_ item: NSMenuItem!) -> DriveProxy {
-        
-        return drive(item.tag)
-    }
-    
-    func image(data: UnsafeMutablePointer<UInt8>?, size: NSSize) -> NSImage {
-        
-        var bitmap = data
-        let width = Int(size.width)
-        let height = Int(size.height)
-        
-        let imageRep = NSBitmapImageRep(bitmapDataPlanes: &bitmap,
-                                        pixelsWide: width,
-                                        pixelsHigh: height,
-                                        bitsPerSample: 8,
-                                        samplesPerPixel: 4,
-                                        hasAlpha: true,
-                                        isPlanar: false,
-                                        colorSpaceName: NSColorSpaceName.calibratedRGB,
-                                        bytesPerRow: 4 * width,
-                                        bitsPerPixel: 32)
-        
-        let image = NSImage(size: (imageRep?.size)!)
-        image.addRepresentation(imageRep!)
-        image.makeGlossy()
-        
-        return image
-    }
+// A screenshot stored in an RVM
+struct RVMScreenshot {
+
+    let uuid: String
+    let date: Date
+    let url: URL
 }
 
-@MainActor
-extension DriveProxy {
-    
-    static let ledGray = NSImage(named: "LEDgray")!
-    static let ledGreen = NSImage(named: "LEDgreen")!
-    static let ledRed = NSImage(named: "LEDred")!
-    static let diskProt = NSImage(named: "diskTemplate")!
-    static let diskProtGray = NSImage(named: "diskGrayTemplate")!
-    static let diskUnprot = NSImage(named: "diskWritableTemplate")!
-    static let diskUnprotGray = NSImage(named: "diskWritableGrayTemplate")!
+// A snapshot stored in an RVM
+struct RVMSnapshot {
 
-    var greenLedImage: NSImage {        
-        return config.switchedOn ? DriveProxy.ledGreen : DriveProxy.ledGray
-    }
-    
-    var redLedImage: NSImage {
-        return info.redLED ? DriveProxy.ledRed : DriveProxy.ledGray
-    }
+    let uuid: String
+    let date: Date
+    let url: URL
+    let previewUrl: URL?
 
-    var icon: NSImage {
-        if info.hasProtectedDisk {
-            return info.hasModifiedDisk ? DriveProxy.diskProtGray : DriveProxy.diskProt
-        } else {
-            return info.hasModifiedDisk ? DriveProxy.diskUnprotGray : DriveProxy.diskUnprot
-        }
-    }
+    // Size of the snapshot file in bytes
+    var size: Int { (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0 }
+
+    var previewImage: NSImage? { previewUrl.flatMap { NSImage(contentsOf: $0) } }
 }

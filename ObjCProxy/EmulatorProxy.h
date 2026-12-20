@@ -24,6 +24,11 @@ using retro::vault::cbm::FSFormat;
 
 using namespace vc64;
 
+
+//
+// Forward declarations
+//
+
 @class ExceptionWrapper;
 
 /* Receives the messages of the emulator.
@@ -69,6 +74,25 @@ NS_SWIFT_UI_ACTOR
 @class VICIIProxy;
 @class VideoPortProxy;
 
+
+//
+// Constants
+//
+
+@interface Constants : NSObject {
+
+}
+
+@property (class, readonly) NSInteger texWidth;
+@property (class, readonly) NSInteger texHeight;
+
+@end
+
+
+//
+// Helper functions
+//
+
 NSString *EventSlotName(EventSlot slot);
 
 
@@ -98,6 +122,7 @@ NSString *EventSlotName(EventSlot slot);
 @end
 */
 
+
 //
 // Base proxies
 //
@@ -112,25 +137,13 @@ NSString *EventSlotName(EventSlot slot);
 
 @end
 
-@interface SubComponentProxy : Proxy {
+@interface CoreComponentProxy : Proxy {
 
     // Reference to the emulator instance
     @public void *emu;
 }
 @end
 
-//
-// Constants
-//
-
-@interface Constants : NSObject {
-
-}
-
-@property (class, readonly) NSInteger texWidth;
-@property (class, readonly) NSInteger texHeight;
-
-@end
 
 //
 // Emulator
@@ -290,7 +303,7 @@ NSString *EventSlotName(EventSlot slot);
 // Defaults
 //
 
-@interface DefaultsProxy : SubComponentProxy { }
+@interface DefaultsProxy : Proxy { }
 
 - (void)load:(NSURL *)url exception:(ExceptionWrapper *)ex;
 - (void)save:(NSURL *)url exception:(ExceptionWrapper *)ex;
@@ -318,7 +331,7 @@ NSString *EventSlotName(EventSlot slot);
 // C64
 //
 
-@interface C64Proxy : SubComponentProxy { }
+@interface C64Proxy : CoreComponentProxy { }
 
 @property (readonly) C64Info info;
 @property (readonly) C64Info cachedInfo;
@@ -353,11 +366,12 @@ NSString *EventSlotName(EventSlot slot);
 
 @end
 
+
 //
 // CPU
 //
 
-@interface CPUProxy : SubComponentProxy { }
+@interface CPUProxy : CoreComponentProxy { }
 
 @property (readonly) CPUInfo info;
 @property (readonly) CPUInfo cachedInfo;
@@ -401,7 +415,7 @@ NSString *EventSlotName(EventSlot slot);
 // CIA
 //
 
-@interface CIAProxy : SubComponentProxy { }
+@interface CIAProxy : CoreComponentProxy { }
 
 @property (readonly) CIAConfig config;
 @property (readonly) CIAInfo info;
@@ -415,7 +429,7 @@ NSString *EventSlotName(EventSlot slot);
 // Memory
 //
 
-@interface MemoryProxy : SubComponentProxy { }
+@interface MemoryProxy : CoreComponentProxy { }
 
 @property (readonly) MemConfig config;
 @property (readonly) MemInfo info;
@@ -432,8 +446,7 @@ NSString *EventSlotName(EventSlot slot);
 // VICII
 //
 
-
-@interface VICIIProxy : SubComponentProxy { }
+@interface VICIIProxy : CoreComponentProxy { }
 
 @property (readonly) VICIITraits traits;
 @property (readonly) VICIIConfig config;
@@ -448,42 +461,10 @@ NSString *EventSlotName(EventSlot slot);
 
 
 //
-// XRay
-//
-
-@interface XRayProxy : SubComponentProxy { }
-
-- (XRayConfig)getConfig;
-
-@end
-
-
-//
-// Logic analyzer
-//
-
-@interface LogicAnalyzerProxy : SubComponentProxy { }
-
-- (LogicAnalyzerConfig)getConfig;
-
-// Takes a snapshot of the recorded cycles
-- (void)cacheTrace;
-
-// Accesses the snapshot (sample 0 is the most recent one)
-@property (readonly) NSInteger traceCount;
-- (LogicAnalyzerSample)traceSample:(NSInteger)nr;
-
-// Returns the name of the register or the memory an access has reached
-+ (NSString *)symbolize:(NSInteger)addr type:(MemType)type;
-
-@end
-
-
-//
 // SID
 //
 
-@interface SIDProxy : SubComponentProxy { }
+@interface SIDProxy : CoreComponentProxy { }
 
 - (SIDInfo)getInfo:(NSInteger)nr;
 
@@ -497,7 +478,7 @@ NSString *EventSlotName(EventSlot slot);
 // Audio port
 //
 
-@interface AudioPortProxy : SubComponentProxy { }
+@interface AudioPortProxy : CoreComponentProxy { }
 
 @property (readonly) AudioPortMetrics stats;
 
@@ -512,7 +493,7 @@ NSString *EventSlotName(EventSlot slot);
 // Video port
 //
 
-@interface VideoPortProxy : SubComponentProxy { }
+@interface VideoPortProxy : CoreComponentProxy { }
 
 - (void)lockTexture;
 - (void)unlockTexture;
@@ -527,31 +508,10 @@ NSString *EventSlotName(EventSlot slot);
 
 
 //
-// Keyboard
+// Control port
 //
 
-@interface KeyboardProxy : SubComponentProxy { }
-
-- (BOOL)isPressed:(NSInteger)nr;
-- (void)pressKey:(NSInteger)nr;
-- (void)releaseKey:(NSInteger)nr;
-- (void)releaseKey:(NSInteger)nr delay:(double)delay;
-- (void)releaseAll;
-- (void)releaseAllWithDelay:(double)delay;
-- (void)toggleKey:(NSInteger)nr;
-- (void)toggleKeyAtRow:(NSInteger)row col:(NSInteger)col;
-
-- (void)autoType:(NSString *)text;
-- (void)abortTyping;
-
-@end
-
-
-//
-// ControlPort
-//
-
-@interface ControlPortProxy : SubComponentProxy {
+@interface ControlPortProxy : CoreComponentProxy {
 
     JoystickProxy *joystick;
     MouseProxy *mouse;
@@ -564,10 +524,10 @@ NSString *EventSlotName(EventSlot slot);
 
 
 //
-// ExpansionPort
+// Expansion port
 //
 
-@interface ExpansionPortProxy : SubComponentProxy { }
+@interface ExpansionPortProxy : CoreComponentProxy { }
 
 @property (readonly) CartridgeTraits traits;
 @property (readonly) CartridgeInfo info;
@@ -586,10 +546,33 @@ NSString *EventSlotName(EventSlot slot);
 
 
 //
+// User port
+//
+
+@interface UserPortProxy : CoreComponentProxy {
+
+    RS232Proxy *rs232;
+}
+
+@property (readonly) RS232Proxy *rs232;
+
+@end
+
+
+//
+// Serial port
+//
+
+@interface SerialPortProxy : CoreComponentProxy { }
+
+@end
+
+
+//
 // RS232
 //
 
-@interface RS232Proxy : SubComponentProxy { }
+@interface RS232Proxy : CoreComponentProxy { }
 
 // @property (readonly) RS232Info info;
 // @property (readonly) RS232Info cachedInfo;
@@ -601,25 +584,51 @@ NSString *EventSlotName(EventSlot slot);
 
 
 //
-// UserPort
+// Keyboard
 //
 
-@interface UserPortProxy : SubComponentProxy {
+@interface KeyboardProxy : CoreComponentProxy { }
 
-    RS232Proxy *rs232;
-}
+- (BOOL)isPressed:(NSInteger)nr;
+- (void)pressKey:(NSInteger)nr;
+- (void)releaseKey:(NSInteger)nr;
+- (void)releaseKey:(NSInteger)nr delay:(double)delay;
+- (void)releaseAll;
+- (void)releaseAllWithDelay:(double)delay;
+- (void)toggleKey:(NSInteger)nr;
+- (void)toggleKeyAtRow:(NSInteger)row col:(NSInteger)col;
 
-@property (readonly) RS232Proxy *rs232;
+- (void)autoType:(NSString *)text;
+- (void)abortTyping;
 
 @end
 
 
+//
+// Mouse
+//
+
+@interface MouseProxy : CoreComponentProxy { }
+
+- (void)setXY:(NSPoint)pos;
+- (void)setDxDy:(NSPoint)pos;
+- (void)trigger:(GamePadAction)event;
+- (BOOL)detectShakeAbs:(NSPoint)pos;
+- (BOOL)detectShakeRel:(NSPoint)pos;
+
+@end
+
 
 //
-// Serial port
+// Joystick
 //
 
-@interface SerialPortProxy : SubComponentProxy { }
+@interface JoystickProxy : CoreComponentProxy { }
+
+@property (readonly) JoystickInfo info;
+@property (readonly) JoystickInfo cachedInfo;
+
+- (void)trigger:(GamePadAction)event;
 
 @end
 
@@ -628,7 +637,7 @@ NSString *EventSlotName(EventSlot slot);
 // Drive
 //
 
-@interface DriveProxy : SubComponentProxy {
+@interface DriveProxy : CoreComponentProxy {
 
 }
 
@@ -646,7 +655,7 @@ NSString *EventSlotName(EventSlot slot);
 
 
 //
-// DiskAnalyzer
+// Disk analyzer
 //
 
 @interface DiskAnalyzerProxy : Proxy { }
@@ -672,7 +681,7 @@ NSString *EventSlotName(EventSlot slot);
 // Datasette
 //
 
-@interface DatasetteProxy : SubComponentProxy { }
+@interface DatasetteProxy : CoreComponentProxy { }
 
 @property (readonly) DatasetteInfo info;
 @property (readonly) DatasetteInfo cachedInfo;
@@ -688,39 +697,42 @@ NSString *EventSlotName(EventSlot slot);
 
 
 //
-// Mouse
+// XRay
 //
 
-@interface MouseProxy : SubComponentProxy { }
+@interface XRayProxy : Proxy { }
 
-- (void)setXY:(NSPoint)pos;
-- (void)setDxDy:(NSPoint)pos;
-- (void)trigger:(GamePadAction)event;
-- (BOOL)detectShakeAbs:(NSPoint)pos;
-- (BOOL)detectShakeRel:(NSPoint)pos;
+- (XRayConfig)getConfig;
 
 @end
 
 
 //
-// Joystick
+// Logic analyzer
 //
 
-@interface JoystickProxy : SubComponentProxy { }
+@interface LogicAnalyzerProxy : Proxy { }
 
-@property (readonly) JoystickInfo info;
-@property (readonly) JoystickInfo cachedInfo;
+- (LogicAnalyzerConfig)getConfig;
 
-- (void)trigger:(GamePadAction)event;
+// Takes a snapshot of the recorded cycles
+- (void)cacheTrace;
+
+// Accesses the snapshot (sample 0 is the most recent one)
+@property (readonly) NSInteger traceCount;
+- (LogicAnalyzerSample)traceSample:(NSInteger)nr;
+
+// Returns the name of the register or the memory an access has reached
++ (NSString *)symbolize:(NSInteger)addr type:(MemType)type;
 
 @end
 
 
 //
-// RemoteManager
+// Remote manager
 //
 
-@interface RemoteManagerProxy : SubComponentProxy { }
+@interface RemoteManagerProxy : Proxy { }
 
 @property (readonly) RemoteManagerInfo info;
 
@@ -731,7 +743,7 @@ NSString *EventSlotName(EventSlot slot);
 // RetroShell
 //
 
-@interface RetroShellProxy : SubComponentProxy { }
+@interface RetroShellProxy : Proxy { }
 
 @property (readonly) RetroShellInfo info;
 
@@ -746,7 +758,7 @@ NSString *EventSlotName(EventSlot slot);
 
 
 //
-// F I L E   T Y P E   P R O X I E S
+// File type protocols
 //
 
 @protocol MakeWithFile <NSObject>
@@ -816,10 +828,8 @@ NSString *EventSlotName(EventSlot slot);
 @end
 
 
-
-
 //
-// DiskImageProxy
+// DiskImage
 //
 
 @interface DiskImageProxy : Proxy { }
@@ -853,7 +863,7 @@ NSString *EventSlotName(EventSlot slot);
 
 
 //
-// FloppyDiskImageProxy
+// FloppyDiskImage
 //
 
 @interface FloppyDiskImageProxy : DiskImageProxy <MakeWithDrive> { }
