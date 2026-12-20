@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of mtlib (Metal Renderer Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -23,9 +23,9 @@ struct VertexUniforms {
 //
 // Uniforms passed to all compute shaders and the fragment shader
 //
-
-struct ShaderOptions: Codable {
     
+struct ShaderOptions: Codable {
+
     var blur: Int32
     var blurRadius: Float
     
@@ -33,7 +33,10 @@ struct ShaderOptions: Codable {
     var bloomRadius: Float
     var bloomBrightness: Float
     var bloomWeight: Float
-    
+
+    var flickerFixer: Int32
+    var flickerJitter: Float
+
     var dotMask: Int32
     var dotMaskBrightness: Float
     
@@ -44,6 +47,39 @@ struct ShaderOptions: Codable {
     var disalignment: Int32
     var disalignmentH: Float
     var disalignmentV: Float
+}
+
+extension ShaderOptions {
+    
+    static let zero = ShaderOptions(
+        
+        blur: 0,
+        blurRadius: 0,
+        bloom: 0,
+        bloomRadius: 0,
+        bloomBrightness: 0,
+        bloomWeight: 0,
+        flickerFixer: 0,
+        flickerJitter: 0,
+        dotMask: 0,
+        dotMaskBrightness: 0,
+        scanlines: 0,
+        scanlineBrightness: 0,
+        scanlineWeight: 0,
+        disalignment: 0,
+        disalignmentH: 0,
+        disalignmentV: 0
+    )
+}
+
+//
+// Uniforms passed to the X-ray overlay kernel
+//
+
+struct XrayUniforms {
+
+    var fgWeight: Float
+    var bgWeight: Float
 }
 
 //
@@ -60,36 +96,6 @@ struct FragmentUniforms {
 }
 
 //
-// Uniforms passed to the X-ray overlay kernel
-//
-
-struct XrayUniforms {
-
-    var fgWeight: Float
-    var bgWeight: Float
-}
-
-//
-// Static texture parameters
-// 
-
-struct C64TEXTURE {
-    static let width = 512
-    static let height = 512
-    static let cutout_x = 428
-    static let cutout_y = 284
-}
-
-struct UPSCALEDTEXTURE {
-    static let factor_x = 4
-    static let factor_y = 4
-    static let width = C64TEXTURE.width * UPSCALEDTEXTURE.factor_x
-    static let height = C64TEXTURE.height * UPSCALEDTEXTURE.factor_y
-    static let cutout_x = C64TEXTURE.cutout_x * UPSCALEDTEXTURE.factor_x
-    static let cutout_y = C64TEXTURE.cutout_y * UPSCALEDTEXTURE.factor_y
-}
-
-//
 // Base class for all compute kernels
 //
 
@@ -101,17 +107,17 @@ class ComputeKernel: NSObject {
 
     // The rectangle the compute kernel is applied to
     var cutout = (256, 256)
-
+    
     convenience init?(name: String, device: MTLDevice, library: MTLLibrary, cutout: (Int, Int)) {
         
         self.init()
         
         self.device = device
         self.cutout = cutout
-
+        
         // Lookup kernel function in library
         guard let function = library.makeFunction(name: name) else {
-            warn("Cannot find kernel function '\(name)' in library")
+            warn("Cannot find kernel function '\(name)' in library.")
             return nil
         }
         
@@ -119,7 +125,7 @@ class ComputeKernel: NSObject {
         do {
             try kernel = device.makeComputePipelineState(function: function)
         } catch {
-            warn("Cannot create compute kernel '\(name)'")
+            warn("Cannot create compute kernel '\(name)'.")
             let alert = NSAlert()
             alert.alertStyle = .informational
             alert.icon = NSImage(named: "metal")
@@ -130,10 +136,10 @@ class ComputeKernel: NSObject {
             return nil
         }
     }
-
+    
     func apply(commandBuffer: MTLCommandBuffer,
                source: MTLTexture, target: MTLTexture,
-               options: UnsafeRawPointer?, length: Int) {
+               options: UnsafeRawPointer? = nil, length: Int = 0) {
         
         if let encoder = commandBuffer.makeComputeCommandEncoder() {
             
@@ -143,9 +149,9 @@ class ComputeKernel: NSObject {
             apply(encoder: encoder, options: options, length: length)
         }
     }
-
+    
     func apply(commandBuffer: MTLCommandBuffer, textures: [MTLTexture],
-               options: UnsafeRawPointer?, length: Int) {
+               options: UnsafeRawPointer? = nil, length: Int = 0) {
         
         if let encoder = commandBuffer.makeComputeCommandEncoder() {
             
@@ -155,7 +161,7 @@ class ComputeKernel: NSObject {
             apply(encoder: encoder, options: options, length: length)
         }
     }
-    
+
     private func apply(encoder: MTLComputeCommandEncoder,
                        options: UnsafeRawPointer?, length: Int) {
         
@@ -164,7 +170,7 @@ class ComputeKernel: NSObject {
         
         // Pass in shader options
         if let opt = options { encoder.setBytes(opt, length: length, index: 0) }
-
+        
         // Determine thread group size and number of groups
         let groupW = kernel.threadExecutionWidth
         let groupH = kernel.maxTotalThreadsPerThreadgroup / groupW
@@ -222,18 +228,6 @@ class XBRUpscaler: ComputeKernel {
 }
 
 //
-// X-ray overlay
-//
-
-class XrayOverlay: ComputeKernel {
-
-    convenience init?(device: MTLDevice, library: MTLLibrary, cutout: (Int, Int)) {
-        self.init(name: "overlayxray",
-                  device: device, library: library, cutout: cutout)
-    }
-}
-
-//
 // Split filter
 //
 
@@ -253,6 +247,18 @@ class SimpleScanlines: ComputeKernel {
     
     convenience init?(device: MTLDevice, library: MTLLibrary, cutout: (Int, Int)) {
         self.init(name: "scanlines",
+                  device: device, library: library, cutout: cutout)
+    }
+}
+
+//
+// X-ray overlay
+//
+
+class XrayOverlay: ComputeKernel {
+
+    convenience init?(device: MTLDevice, library: MTLLibrary, cutout: (Int, Int)) {
+        self.init(name: "overlayxray",
                   device: device, library: library, cutout: cutout)
     }
 }

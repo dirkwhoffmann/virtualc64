@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of mtlib (Metal Renderer Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -14,7 +14,7 @@ class RessourceManager {
     let renderer: Renderer
     
     var library: MTLLibrary! = nil
- 
+    
     //
     // Textures
     //
@@ -30,19 +30,21 @@ class RessourceManager {
     
     // Dotmask preview images
     var dotmaskImages = [NSImage?](repeating: nil, count: 5)
-
+    
     //
     // Shaders
     //
     
+    // Kernels that are specific to the emulated machine
+    var machineKernels: MachineKernels! = nil
+
     // Shader galleries
     var upscalerGallery = [ComputeKernel?](repeating: nil, count: 3)
     var bloomFilterGallery = [ComputeKernel?](repeating: nil, count: 2)
     var scanlineFilterGallery = [ComputeKernel?](repeating: nil, count: 3)
-    
+
     // The currently selected shaders
     var upscaler: ComputeKernel!
-    var xrayOverlay: ComputeKernel!
     var bloomFilter: ComputeKernel!
     var scanlineFilter: ComputeKernel!
     
@@ -62,22 +64,26 @@ class RessourceManager {
     
     init(view: MTKView, device: MTLDevice, renderer: Renderer) {
         
+        loginfo(.lifetime)
+        
         self.device = device
         self.renderer = renderer
         
         buildSamplers()
         buildDotMasks()
         buildKernels()
+        
+        selectDotMask(0)
     }
     
-    internal func buildDepthBuffer() {
-        
+    func buildDepthBuffer() {
+
         let width = Int(renderer.size.width)
         let height = Int(renderer.size.height)
-        
+
         precondition(width != 0)
         precondition(height != 0)
-        
+
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(
             pixelFormat: MTLPixelFormat.depth32Float,
             width: width,
@@ -85,44 +91,44 @@ class RessourceManager {
             mipmapped: false)
         descriptor.resourceOptions = MTLResourceOptions.storageModePrivate
         descriptor.usage = MTLTextureUsage.renderTarget
-        
+
         depthTexture = device.makeTexture(descriptor: descriptor)
         precondition(depthTexture != nil, "Failed to create depth texture")
     }
-    
-    internal func buildSamplers() {
         
+    internal func buildSamplers() {
+
         let descriptor = MTLSamplerDescriptor()
         descriptor.sAddressMode = MTLSamplerAddressMode.clampToEdge
         descriptor.tAddressMode = MTLSamplerAddressMode.clampToEdge
         descriptor.mipFilter = MTLSamplerMipFilter.notMipmapped
-        
+
         // Nearest neighbor sampler
         descriptor.minFilter = MTLSamplerMinMagFilter.linear
         descriptor.magFilter = MTLSamplerMinMagFilter.linear
         samplerLinear = device.makeSamplerState(descriptor: descriptor)
-        
+
         // Linear sampler
         descriptor.minFilter = MTLSamplerMinMagFilter.nearest
         descriptor.magFilter = MTLSamplerMinMagFilter.nearest
         samplerNearest = device.makeSamplerState(descriptor: descriptor)
     }
-    
+
     internal func buildDotMasks() {
-     
+        
         let brightness = renderer.shaderOptions.dotMaskBrightness
         
         let max  = UInt8(85 + brightness * 170)
         let base = UInt8((1 - brightness) * 85)
         let none = UInt8(30 + (1 - brightness) * 55)
-        
+
         let R = UInt32(r: max, g: base, b: base)
         let G = UInt32(r: base, g: max, b: base)
         let B = UInt32(r: base, g: base, b: max)
         let M = UInt32(r: max, g: base, b: max)
         let W = UInt32(r: max, g: max, b: max)
         let N = UInt32(r: none, g: none, b: none)
-        
+
         let maskSize = [
             CGSize(width: 1, height: 1),
             CGSize(width: 3, height: 1),
@@ -130,9 +136,9 @@ class RessourceManager {
             CGSize(width: 3, height: 9),
             CGSize(width: 4, height: 8)
         ]
-        
+
         let maskData = [
-            
+
             [ W ],
             [ M, G, N ],
             [ R, G, B, N ],
@@ -154,9 +160,9 @@ class RessourceManager {
               B, N, R, G,
               N, N, N, N]
         ]
-        
+
         for n in 0 ... 4 {
-            
+
             // Create image representation in memory
             let cap = Int(maskSize[n].width) * Int(maskSize[n].height)
             let mask = calloc(cap, MemoryLayout<UInt32>.size)!
@@ -164,29 +170,28 @@ class RessourceManager {
             for i in 0 ... cap - 1 {
                 ptr[i] = maskData[n][i]
             }
-            
+
             // Create image
             let image = NSImage.make(data: mask, rect: maskSize[n])
-            
+
             // Convert image into a texture
             dotMaskGallery[n] = image?.toTexture(device: device)
-            
-            // Create preview image
+
+            // Store preview image
             dotmaskImages[n] = image?.resizeSharp(width: 12, height: 12)
         }
     }
-    
+
     internal func buildKernels() {
-        
+    
         let uc = (TextureSize.upscaled.width, TextureSize.upscaled.height)
 
         // Create shader library
         library = device.makeDefaultLibrary()
         renderer.metalAssert(library != nil, "The Shader Library could not be built.")
         
-        // Build the X-ray overlay kernel (runs on the emulator texture)
-        xrayOverlay = XrayOverlay(device: device, library: library,
-                                  cutout: (TextureSize.original.width, TextureSize.original.height))
+        // Build the machine-specific kernels
+        machineKernels = MachineKernels(device: device, library: library)
 
         // Build upscalers
         upscalerGallery[0] = BypassUpscaler(device: device, library: library, cutout: uc)
@@ -205,7 +210,7 @@ class RessourceManager {
         scanlineFilterGallery[2] = BypassFilter(device: device, library: library, cutout: uc)
         scanlineFilter = scanlineFilterGallery[0]
     }
-
+    
     //
     // Selecting dot masks
     //
@@ -231,6 +236,7 @@ class RessourceManager {
             upscaler = upscalerGallery[nr]!
             return true
         }
+        print("\(#function): Failed to select upscaler \(nr)")
         return false
     }
     
@@ -241,6 +247,7 @@ class RessourceManager {
             bloomFilter = bloomFilterGallery[nr]!
             return true
         }
+        print("\(#function): Failed to select bloom filter \(nr)")
         return false
     }
 
@@ -251,6 +258,7 @@ class RessourceManager {
             scanlineFilter = scanlineFilterGallery[nr]!
             return true
         }
+        print("\(#function): Failed to select scanline filter \(nr)")
         return false
     }
     
@@ -259,7 +267,7 @@ class RessourceManager {
     //
     
     func makeFunction(name: String) -> MTLFunction? {
-
+        
         return library.makeFunction(name: name)
     }
 }

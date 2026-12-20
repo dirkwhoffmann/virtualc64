@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of mtlib (Metal Renderer Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -9,46 +9,42 @@
 
 import simd
 
-struct TextureSize {
-    
-    static let background = MTLSizeMake(512, 512, 0)
-    static let original = MTLSizeMake(Constants.texWidth, Constants.texHeight, 0)
-    static let upscaled = MTLSizeMake(4 * Constants.texWidth, 4 * Constants.texHeight, 0)
-}
-
+@MainActor
 extension Renderer {
-    
+
     func setup() {
-        
+
         buildMetal()
         buildDescriptors()
         buildShaders()
         buildLayers()
         buildPipeline()
         buildVertexBuffers()
+
+        updateShaderOptions()
         
         reshape()
     }
-    
+
     internal func buildMetal() {
-                
+
         // Command queue
         queue = device.makeCommandQueue()
-        assert(queue != nil, "Failed to create command queue")
+        metalAssert(queue != nil, "Failed to create command queue")
 
         // Metal layer
         metalLayer = view.layer as? CAMetalLayer
-        assert(metalLayer != nil, "Failed to create CAMetalLayer")
+        metalAssert(metalLayer != nil, "Failed to create CAMetalLayer")
         
         metalLayer.device = device
         metalLayer.pixelFormat = MTLPixelFormat.bgra8Unorm
         metalLayer.framebufferOnly = false
         metalLayer.frame = metalLayer.frame
     }
-    
+
     func buildDescriptors() {
-        
-        // Render pass descriptor
+
+        // Create the render pass descriptor
         descriptor = MTLRenderPassDescriptor()
         descriptor.colorAttachments[0].clearColor = MTLClearColorMake(0, 0, 0, 1)
         descriptor.colorAttachments[0].loadAction = MTLLoadAction.clear
@@ -59,25 +55,7 @@ extension Renderer {
     }
     
     func buildShaders() {
-        
-        shaderOptions = ShaderOptions(
-            
-            blur: Int32(config.blur),
-            blurRadius: Float(config.blurRadius) / 1000.0,
-            bloom: Int32(config.bloom),
-            bloomRadius: Float(config.bloomRadius) / 1000.0,
-            bloomBrightness: Float(config.bloomBrightness) / 1000.0,
-            bloomWeight: Float(config.bloomWeight) / 1000.0,
-            dotMask: Int32(config.dotMask),
-            dotMaskBrightness: Float(config.dotMaskBrightness) / 1000.0,
-            scanlines: Int32(config.scanlines),
-            scanlineBrightness: Float(config.scanlineBrightness) / 1000.0,
-            scanlineWeight: Float(config.scanlineWeight) / 1000.0,
-            disalignment: Int32(config.disalignment),
-            disalignmentH: Float(config.disalignmentH) / 1000000.0,
-            disalignmentV: Float(config.disalignmentV) / 1000000.0
-        )
-        
+    
         ressourceManager = RessourceManager(view: view, device: device, renderer: self)
     }
     
@@ -88,13 +66,13 @@ extension Renderer {
         console = Console(renderer: self)
         dropZone = DropZone(renderer: self)
     }
-
+        
     func buildPipeline() {
-                
+
         // Read vertex shader from library
         let vertexFunc = ressourceManager.makeFunction(name: "vertex_main")
         metalAssert(vertexFunc != nil, "Failed to create vertex shader")
-        
+
         // Read fragment shader from library
         let fragmentFunc = ressourceManager.makeFunction(name: "fragment_main")
         metalAssert(fragmentFunc != nil, "Failed to create fragment shader")
@@ -104,32 +82,32 @@ extension Renderer {
         stencilDescriptor.depthCompareFunction = MTLCompareFunction.less
         stencilDescriptor.isDepthWriteEnabled = true
         depthState = device.makeDepthStencilState(descriptor: stencilDescriptor)
-        
+
         // Setup vertex descriptor
         let vertexDescriptor = MTLVertexDescriptor()
-        
+
         // Positions
         vertexDescriptor.attributes[0].format = MTLVertexFormat.float4
         vertexDescriptor.attributes[0].offset = 0
         vertexDescriptor.attributes[0].bufferIndex = 0
-        
+
         // Texture coordinates
         vertexDescriptor.attributes[1].format = MTLVertexFormat.half2
         vertexDescriptor.attributes[1].offset = 16
         vertexDescriptor.attributes[1].bufferIndex = 1
-        
+
         // Single interleaved buffer
         vertexDescriptor.layouts[0].stride = 24
         vertexDescriptor.layouts[0].stepRate = 1
         vertexDescriptor.layouts[0].stepFunction = MTLVertexStepFunction.perVertex
-        
+
         // Render pipeline
         let pipelineDescriptor = MTLRenderPipelineDescriptor()
-        pipelineDescriptor.label = "VirtualC64 Metal pipeline"
+        pipelineDescriptor.label = Renderer.pipelineLabel
         pipelineDescriptor.depthAttachmentPixelFormat = MTLPixelFormat.depth32Float
         pipelineDescriptor.vertexFunction = vertexFunc
         pipelineDescriptor.fragmentFunction = fragmentFunc
-        
+
         // Color attachment
         let colorAttachment = pipelineDescriptor.colorAttachments[0]!
         colorAttachment.pixelFormat = MTLPixelFormat.bgra8Unorm
@@ -140,63 +118,36 @@ extension Renderer {
         colorAttachment.sourceAlphaBlendFactor = MTLBlendFactor.sourceAlpha
         colorAttachment.destinationRGBBlendFactor = MTLBlendFactor.oneMinusSourceAlpha
         colorAttachment.destinationAlphaBlendFactor = MTLBlendFactor.oneMinusSourceAlpha
-
+        
         try? pipeline = device.makeRenderPipelineState(descriptor: pipelineDescriptor)
         metalAssert(pipeline != nil, "Failed to create the GPU pipeline.")
     }
-    
+
     func buildVertexBuffers() {
 
         splashScreen.buildVertexBuffers()
         canvas.buildVertexBuffers()
     }
-        
+    
     func buildMatrices2D() {
-        
-        let model = matrix_identity_float4x4
-        let view  = matrix_identity_float4x4
-        let proj  = matrix_identity_float4x4
-        let mvp = proj * view * model
-        
+
+        let aspect = Float(size.width) / Float(size.height)
+        var xs = Float(1.0)
+
+        // loginfo(.metal, "buildMatrices2D: aspect = \(aspect)")
+
+        // Scale horizontal coordinates if necessary
+        if parent.pref.keepAspectRatio && abs(aspect - (4/3)) > 0.1 {
+
+            xs = 4 / (3 * aspect)
+            loginfo(.metal, "Fixing aspect ratio with scaling factor \(xs)")
+        }
+
+        let mvp = Renderer.scalingMatrix(xs: xs, ys: 1.0, zs: 1.0)
+
         canvas.vertexUniforms2D.mvp = mvp
     }
-    
-    func buildMatrices3D() {
-        
-        let xAngle = -angleX.current / 180.0 * .pi
-        let yAngle = angleY.current / 180.0 * .pi
-        let zAngle = angleZ.current / 180.0 * .pi
-        
-        let xShift = -shiftX.current
-        let yShift = -shiftY.current
-        let zShift = shiftZ.current
-        
-        let aspect = Float(size.width) / Float(size.height)
-        
-        let view = matrix_identity_float4x4
-        let proj = Renderer.perspectiveMatrix(fovY: Float(65.0 * (.pi / 180.0)),
-                                              aspect: aspect,
-                                              nearZ: 0.1,
-                                              farZ: 100.0)
-        
-        let transEye = Renderer.translationMatrix(x: xShift,
-                                                  y: yShift,
-                                                  z: zShift + 1.393 - 0.16)
-        
-        let transRotX = Renderer.translationMatrix(x: 0.0,
-                                                   y: 0.0,
-                                                   z: 0.16)
-        
-        let rotX = Renderer.rotationMatrix(radians: xAngle, x: 0.5, y: 0.0, z: 0.0)
-        let rotY = Renderer.rotationMatrix(radians: yAngle, x: 0.0, y: 0.5, z: 0.0)
-        let rotZ = Renderer.rotationMatrix(radians: zAngle, x: 0.0, y: 0.0, z: 0.5)
-        
-        let model = transEye * rotX * transRotX * rotY * rotZ
-        let mvp = proj * view * model
-        
-        canvas.vertexUniforms3D.mvp = mvp
-    }
-       
+
     func updateShaderOptions() {
         
         updateShaderOption(.MON_BLUR, value: Int64(config.blur))
@@ -206,7 +157,6 @@ extension Renderer {
         updateShaderOption(.MON_BLOOM_BRIGHTNESS, value: Int64(config.bloomBrightness))
         updateShaderOption(.MON_BLOOM_WEIGHT, value: Int64(config.bloomWeight))
         updateShaderOption(.MON_DOTMASK, value: Int64(config.dotMask))
-        updateShaderOption(.MON_DOTMASK, value: Int64(config.dotMask))
         updateShaderOption(.MON_DOTMASK_BRIGHTNESS, value: Int64(config.dotMaskBrightness))
         updateShaderOption(.MON_SCANLINES, value: Int64(config.scanlines))
         updateShaderOption(.MON_SCANLINE_BRIGHTNESS, value: Int64(config.scanlineBrightness))
@@ -214,10 +164,11 @@ extension Renderer {
         updateShaderOption(.MON_DISALIGNMENT, value: Int64(config.disalignment))
         updateShaderOption(.MON_DISALIGNMENT_H, value: Int64(config.disalignmentH))
         updateShaderOption(.MON_DISALIGNMENT_V, value: Int64(config.disalignmentV))
+        updateMachineShaderOptions()
     }
-    
-    func updateShaderOption(_ option: Opt, value: Int64)
-    {
+
+    func updateShaderOption(_ option: Opt, value: Int64) {
+
         func map(_ value: Int64, from source: ClosedRange<Int64> = 0...1000, to target: ClosedRange<Float>) -> Float {
             
             let clamped = min(max(value, source.lowerBound), source.upperBound)
@@ -264,7 +215,7 @@ extension Renderer {
         case .MON_DISALIGNMENT_V:
             shaderOptions.disalignmentV = map(value, to: -0.004...0.004)
         default:
-            break
+            updateMachineShaderOption(option, value: value)
         }
     }
     

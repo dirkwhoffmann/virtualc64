@@ -514,7 +514,6 @@ extension MyController: NSMenuItemValidation {
         
         if let emu = emu {
             
-            renderer.rotateLeft()
             emu.hardResetAsync()
             try? emu.runAsync()
         }

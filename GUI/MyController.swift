@@ -478,7 +478,7 @@ extension MyController {
             refreshStatusBar()
             
         case .MON_SETTING:
-            renderer.process(messsage: msg)
+            renderer.process(message: msg)
             
         case .DRIVE_CONNECT,
                 .DRIVE_POWER where drive.value == 0:
@@ -528,7 +528,6 @@ extension MyController {
             
         case .SNAPSHOT_RESTORED:
             if exception == nil { mydocument.noteChange() }
-            renderer.rotateRight()
             refreshStatusBar()
             hideOrShowDriveMenus()
             

@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of mtlib (Metal Renderer Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -7,6 +7,7 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
+@MainActor
 class SplashScreen: Layer {
     
     var bgTexture: MTLTexture! = nil
@@ -35,7 +36,7 @@ class SplashScreen: Layer {
         
         bgRect = Node(device: device,
                       x: -1.0, y: -1.0, z: 0.99, w: 2.0, h: 2.0,
-                      t: NSRect(x: 0.01, y: 0.01, width: 0.98, height: 0.98))
+                      t: Renderer.splashCutout)
     }
     
     func setupFragmentShader(encoder: MTLRenderCommandEncoder) {
@@ -58,7 +59,7 @@ class SplashScreen: Layer {
     
     func render(_ encoder: MTLRenderCommandEncoder) {
         
-        // Configure the vertex shader
+        // Configure vertex shader
         encoder.setVertexBytes(&vertexUniforms,
                                length: MemoryLayout<VertexUniforms>.stride,
                                index: 1)

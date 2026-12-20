@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of mtlib (Metal Renderer Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -121,47 +121,5 @@ class Node {
     func drawPrimitives(_ commandEncoder: MTLRenderCommandEncoder) {
         
         drawPrimitives(commandEncoder, count: vertexCount)
-    }
-}
-
-class Quad {
-    
-    var front: Node
-    var back: Node
-    var left: Node
-    var right: Node
-    var top: Node
-    var bottom: Node
-    
-    init(device: MTLDevice,
-         x1: Float, y1: Float, z1: Float,
-         x2: Float, y2: Float, z2: Float, t: NSRect) {
-        
-        front  = Node(device: device,
-                      x: x1, y: y1, z: z1, w: (x2 - x1), h: (y2 - y1), t: t)
-        back   = Node(device: device,
-                      x: x2, y: y1, z: z2, w: (x1 - x2), h: (y2 - y1), t: t)
-        left   = Node(device: device,
-                      x: x1, y: y1, z: z2, h: (y2 - y1), d: (z1 - z2), t: t)
-        right  = Node(device: device,
-                      x: x2, y: y1, z: z1, h: (y2 - y1), d: (z2 - z1), t: t)
-        top    = Node(device: device,
-                      x: x1, y: y2, z: z1, w: (x2 - x1), d: (y2 - y1), t: t)
-        bottom = Node(device: device,
-                      x: x1, y: y1, z: z2, w: (x2 - x1), d: (y1 - y2), t: t)
-    }
-
-    func draw(_ commandEncoder: MTLRenderCommandEncoder, allSides: Bool) {
-        
-        front.drawPrimitives(commandEncoder)
-        
-        if allSides {
-            
-            back.drawPrimitives(commandEncoder)
-            left.drawPrimitives(commandEncoder)
-            right.drawPrimitives(commandEncoder)
-            top.drawPrimitives(commandEncoder)
-            bottom.drawPrimitives(commandEncoder)
-        }
     }
 }

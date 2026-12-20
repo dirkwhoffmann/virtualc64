@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of mtlib (Metal Renderer Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -8,21 +8,6 @@
 // -----------------------------------------------------------------------------
 
 import Metal
-
-enum ScreenshotSource: Int {
-
-    case emulator = 0
-    case upscaler = 1
-    case framebuffer = 2
-}
-
-enum ScreenshotCutout: Int {
-
-    case visible = 0
-    case entire = 1
-    case automatic = 2
-    case custom = 3
-}
 
 @MainActor
 class Renderer: NSObject, MTKViewDelegate {
@@ -45,12 +30,12 @@ class Renderer: NSObject, MTKViewDelegate {
     var timestamp = CACurrentMediaTime()
 
     // Frame synchronization semaphore
-    var semaphore = DispatchSemaphore(value: 3)
+    let semaphore = DispatchSemaphore(value: 3)
 
     //
     // Metal entities
     //
-
+    
     var queue: MTLCommandQueue! = nil
     var pipeline: MTLRenderPipelineState! = nil
     var depthState: MTLDepthStencilState! = nil
@@ -65,7 +50,7 @@ class Renderer: NSObject, MTKViewDelegate {
     var canvas: Canvas! = nil
     var console: Console! = nil
     var dropZone: DropZone! = nil
-        
+
     //
     // Ressources
     //
@@ -75,93 +60,83 @@ class Renderer: NSObject, MTKViewDelegate {
     //
     // Uniforms
     //
-
-    var shaderOptions: ShaderOptions!
     
+    var shaderOptions = ShaderOptions.zero
+
     //
     // Animations
     //
     
     // Indicates if an animation is in progress
-     var animates = 0
-    
-    // Geometry animation parameters
-    var angleX = AnimatedFloat(0.0)
-    var angleY = AnimatedFloat(0.0)
-    var angleZ = AnimatedFloat(0.0)
-    
-    var shiftX = AnimatedFloat(0.0)
-    var shiftY = AnimatedFloat(0.0)
-    var shiftZ = AnimatedFloat(0.0)
-
+    var animates = 0
+        
     // Color animation parameters
     var white = AnimatedFloat(0.0)
-        
+    
     // Texture animation parameters
-    var cutoutX1 = AnimatedFloat()
-    var cutoutY1 = AnimatedFloat()
-    var cutoutX2 = AnimatedFloat()
-    var cutoutY2 = AnimatedFloat()
+    var cutoutX1 = AnimatedFloat(0.0)
+    var cutoutY1 = AnimatedFloat(0.0)
+    var cutoutX2 = AnimatedFloat(0.0)
+    var cutoutY2 = AnimatedFloat(0.0)
             
     // Indicates if fullscreen mode is enabled
     var fullscreen = false
-        
+    
     //
     // Initializing
     //
-    
+
     init(view: MTKView, device: MTLDevice, controller: MyController) {
         
         self.view = view
         self.device = device
         self.parent = controller
-        
+
         super.init()
-                
+        
         self.view.device = device
         self.view.delegate = self
         
         setup()
     }
-    
+        
     func halt() {
 
         // Wait until the current frame has been completed
         semaphore.wait()
     }
-
+    
     //
     // Managing layout
     //
 
     var size: CGSize {
-        
+
         let frameSize = view.frame.size
         let scale = view.layer?.contentsScale ?? 1
-        
+
         return CGSize(width: frameSize.width * scale,
                       height: frameSize.height * scale)
     }
-        
-    func reshape(withSize size: CGSize) {
     
-        reshape()
-    }
-
     func reshape() {
+
+        reshape(withSize: size)
+    }
+    
+    func reshape(withSize size: CGSize) {
 
         // Rebuild matrices
         buildMatrices2D()
-        buildMatrices3D()
-    
-        // Rebuild the depth buffer
+
+        // Rebuild depth buffer
         ressourceManager.buildDepthBuffer()
     }
-        
+
     //
     //  Drawing
     //
-    
+
     func makeCommandBuffer() -> MTLCommandBuffer {
     
         let commandBuffer = queue.makeCommandBuffer()!
@@ -169,45 +144,32 @@ class Renderer: NSObject, MTKViewDelegate {
         
         return commandBuffer
     }
-    
+
     func makeCommandEncoder(_ drawable: CAMetalDrawable, _ buffer: MTLCommandBuffer) -> MTLRenderCommandEncoder? {
         
         // Update the render pass descriptor
         descriptor.colorAttachments[0].texture = drawable.texture
         descriptor.depthAttachment.texture = ressourceManager.depthTexture
-
-        // Create command encoder
+        
+        // Create a command encoder
         let encoder = buffer.makeRenderCommandEncoder(descriptor: descriptor)
         encoder?.setRenderPipelineState(pipeline)
         encoder?.setDepthStencilState(depthState)
-                
+        
         return encoder
     }
-    
+
     //
     // Updating
     //
     
     func update(frames: Int64) {
-
+                         
         if animates != 0 { animate() }
 
-        if !BuildSettings.msgCallback {
-
-            // Process all pending messages
-            var msg = Message()
-            let exception = ExceptionWrapper()
-            while emu?.c64.getMessage(&msg, exception: exception) == true {
-                
-                // A message that reports a failure carries a description
-                let failed = exception.what != ""
-                parent.process(messsage: msg,
-                               attachment: msg.str.map { String(cString: $0) } ?? "",
-                               exception: failed ? exception : nil)
-                if failed { exception.what = ""; exception.key = ""; exception.fault = nil }
-            }
-        }
-
+        // Process all pending messages (if not delivered by a callback)
+        if !BuildSettings.msgCallback { processMessages() }
+        
         splashScreen.update(frames: frames)
         dropZone.update(frames: frames)
         console.update(frames: frames)
@@ -241,29 +203,26 @@ class Renderer: NSObject, MTKViewDelegate {
             }
         }
     }
-
-    func process(messsage msg: Message) {
-
-        let option = Opt(rawValue: Int(msg.value))!
+    
+    func process(message msg: Message) {
 
         switch msg.type {
-            
-        case .MON_SETTING:
-            
-            switch option {
-                
-            case .MON_HCENTER, .MON_VCENTER, .MON_HZOOM, .MON_VZOOM:
-                canvas.updateTextureRect()
 
-            default:
+        case .MON_SETTING:
+
+            let option = Opt(rawValue: Int(msg.value))!
+
+            if affectsTextureRect(option) {
+                canvas.updateTextureRect()
+            } else {
                 updateShaderOption(option, value: msg.value2)
             }
-            
+
         default:
             break
         }
     }
-    
+            
     //
     // Methods from MTKViewDelegate
     //
@@ -274,7 +233,7 @@ class Renderer: NSObject, MTKViewDelegate {
     }
     
     func draw(in view: MTKView) {
-
+        
         MainActor.assertIsolated("Not isolated!")
 
         frames += 1
@@ -284,32 +243,30 @@ class Renderer: NSObject, MTKViewDelegate {
         semaphore.wait()
 
         // Get drawable
-        guard let drawable = metalLayer.nextDrawable() else {
-
-            semaphore.signal()
-            return
-        }
+        guard let drawable = metalLayer.nextDrawable() else { semaphore.signal(); return }
 
         // Create the command buffer
         let buffer = makeCommandBuffer()
-
+        
         // Create the command encoder
-        guard let encoder = makeCommandEncoder(drawable, buffer) else {
-
-            semaphore.signal()
-            return
-        }
-
+        guard let encoder = makeCommandEncoder(drawable, buffer) else { semaphore.signal(); return }
+        
         // Render the scene
-        let flat = fullscreen && !prefs.keepAspectRatio
-        if canvas.isTransparent || animates != 0 { splashScreen.render(encoder) }
-        if canvas.isVisible { canvas.render(encoder, flat: flat) }
+        if canvas.isTransparent { splashScreen.render(encoder) }
+        if canvas.isVisible { canvas.render(encoder) }
+
         encoder.endEncoding()
 
         // Commit the command buffer
-        let semaphore = self.semaphore
-        buffer.addCompletedHandler { @Sendable buffer in semaphore.signal() }
+        buffer.addCompletedHandler { @Sendable [weak self] buffer in
+
+            self?.semaphore.signal()
+        }
+
         buffer.present(drawable)
         buffer.commit()
+        
+        // Let the machine-specific code do some extra work
+        didDraw()
     }
 }

@@ -73,10 +73,8 @@ class Canvas: Layer {
     //
     
     var quad2D: Node?
-    var quad3D: Quad?
     
     var vertexUniforms2D = VertexUniforms(mvp: matrix_identity_float4x4)
-    var vertexUniforms3D = VertexUniforms(mvp: matrix_identity_float4x4)
     var fragmentUniforms = FragmentUniforms(alpha: 1.0,
                                             white: 0.0,
                                             dotMaskWidth: 0,
@@ -103,11 +101,6 @@ class Canvas: Layer {
         
         quad2D = Node(device: device,
                       x: -1.0, y: -1.0, z: 0.0, w: 2.0, h: 2.0,
-                      t: textureRect)
-        
-        quad3D = Quad(device: device,
-                      x1: -0.64, y1: -0.48, z1: -0.64,
-                      x2: 0.64, y2: 0.48, z2: 0.64,
                       t: textureRect)
     }
     
@@ -233,7 +226,7 @@ class Canvas: Layer {
         
         // Merge the X-ray texture into the picture (if requested)
         var picture: MTLTexture = emulatorTexture
-        if xrayMerge, let overlay = ressourceManager.xrayOverlay {
+        if xrayMerge, let overlay = ressourceManager.machineKernels.xrayOverlay {
 
             overlay.apply(commandBuffer: buffer,
                           textures: [emulatorTexture, xrayTexture, mergedTexture],
@@ -309,12 +302,7 @@ class Canvas: Layer {
                                  index: 1)
     }
     
-    func render(_ encoder: MTLRenderCommandEncoder, flat: Bool) {
-        
-        if flat { render2D(encoder: encoder) } else { render3D(encoder: encoder) }
-    }
-    
-    func render2D(encoder: MTLRenderCommandEncoder) {
+    func render(_ encoder: MTLRenderCommandEncoder) {
         
         // Configure the vertex shader
         encoder.setVertexBytes(&vertexUniforms2D,
@@ -326,20 +314,6 @@ class Canvas: Layer {
         
         // Draw rectangle
         quad2D!.drawPrimitives(encoder)
-    }
-    
-    func render3D(encoder: MTLRenderCommandEncoder) {
-        
-        // Configure vertex shader
-        encoder.setVertexBytes(&vertexUniforms3D,
-                               length: MemoryLayout<VertexUniforms>.stride,
-                               index: 1)
-        
-        // Configure fragment shader
-        setupFragmentShader(encoder: encoder)
-        
-        // Draw (part of) the cube
-        quad3D!.draw(encoder, allSides: renderer.animates != 0)
     }
 }
 

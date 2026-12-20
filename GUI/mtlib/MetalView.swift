@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of mtlib (Metal Renderer Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -7,6 +7,9 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
+import MetalKit
+
+@MainActor
 class MetalView: MTKView {
     
     @IBOutlet weak var parent: MyController!
@@ -34,11 +37,10 @@ class MetalView: MTKView {
         
     // Time stamp needed to detect a shaking mouse
     var lastShake = DispatchTime(uptimeNanoseconds: 0)
-
+    
     // Temporary storage of the properties of a dragged in file
     var dropZone: Int?
     var dropUrl: URL?
-    // var dropType: vc64.FileType?
 
     required public init(coder: NSCoder) {
     
@@ -53,7 +55,7 @@ class MetalView: MTKView {
     }
     
     private func commonInit() {
-
+        
         registerForDraggedTypes(acceptedTypes())
     }
     

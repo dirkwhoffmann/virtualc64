@@ -234,7 +234,6 @@ class MediaManager {
         try emu.flash(url: url)
         
         mycontroller.keyboard.type("run\n")
-        mycontroller.renderer.rotateLeft()
     }
     
     //
