@@ -18,6 +18,7 @@
                 <outlet property="busSymbolic" destination="GYQ-el-jL8" id="rmj-Tp-wWK"/>
                 <outlet property="busZoomSlider" destination="XFb-Le-t3W" id="iYV-H8-A8b"/>
                 <outlet property="laEnable" destination="InV-sN-ELd" id="a4p-L2-jLp"/>
+                <outlet property="laInfo" destination="Lai-nf-o01" id="Lai-nf-o03"/>
                 <outlet property="window" destination="QvC-M9-y7g" id="efX-uh-2mu"/>
             </connections>
         </customObject>
@@ -153,7 +154,7 @@
                                     </connections>
                                 </button>
                                 <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Qhz-Gc-AHn">
-                                    <rect key="frame" x="330" y="15" width="39" height="14"/>
+                                    <rect key="frame" x="240" y="15" width="39" height="14"/>
                                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                     <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" title="Zoom:" id="zZd-Kk-zOi">
                                         <font key="font" metaFont="smallSystem"/>
@@ -167,7 +168,7 @@
                                     <imageCell key="cell" controlSize="small" refusesFirstResponder="YES" alignment="left" animates="YES" imageScaling="proportionallyDown" image="minus" catalog="system" id="uCe-gf-5OL"/>
                                 </imageView>
                                 <slider verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="XFb-Le-t3W">
-                                    <rect key="frame" x="389" y="10" width="168" height="24"/>
+                                    <rect key="frame" x="299" y="10" width="168" height="24"/>
                                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                     <sliderCell key="cell" controlSize="mini" continuous="YES" state="on" alignment="left" minValue="1" maxValue="50" doubleValue="30" tickMarkPosition="above" sliderType="linear" id="bgd-y0-bRq">
                                         <font key="font" size="12" name="Helvetica"/>
@@ -181,6 +182,15 @@
                                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                     <imageCell key="cell" controlSize="small" refusesFirstResponder="YES" alignment="left" animates="YES" imageScaling="proportionallyDown" image="plus" catalog="system" id="Dqe-Yw-cvY"/>
                                 </imageView>
+                                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Lai-nf-o01">
+                                    <rect key="frame" x="478" y="15" width="262" height="16"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <textFieldCell key="cell" lineBreakMode="truncatingTail" title="Info" id="Lai-nf-o02">
+                                        <font key="font" metaFont="system"/>
+                                        <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
+                                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                    </textFieldCell>
+                                </textField>
                                 <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="GYQ-el-jL8">
                                     <rect key="frame" x="748" y="14" width="69" height="16"/>
                                     <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES"/>

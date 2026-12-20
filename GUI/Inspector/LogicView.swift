@@ -87,6 +87,10 @@ class LogicView: NSView {
         }
     }
 
+    // The column and row below the mouse pointer (nil if outside)
+    var hovered: (column: Int, row: Int?)?
+    private var trackingArea: NSTrackingArea?
+
     func isPhi1(_ column: Int) -> Bool { return column % 2 == 0 }
 
     func sample(_ column: Int) -> LogicAnalyzerSample? {
@@ -161,6 +165,66 @@ class LogicView: NSView {
             return LogicAnalyzerProxy.symbolize(v, type: isPhi1(column) ? s.typePhi1 : s.typePhi2)
         }
         return formatter.string(from: v, bitWidth: bits[row])
+    }
+
+    //
+    // Tracking the mouse
+    //
+
+    override func updateTrackingAreas() {
+
+        super.updateTrackingAreas()
+
+        if let area = trackingArea { removeTrackingArea(area) }
+        trackingArea = NSTrackingArea(rect: .zero,
+                                      options: [.mouseMoved, .mouseEnteredAndExited,
+                                                .activeAlways, .inVisibleRect],
+                                      owner: self, userInfo: nil)
+        addTrackingArea(trackingArea!)
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+
+        let p = convert(event.locationInWindow, from: nil)
+
+        if bounds.contains(p) {
+
+            // The view is flipped: the header occupies the topmost row
+            let column = min(Int(p.x / dx), LogicView.columns - 1)
+            let row = Int(p.y / dy) - 1
+            hovered = (column, (0..<LogicView.rows).contains(row) ? row : nil)
+
+        } else {
+
+            hovered = nil
+        }
+        inspector.updateInfo()
+    }
+
+    override func mouseExited(with event: NSEvent) {
+
+        hovered = nil
+        inspector.updateInfo()
+    }
+
+    // Describes the sample below the mouse pointer (empty if there is none)
+    func hoverText() -> String {
+
+        guard let (column, row) = hovered, let s = sample(column) else { return "" }
+
+        var fmt = ""
+        if inspector.hex {
+            fmt = inspector.padding ? "%X:%03X:%03X" : "%X:%X:%X"
+        } else {
+            fmt = inspector.padding ? "%d:%03d:%03d" : "%d:%d:%d"
+        }
+        var result = String(format: fmt, s.frame, s.vpos, s.hpos)
+        result += isPhi1(column) ? " (\u{03C6}1)" : " (\u{03C6}2)"
+
+        if let row = row, value(row, column) != nil {
+            result += "   Value: " + label(row, column)
+        }
+        return result
     }
 
     //
