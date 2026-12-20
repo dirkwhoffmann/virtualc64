@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of swiftlib (Swift Helper Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -56,5 +56,17 @@ extension Comparable {
         if r < f { r = f }
         if r > t { r = t }
         return r
+    }
+}
+
+//
+// Arrays
+//
+
+extension Array {
+
+    func at(_ index: Int) -> Element? {
+
+        indices.contains(index) ? self[index] : nil
     }
 }

@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of swiftlib (Swift Helper Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -49,8 +49,6 @@ extension NSImage {
         let size = NSSize(width: cgImage.width, height: cgImage.height)
         return NSImage(cgImage: cgImage, size: size)
     }
-
-    
 
     var cgImage: CGImage? {
         var rect = CGRect(origin: .zero, size: self.size)

@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of swiftlib (Swift Helper Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -22,7 +22,7 @@ extension String {
 
     init?(keyCode: UInt16, carbonFlags: Int) {
         
-        let source = TISCopyCurrentASCIICapableKeyboardLayoutInputSource().takeUnretainedValue()
+        let source = TISCopyCurrentASCIICapableKeyboardLayoutInputSource().takeRetainedValue()
         let layoutData = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData)
         let dataRef = unsafeBitCast(layoutData, to: CFData.self)
         let keyLayout = UnsafePointer<CoreServices.UCKeyboardLayout>.self

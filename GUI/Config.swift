@@ -19,6 +19,9 @@ struct BuildSettings {
     // from the queue during each update cycle.
     
     static let msgCallback = true
+
+    // Indicates whether the core was compiled in release mode (silences loginfo)
+    static let releaseBuild = vc64.releaseBuild
 }
 
 //

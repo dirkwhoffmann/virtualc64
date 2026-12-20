@@ -72,13 +72,13 @@ class CPUInspector: Inspector {
             if full {
 
                 // if hex { emu.cpu.setHex() } else { emu.cpu.setDec() }
-                cpuPc.assignFormatter(fmt16)
-                cpuSp.assignFormatter(fmt8)
-                cpuA.assignFormatter(fmt8)
-                cpuX.assignFormatter(fmt8)
-                cpuY.assignFormatter(fmt8)
-                cpuPortReg.assignFormatter(fmt8)
-                cpuPortDir.assignFormatter(fmt8)
+                cpuPc.assignFormatter(fmt16, alignment: .right)
+                cpuSp.assignFormatter(fmt8, alignment: .right)
+                cpuA.assignFormatter(fmt8, alignment: .right)
+                cpuX.assignFormatter(fmt8, alignment: .right)
+                cpuY.assignFormatter(fmt8, alignment: .right)
+                cpuPortReg.assignFormatter(fmt8, alignment: .right)
+                cpuPortDir.assignFormatter(fmt8, alignment: .right)
             }
 
             cpuPcWarning.isHidden = cpuInfo.next == 0 || emu.running

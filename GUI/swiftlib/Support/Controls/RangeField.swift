@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of swiftlib (Swift Helper Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -50,14 +50,14 @@ extension RangeField: NSTextFieldDelegate {
 
         if let min = minValue, doubleValue < min {
 
-            NSSound.beep();
+            NSSound.beep()
             doubleValue = min
             return false
         }
 
         if let max = maxValue, doubleValue > max {
 
-            NSSound.beep();
+            NSSound.beep()
             doubleValue = max
             return false
         }
@@ -65,21 +65,3 @@ extension RangeField: NSTextFieldDelegate {
         return true
     }
 }
-
-    /*
-    override func textDidEndEditing(_ notification: Notification) {
-
-        super.textDidEndEditing(notification)
-
-        let number = doubleValue
-
-        // Clamp to range
-        if let minValue = minValue, number < minValue {
-            self.doubleValue = minValue
-        }
-        if let maxValue = maxValue, number > maxValue {
-            self.doubleValue = maxValue
-        }
-        print("textDidEndEditing \(self.doubleValue)")
-    }
-     */

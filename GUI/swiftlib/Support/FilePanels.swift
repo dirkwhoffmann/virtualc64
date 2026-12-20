@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of swiftlib (Swift Helper Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -10,7 +10,7 @@
 import UniformTypeIdentifiers
 
 @MainActor
-class MyFilePanel : NSObject, NSOpenSavePanelDelegate {
+class MyFilePanel: NSObject, NSOpenSavePanelDelegate {
 
     var allowedExtensions: [String]?
 
@@ -40,7 +40,7 @@ class MyFilePanel : NSObject, NSOpenSavePanelDelegate {
     }
 }
 
-class MyOpenPanel : MyFilePanel {
+class MyOpenPanel: MyFilePanel {
     
     let panel = NSOpenPanel()
     
@@ -84,7 +84,7 @@ class MyOpenPanel : MyFilePanel {
     }
 }
 
-class MySavePanel : MyFilePanel {
+class MySavePanel: MyFilePanel {
     
     let panel = NSSavePanel()
     

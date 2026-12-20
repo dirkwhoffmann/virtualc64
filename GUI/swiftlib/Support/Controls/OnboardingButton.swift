@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of swiftlib (Swift Helper Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -13,7 +13,7 @@ class OnboardingButton: NSControl {
     @IBOutlet weak var icon: NSImageView?
     @IBOutlet weak var label: NSTextField?
 
-    let box = NSBox()
+    private let box = NSBox()
     private let clickButton = NSButton()
 
     var state: NSControl.StateValue = .off { didSet { update() } }
@@ -58,7 +58,7 @@ class OnboardingButton: NSControl {
     }
 
     override func layout() {
-
+        
         super.layout()
         box.frame = bounds
         clickButton.frame = bounds
@@ -85,6 +85,7 @@ class OnboardingButton: NSControl {
 
         default:
             box.isTransparent = true
+            box.borderWidth = 0
             label?.textColor = .secondaryLabelColor
             icon?.isEnabled = false
         }

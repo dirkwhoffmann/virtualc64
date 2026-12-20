@@ -8,37 +8,6 @@
 // -----------------------------------------------------------------------------
 
 //
-// Logging / Debugging
-//
-
-public func log(_ enable: Int, _ msg: String = "",
-                path: String = #file, function: String = #function, line: Int = #line) {
-
-    if enable > 0 {
-
-        if let file = URL(string: path)?.deletingPathExtension().lastPathComponent {
-            if msg == "" {
-                print("\(file).\(line)::\(function)")
-            } else {
-                print("\(file).\(line)::\(function): \(msg)")
-            }
-        }
-    }
-}
-
-public func loginfo(_ enable: Int, _ msg: String = "",
-                  path: String = #file, function: String = #function, line: Int = #line) {
-
-    if !vc64.releaseBuild { log(enable, msg, path: path, function: function, line: line) }
-}
-
-public func warn(_ msg: String = "",
-                 path: String = #file, function: String = #function, line: Int = #line) {
-
-    log(1, "Warning: " + msg, path: path, function: function, line: line)
-}
-
-//
 // Errors
 //
 
@@ -201,24 +170,6 @@ enum Failure {
 //
 // Alerts
 //
-
-extension NSAlert {
-
-    @discardableResult
-    func runSheet(for window: NSWindow, async: Bool = false) -> NSApplication.ModalResponse {
-
-        if async {
-
-            beginSheetModal(for: window)
-            return .OK
-
-        } else {
-
-            beginSheetModal(for: window, completionHandler: NSApp.stopModal(withCode:))
-            return NSApp.runModal(for: window)
-        }
-    }
-}
 
 extension MyDocument {
 

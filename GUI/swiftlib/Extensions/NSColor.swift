@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of swiftlib (Swift Helper Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -87,6 +87,22 @@ extension NSColor {
         let b = Int(blueComponent * 255)
         
         return (r, g, b, 255)
+    }
+
+    func adjust(brightness: CGFloat, saturation: CGFloat) -> NSColor {
+
+        guard let colorInHSB = usingColorSpace(.deviceRGB) else { return self }
+
+        var h: CGFloat = 0
+        var s: CGFloat = 0
+        var b: CGFloat = 0
+        var a: CGFloat = 0
+
+        colorInHSB.getHue(&h, saturation: &s, brightness: &b, alpha: &a)
+        b = brightness
+        s = saturation
+
+        return NSColor(hue: h, saturation: s, brightness: b, alpha: a)
     }
     
     var gpuColor: Int {

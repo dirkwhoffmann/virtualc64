@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of swiftlib (Swift Helper Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -49,7 +49,7 @@ extension URL {
         let mask = FileManager.SearchPathDomainMask.userDomainMask
         
         if let url = fm.urls(for: path, in: mask).first {
-            return url.appendingPathComponent("VirtualC64")
+            return url.appendingPathComponent(URL.appName)
         } else {
             throw FolderError.noAppSupportFolder
         }
@@ -198,8 +198,7 @@ extension URL {
         print("\(result)")
         
         // Collect all extracted URLs with a supported file type
-        let types = ["VC64", "CRT", "D64", "T64", "PRG", "P00", "G64", "TAP"]
-        let urls = try tmp.contents(allowedTypes: types)
+        let urls = try tmp.contents(allowedTypes: URL.unpackableTypes)
         
         // Arrange the URLs in alphabetical order
         let sorted = urls.sorted { $0.path < $1.path }
@@ -275,24 +274,6 @@ extension URL {
             
         default:
             return nil
-        }
-    }
-    
-    var c64FileType: vc64.FileType {
-        
-        switch pathExtension.lowercased() {
-        
-        case "v64": return .SNAPSHOT
-        case "g64": return .G64
-        case "t64": return .T64
-        case "prg": return .PRG
-        case "p00": return .P00
-        case "tap": return .TAP
-        case "crt": return .CRT
-            
-        default:
-            return .UNKNOWN
-            
         }
     }
 }

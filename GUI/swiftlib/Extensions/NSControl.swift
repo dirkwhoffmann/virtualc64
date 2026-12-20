@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of swiftlib (Swift Helper Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -9,11 +9,11 @@
 
 extension NSControl {
     
-    func assignFormatter(_ formatter: Formatter) {
+    func assignFormatter(_ formatter: Formatter, alignment: NSTextAlignment? = nil) {
         
         abortEditing()
         self.formatter = formatter
-        self.alignment = .right
+        if let alignment = alignment { self.alignment = alignment }
         needsDisplay = true
     }
 }

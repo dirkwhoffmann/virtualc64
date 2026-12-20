@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of swiftlib (Swift Helper Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -7,11 +7,15 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
+@MainActor
 class Speedometer {
-    
+
+    // Acceleration factor (overclocking)
+    var acceleration = 1.0
+
     // Emulator performance in MHz
     private var _mhz = 0.0
-    var mhz: Double { return _mhz.truncate(digits: 2) }
+    var mhz: Double { return (_mhz * acceleration).truncate(digits: 2) }
     
     // Emulator performance in frames per second
     private var _emuFps = 0.0

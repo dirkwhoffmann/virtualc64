@@ -7,7 +7,13 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-public extension CGRect {
+/* This file adapts the shared Swift helpers (swiftlib) to VirtualC64. */
 
-    static let one = CGRect(x: 0, y: 0, width: 1, height: 1)
+extension URL {
+
+    // Name of the application's folder in Application Support
+    static let appName = "VirtualC64"
+
+    // File types that are extracted from zip and gz archives
+    static let unpackableTypes = ["VC64", "CRT", "D64", "T64", "PRG", "P00", "G64", "TAP"]
 }
