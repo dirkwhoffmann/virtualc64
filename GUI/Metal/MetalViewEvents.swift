@@ -60,17 +60,6 @@ extension MetalView {
     override func mouseEntered(with event: NSEvent) {
         
         insideTrackingArea = true
-        
-        // Check if we need to retain the mouse
-        if prefs.retainMouseByEntering {
-   
-            // Only retain if the user didn't shake the mouse recently
-            if DispatchTime.diffMilliSec(lastShake) > UInt64(500) {
-                retainMouse()
-            } else {
-                loginfo(.events, "Last shake too recent")
-            }
-        }
     }
     
     override func mouseExited(with event: NSEvent) {
@@ -82,7 +71,14 @@ extension MetalView {
     override func mouseDown(with event: NSEvent) {
 
         if !gotMouse {
-            if prefs.retainMouseByClick && insideTrackingArea { retainMouse() }
+
+            let clicked = prefs.retainMouseByClick
+            let doubleClicked = prefs.retainMouseByDoubleClick && event.clickCount == 2
+            let running = parent.emu?.running ?? false
+
+            if (clicked || doubleClicked) && running && insideTrackingArea {
+                retainMouse()
+            }
             return
         }
 

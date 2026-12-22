@@ -521,7 +521,6 @@ extension MyController {
             }
             
         case .SHAKING:
-            metal.lastShake = DispatchTime(uptimeNanoseconds: 0)
             if pref.releaseMouseByShaking {
                 metal.releaseMouse()
             }

@@ -35,8 +35,6 @@ class MetalView: MTKView {
     // Indicates whether the mouse is currently within the tracking area
     var insideTrackingArea = false
         
-    // Time stamp needed to detect a shaking mouse
-    var lastShake = DispatchTime(uptimeNanoseconds: 0)
     
     // Temporary storage of the properties of a dragged in file
     var dropZone: Int?

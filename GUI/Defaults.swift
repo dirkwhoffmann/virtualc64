@@ -340,9 +340,12 @@ struct Keys {
         static let exitOnEsc              = "General.FullscreenExitOnEsc"
         
         // Mouse
-        static let retainMouseByClick    = "General.RetainMouseByClick"
-        static let retainMouseByEntering = "General.RetainMouseByEntering"
-        static let releaseMouseByShaking = "General.ReleaseMouseByShaking"
+        static let mouseHotkey              = "General.MouseHotkey"
+        static let retainMouseByPressing    = "General.RetainMouseByPressing"
+        static let retainMouseByClick       = "General.RetainMouseByClick"
+        static let retainMouseByDoubleClick = "General.RetainMouseByDoubleClick"
+        static let releaseMouseByPressing   = "General.ReleaseMouseByPressing"
+        static let releaseMouseByShaking    = "General.ReleaseMouseByShaking"
         
         // Miscellaneous
         static let ejectWithoutAsking     = "General.EjectWithoutAsking"
@@ -363,8 +366,11 @@ extension DefaultsProxy {
         register(Keys.Gen.exitOnEsc, true)
         
         // Mouse
+        register(Keys.Gen.mouseHotkey, 0)
+        register(Keys.Gen.retainMouseByPressing, true)
         register(Keys.Gen.retainMouseByClick, true)
-        register(Keys.Gen.retainMouseByEntering, false)
+        register(Keys.Gen.retainMouseByDoubleClick, false)
+        register(Keys.Gen.releaseMouseByPressing, true)
         register(Keys.Gen.releaseMouseByShaking, true)
         
         // Misc
@@ -380,8 +386,11 @@ extension DefaultsProxy {
         let keys = [ Keys.Gen.keepAspectRatio,
                      Keys.Gen.exitOnEsc,
                      
+                     Keys.Gen.mouseHotkey,
+                     Keys.Gen.retainMouseByPressing,
                      Keys.Gen.retainMouseByClick,
-                     Keys.Gen.retainMouseByEntering,
+                     Keys.Gen.retainMouseByDoubleClick,
+                     Keys.Gen.releaseMouseByPressing,
                      Keys.Gen.releaseMouseByShaking,
                      
                      Keys.Gen.ejectWithoutAsking,
@@ -404,8 +413,11 @@ extension Preferences {
         defaults.set(Keys.Gen.keepAspectRatio, keepAspectRatio)
         defaults.set(Keys.Gen.exitOnEsc, exitOnEsc)
         
+        defaults.set(Keys.Gen.mouseHotkey, mouseHotkey)
+        defaults.set(Keys.Gen.retainMouseByPressing, retainMouseByPressing)
         defaults.set(Keys.Gen.retainMouseByClick, retainMouseByClick)
-        defaults.set(Keys.Gen.retainMouseByEntering, retainMouseByEntering)
+        defaults.set(Keys.Gen.retainMouseByDoubleClick, retainMouseByDoubleClick)
+        defaults.set(Keys.Gen.releaseMouseByPressing, releaseMouseByPressing)
         defaults.set(Keys.Gen.releaseMouseByShaking, releaseMouseByShaking)
         
         defaults.set(Keys.Gen.ejectWithoutAsking, ejectWithoutAsking)
@@ -423,8 +435,11 @@ extension Preferences {
         keepAspectRatio = defaults.bool(Keys.Gen.keepAspectRatio)
         exitOnEsc = defaults.bool(Keys.Gen.exitOnEsc)
         
+        mouseHotkey = defaults.int(Keys.Gen.mouseHotkey)
+        retainMouseByPressing = defaults.bool(Keys.Gen.retainMouseByPressing)
         retainMouseByClick = defaults.bool(Keys.Gen.retainMouseByClick)
-        retainMouseByEntering = defaults.bool(Keys.Gen.retainMouseByEntering)
+        retainMouseByDoubleClick = defaults.bool(Keys.Gen.retainMouseByDoubleClick)
+        releaseMouseByPressing = defaults.bool(Keys.Gen.releaseMouseByPressing)
         releaseMouseByShaking = defaults.bool(Keys.Gen.releaseMouseByShaking)
         
         ejectWithoutAsking = defaults.bool(Keys.Gen.ejectWithoutAsking)

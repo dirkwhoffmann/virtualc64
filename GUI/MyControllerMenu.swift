@@ -42,8 +42,10 @@ extension MyController: NSMenuItemValidation {
             //
 
         case #selector(MyController.grabMouseAction(_:)):
-            item.title = metal.gotMouse ? "Release Mouse" : "Retain Mouse"
-            return true
+            // A disabled item ignores its hotkey
+            item.keyEquivalent = pref.mouseHotkeyCharacter
+            item.title = metal.gotMouse ? "Release Mouse" : "Capture Mouse"
+            return metal.gotMouse ? pref.releaseMouseByPressing : pref.retainMouseByPressing
             
         case #selector(MyController.stopAndGoAction(_:)):
             item.title = running ? "Pause" : "Continue"
