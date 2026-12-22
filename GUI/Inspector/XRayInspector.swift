@@ -41,6 +41,9 @@ class XRayInspector: Inspector {
     @IBOutlet weak var xrayOpacity: NSSlider!
     @IBOutlet weak var xrayGPU: NSButton!
 
+    @IBOutlet weak var xrayZoomOut: NSButton!
+    @IBOutlet weak var xrayChannelBox: NSBox!
+
     @IBOutlet weak var xrayDmaView: DmaView!
 
     // The DMA channels (same order as MemAccess)
@@ -98,6 +101,10 @@ class XRayInspector: Inspector {
                 colors[nr].setColor(UInt32(truncatingIfNeeded: emu.get(colorOption(nr))))
             }
 
+            // The channels only exist in the DMA debugger and the layer inspector
+            xrayChannelBox.isHidden = !dma && !layers
+            xrayChannelBox.title = layers ? "Cut Layers" : "DMA Channels"
+
             xrayOverlay.state = config.dmaOverlay ? .on : .off
             xrayOverlay.isEnabled = enabled
             xrayDisplayMode.selectItem(withTag: config.dmaDisplayMode.rawValue)
@@ -106,6 +113,7 @@ class XRayInspector: Inspector {
             xrayOpacity.isEnabled = xrayDisplayMode.isEnabled
             xrayGPU.state = config.compositor == XRayCompositor.GPU ? .on : .off
             xrayGPU.isEnabled = xrayDisplayMode.isEnabled
+            xrayZoomOut.state = parent.renderer.canvas.zoomedOut ? .on : .off
         }
 
         xrayDmaView.update()
@@ -167,5 +175,16 @@ class XRayInspector: Inspector {
 
         let compositor = sender.state == .on ? XRayCompositor.GPU : XRayCompositor.CPU
         emu?.setAsync(.XRAY_COMPOSITOR, value: compositor.rawValue)
+    }
+
+    // Shows the entire texture, including the blank areas
+    @IBAction func zoomOutAction(_ sender: NSButton!) {
+
+        parent.renderer.canvas.zoomedOut = sender.state == .on
+        if sender.state == .on {
+            parent.renderer.zoomTextureOut()
+        } else {
+            parent.renderer.zoomTextureIn()
+        }
     }
 }

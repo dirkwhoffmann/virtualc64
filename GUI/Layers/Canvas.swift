@@ -10,6 +10,9 @@
 import MetalPerformanceShaders
 
 class Canvas: Layer {
+
+    // Shows the entire texture, including the blank areas (X-Ray inspector)
+    var zoomedOut = false
     
     var bloomFilter: ComputeKernel! { return ressourceManager.bloomFilter }
     var upscaler: ComputeKernel! { return ressourceManager.upscaler }

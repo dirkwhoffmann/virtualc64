@@ -549,7 +549,7 @@ extension MyController {
             mydocument.workspaceDidLoad()
             
         case .XRAY:
-            if value != 0 { renderer.zoomTextureOut() } else { renderer.zoomTextureIn() }
+            break
             
         case .ALARM:
             loginfo(.events, "Received Alarm \(msg.value)")
