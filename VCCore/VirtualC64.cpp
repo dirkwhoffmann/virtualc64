@@ -126,6 +126,9 @@ VirtualC64::VirtualC64() {
 
     logicAnalyzer.emu = emu;
     logicAnalyzer.logicAnalyzer = &emu->main.logicAnalyzer;
+    logicAnalyzer.beamtraps.emu = emu;
+    logicAnalyzer.beamtraps.beamTraps = &emu->main.beamTraps;
+    logicAnalyzer.beamtraps.type = GuardType::BEAMTRAP;
 
     keyboard.emu =emu;
     keyboard.keyboard = &emu->main.keyboard;
@@ -1206,8 +1209,9 @@ guardInfo(const Guard *g)
 
 // Returns the guard list selected by the API
 static const peddle::Guards &
-guardList(const CPU *cpu, GuardType type)
+guardList(const CPU *cpu, const BeamTraps *beamTraps, GuardType type)
 {
+    if (type == GuardType::BEAMTRAP) return beamTraps->getGuards();
     if (type == GuardType::WATCHPOINT) return cpu->debugger.watchpoints;
     return cpu->debugger.breakpoints;
 }
@@ -1216,21 +1220,21 @@ isize
 GuardsAPI::elements() const
 {
     VC64_PUBLIC
-    return guardList(cpu, type).elements();
+    return guardList(cpu, beamTraps, type).elements();
 }
 
 std::optional<GuardInfo>
 GuardsAPI::guardNr(isize nr) const
 {
     VC64_PUBLIC
-    return guardInfo(guardList(cpu, type).guardNr(nr));
+    return guardInfo(guardList(cpu, beamTraps, type).guardNr(nr));
 }
 
 std::optional<GuardInfo>
 GuardsAPI::guardAt(u32 target) const
 {
     VC64_PUBLIC
-    return guardInfo(guardList(cpu, type).guardAt(target));
+    return guardInfo(guardList(cpu, beamTraps, type).guardAt(target));
 }
 
 void

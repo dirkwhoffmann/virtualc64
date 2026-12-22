@@ -227,6 +227,16 @@ C64::eventName(EventSlot slot, EventID id)
             }
             break;
 
+        case SLOT_BTR:
+
+            switch (id) {
+
+                case EVENT_NONE:    return "none";
+                case BTR_TRIGGER:   return "BTR_TRIGGER";
+                default:            return "*** INVALID ***";
+            }
+            break;
+
         default:
             fatalError;
     }
@@ -316,8 +326,17 @@ C64::_didReset(bool hard)
      */
     expansionport.resetCartConfig();
 
+    // The reset has cleared all event slots
+    beamTraps.update();
+
     // Inform the GUI
     msgQueue.put(Msg::RESET);
+}
+
+void
+C64::_didLoad()
+{
+    beamTraps.update();
 }
 
 void
@@ -855,7 +874,15 @@ C64::update(CmdQueue &queue)
                 case Cmd::GUARD_DISABLE_ALL:
                 case Cmd::GUARD_TOGGLE_NR:
 
-                    cpu.processCommand(cmd);
+                    if (cmd.type != Cmd::CPU_BRK && cmd.type != Cmd::CPU_NMI &&
+                        cmd.guard.list == GuardType::BEAMTRAP) {
+
+                        beamTraps.processCommand(cmd);
+
+                    } else {
+
+                        cpu.processCommand(cmd);
+                    }
                     break;
 
                 case Cmd::KEY_PRESS:
@@ -1180,6 +1207,13 @@ C64::processFlags()
         interrupt = true;
     }
 
+    if (flags & RL::BEAMTRAP) {
+
+        clearFlag(RL::BEAMTRAP);
+        msgQueue.put(Msg::BEAMTRAP_REACHED);
+        interrupt = true;
+    }
+
     if (flags & RL::STOP) {
 
         clearFlag(RL::STOP);
@@ -1437,6 +1471,7 @@ C64::endFrame()
     port2.execute();
     drive8.vsyncHandler();
     drive9.vsyncHandler();
+    beamTraps.update();
     retroShell.endFrame();
     rshShell.endFrame();
     rpcShell.endFrame();
@@ -1625,6 +1660,9 @@ C64::processEvents(Cycle cycle)
             }
             if (isDue<SLOT_INS>(cycle)) {
                 processINSEvent();
+            }
+            if (isDue<SLOT_BTR>(cycle)) {
+                beamTraps.processEvent();
             }
 
             // Determine the next trigger cycle for all tertiary slots

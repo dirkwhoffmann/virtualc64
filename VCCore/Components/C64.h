@@ -65,6 +65,7 @@
 #include "Host.h"
 #include "RegressionTester.h"
 #include "LogicAnalyzer.h"
+#include "BeamTraps.h"
 #include "RemoteManager.h"
 #include "RetroShell.h"
 #include "RshServer.h"
@@ -181,6 +182,9 @@ public:
     RemoteManager remoteManager = RemoteManager(*this);
     RegressionTester regressionTester = RegressionTester(*this);
     LogicAnalyzer logicAnalyzer = LogicAnalyzer(*this);
+
+    // Debugging aid (not a subcomponent, as it is not part of the machine state)
+    BeamTraps beamTraps = BeamTraps(*this);
 
 
     //
@@ -382,11 +386,14 @@ public:
     {
         if (isSoftResetter(worker)) return;
 
+        // The beam trap slot is left out to keep the snapshot format
+        static_assert(SLOT_BTR == SLOT_COUNT - 1);
+        for (isize i = 0; i < SLOT_BTR; i++) worker << trigger[i];
+        for (isize i = 0; i < SLOT_BTR; i++) worker << eventid[i];
+        for (isize i = 0; i < SLOT_BTR; i++) worker << data[i];
+
         worker
 
-        << trigger
-        << eventid
-        << data
         << nextTrigger
         << frame
         << scanline
@@ -427,6 +434,7 @@ private:
     void _dump(Category category, std::ostream &os) const override;
 
     void _didReset(bool hard) override;
+    void _didLoad() override;
     void _checkReady() const override;
     void _powerOn() override;
     void _powerOff() override;
@@ -588,6 +596,7 @@ public:
     void signalBreakpoint() { setFlag(RL::BREAKPOINT); }
     void signalWatchpoint() { setFlag(RL::WATCHPOINT); }
     void signalJammed() { setFlag(RL::CPU_JAM); }
+    void signalBeamtrap() { setFlag(RL::BEAMTRAP); }
     void signalStop() { setFlag(RL::STOP); }
 
 private:

@@ -197,6 +197,7 @@ enum EventSlot : long
     SLOT_DBG,                            ///< Debugging (Regression tester)
     SLOT_ALA,                            ///< Alarms (set by the GUI)
     SLOT_INS,                            ///< Handles periodic calls to inspect()
+    SLOT_BTR,                            ///< Beam traps (keep last, not in snapshots)
 
     SLOT_COUNT
 };
@@ -232,6 +233,7 @@ struct EventSlotEnum : utl::Reflectable<EventSlotEnum, EventSlot>
             case SLOT_DBG:      return "DBG";
             case SLOT_ALA:      return "ALA";
             case SLOT_INS:      return "INS";
+            case SLOT_BTR:      return "BTR";
 
             case SLOT_COUNT:    return "???";
         }
@@ -261,6 +263,7 @@ struct EventSlotEnum : utl::Reflectable<EventSlotEnum, EventSlot>
             case SLOT_DBG:      return "Debugger";
             case SLOT_ALA:      return "Alarms";
             case SLOT_INS:      return "Inspector";
+            case SLOT_BTR:      return "Beam Traps";
 
             case SLOT_COUNT:    return "???";
         }
@@ -346,6 +349,10 @@ enum EventID : u8 // _i8(EventID)
     // Alarm event slot
     DBG_WATCHDOG        = 1,
     DBG_EVENT_COUNT,
+
+    // Beam trap slot
+    BTR_TRIGGER         = 1,
+    BTR_EVENT_COUNT,
 
     // Alarm event slot
     ALA_TRIGGER         = 1,
@@ -459,6 +466,8 @@ constexpr u32 FINISH_LINE   = (1 << 8);
 constexpr u32 FINISH_FRAME  = (1 << 9);
 /// Record the cycle for the logic analyzer (stays set while it is connected)
 constexpr u32 LOGIC_ANALYZER = (1 << 10);
+/// A beam trap was reached
+constexpr u32 BEAMTRAP      = (1 << 11);
 }
 
 }

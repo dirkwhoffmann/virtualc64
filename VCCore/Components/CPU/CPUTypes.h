@@ -95,13 +95,14 @@ struct DasmNumbersEnum : utl::Reflectable<DasmNumbersEnum, DasmNumbers>
 enum class GuardType : long
 {
     BREAKPOINT,
-    WATCHPOINT
+    WATCHPOINT,
+    BEAMTRAP
 };
 
 struct GuardTypeEnum : utl::Reflectable<GuardTypeEnum, GuardType>
 {
     static constexpr long minVal = 0;
-    static constexpr long maxVal = long(GuardType::WATCHPOINT);
+    static constexpr long maxVal = long(GuardType::BEAMTRAP);
 
     static const char *_key(GuardType value)
     {
@@ -109,6 +110,7 @@ struct GuardTypeEnum : utl::Reflectable<GuardTypeEnum, GuardType>
 
             case GuardType::BREAKPOINT:  return "BREAKPOINT";
             case GuardType::WATCHPOINT:  return "WATCHPOINT";
+            case GuardType::BEAMTRAP:    return "BEAMTRAP";
         }
         return "???";
     }
@@ -118,6 +120,7 @@ struct GuardTypeEnum : utl::Reflectable<GuardTypeEnum, GuardType>
 
             case GuardType::BREAKPOINT:  return "Breakpoint";
             case GuardType::WATCHPOINT:  return "Watchpoint";
+            case GuardType::BEAMTRAP:    return "Beam trap";
         }
         return "???";
     }

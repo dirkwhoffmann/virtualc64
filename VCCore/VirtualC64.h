@@ -225,8 +225,9 @@ class GuardsAPI : public API {
     friend class VirtualC64;
 
     class CPU *cpu = nullptr;
+    class BeamTraps *beamTraps = nullptr;
 
-    // The guard list this API operates on (breakpoints or watchpoints)
+    // The guard list this API operates on
     GuardType type = GuardType::BREAKPOINT;
 
 public:
@@ -843,6 +844,11 @@ class LogicAnalyzerAPI : public API {
     class LogicAnalyzer *logicAnalyzer = nullptr;
 
 public:
+
+    /** Beam traps. The address of a guard encodes a beam position as
+     *  (line << 16 | cycle).
+     */
+    GuardsAPI beamtraps;
 
     /** @brief  Returns the component's current configuration
      */

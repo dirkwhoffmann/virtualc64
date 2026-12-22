@@ -358,7 +358,9 @@
 		508C1E5A2C0B20EE0097473C /* SerialPortBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E582C0B20EE0097473C /* SerialPortBase.cpp */; };
 		508C1E5B2C0B20EE0097473C /* SerialPortBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E582C0B20EE0097473C /* SerialPortBase.cpp */; };
 		508C1E5D2C0B31320097473C /* XRayBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E5C2C0B31320097473C /* XRayBase.cpp */; };
+		BEA0000000000000000000A3 /* BeamTraps.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BEA0000000000000000000A1 /* BeamTraps.cpp */; };
 		508C1E5E2C0B31320097473C /* XRayBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E5C2C0B31320097473C /* XRayBase.cpp */; };
+		BEA0000000000000000000A4 /* BeamTraps.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BEA0000000000000000000A1 /* BeamTraps.cpp */; };
 		508C1E602C0B4A6A0097473C /* DriveMemoryBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E5F2C0B4A6A0097473C /* DriveMemoryBase.cpp */; };
 		508C1E612C0B4A6A0097473C /* DriveMemoryBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E5F2C0B4A6A0097473C /* DriveMemoryBase.cpp */; };
 		508C1E632C0B5EE80097473C /* KeyboardBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E622C0B5EE80097473C /* KeyboardBase.cpp */; };
@@ -1184,6 +1186,8 @@
 		508C1E582C0B20EE0097473C /* SerialPortBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SerialPortBase.cpp; sourceTree = "<group>"; };
 		508C1E592C0B20EE0097473C /* SerialPortTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SerialPortTypes.h; sourceTree = "<group>"; };
 		508C1E5C2C0B31320097473C /* XRayBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = XRayBase.cpp; sourceTree = "<group>"; };
+		BEA0000000000000000000A1 /* BeamTraps.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = BeamTraps.cpp; sourceTree = "<group>"; };
+		BEA0000000000000000000A2 /* BeamTraps.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BeamTraps.h; sourceTree = "<group>"; };
 		508C1E5F2C0B4A6A0097473C /* DriveMemoryBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DriveMemoryBase.cpp; sourceTree = "<group>"; };
 		508C1E622C0B5EE80097473C /* KeyboardBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = KeyboardBase.cpp; sourceTree = "<group>"; };
 		508C1E652C0B5F770097473C /* MonitorBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = MonitorBase.cpp; sourceTree = "<group>"; };
@@ -2240,6 +2244,8 @@
 				50DBB3D22641107E006F45E6 /* XRayTypes.h */,
 				50DBB3D02641101E006F45E6 /* XRay.h */,
 				508C1E5C2C0B31320097473C /* XRayBase.cpp */,
+				BEA0000000000000000000A2 /* BeamTraps.h */,
+				BEA0000000000000000000A1 /* BeamTraps.cpp */,
 				50DBB3CF2641101E006F45E6 /* XRay.cpp */,
 				50650F442DF23C81008AD660 /* Texture.h */,
 				50650F452DF23C8A008AD660 /* Texture.cpp */,
@@ -3812,6 +3818,7 @@
 				50AC28072F4467EA0016265E /* FSContract.cpp in Sources */,
 				50726F792961C9DC0031F2F5 /* ParallelCable.cpp in Sources */,
 				508C1E5E2C0B31320097473C /* XRayBase.cpp in Sources */,
+				BEA0000000000000000000A4 /* BeamTraps.cpp in Sources */,
 				50726F4A2961C9940031F2F5 /* CPU.cpp in Sources */,
 				50BD641A2C0373F9007CD347 /* PowerPortBase.cpp in Sources */,
 				50A5B7D42C74E44C00D6DDAD /* RshServer.cpp in Sources */,
@@ -4158,6 +4165,7 @@
 				504C437224AF29AC00E69CAE /* FlashRom.cpp in Sources */,
 				50DBB3D12641101E006F45E6 /* XRay.cpp in Sources */,
 				508C1E5D2C0B31320097473C /* XRayBase.cpp in Sources */,
+				BEA0000000000000000000A3 /* BeamTraps.cpp in Sources */,
 				50A194872BDA5D4D0046849E /* VICIIInfo.cpp in Sources */,
 				50BE4B7224E81266008F39C9 /* CIARegs.cpp in Sources */,
 				50DEAD8F2008E615008A8761 /* Shaders.swift in Sources */,

@@ -11,6 +11,7 @@ VICIICycles.cpp
 VICIITable.cpp
 XRay.cpp
 XRayBase.cpp
+BeamTraps.cpp
 Texture.cpp
 
 )

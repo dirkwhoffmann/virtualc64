@@ -2666,6 +2666,65 @@ Console::initDebuggerCommands(RSCommand &root)
 
 
     //
+    // Beam traps
+    //
+
+    root.add({
+
+        .tokens = { "btrap" },
+        .ghelp  = { "Manage beam traps" },
+        .chelp  = { "List all beam traps" },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            c64.beamTraps.dump(os);
+        }
+    });
+
+    root.add({
+
+        .tokens = { "btrap", "at" },
+        .chelp  = { "Pause when the beam reaches a position" },
+        .args   = {
+            { .name = { "line", "Scanline" } },
+            { .name = { "cycle", "Cycle within the scanline" } },
+            { .name = { "ignores", "Ignore count" }, .flags = rs::opt }
+        },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            auto line = parseNum(args, "line");
+            auto cycle = parseNum(args, "cycle");
+
+            // Keep the position within 16 bits (invalid ones are rejected below)
+            line = std::clamp(line, -1L, 0xFFFFL) & 0xFFFF;
+            cycle = std::clamp(cycle, -1L, 0xFFFFL) & 0xFFFF;
+            c64.beamTraps.set(BeamTraps::encode(line, cycle), parseNum(args, "ignores", 0));
+        }
+    });
+
+    root.add({
+
+        .tokens = { "btrap", "delete" },
+        .chelp  = { "Delete a beam trap" },
+        .args   = { { .name = { "nr", "Beam trap number" } } },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            c64.beamTraps.remove(parseNum(args, "nr"));
+        }
+    });
+
+    root.add({
+
+        .tokens = { "btrap", "toggle" },
+        .chelp  = { "Enable or disable a beam trap" },
+        .args   = { { .name = { "nr", "Beam trap number" } } },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            c64.beamTraps.toggle(parseNum(args, "nr"));
+        }
+    });
+
+
+    //
     // Watchpoints
     //
 

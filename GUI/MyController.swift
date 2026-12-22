@@ -435,6 +435,9 @@ extension MyController {
         case .WATCHPOINT_REACHED:
             break
             
+        case .BEAMTRAP_REACHED:
+            break
+            
         case .CPU_JAMMED:
             jammed = true
             refreshStatusBar()
