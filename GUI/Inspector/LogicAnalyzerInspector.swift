@@ -29,7 +29,10 @@ class LogicAnalyzerInspector: Inspector {
     var zoom: Double {
         get { busZoomSlider.doubleValue }
         set {
-            let w = busScrollView.frame.size.width * CGFloat(newValue)
+            busZoomSlider.doubleValue = newValue
+
+            // The slider clamps the value to its range
+            let w = busScrollView.frame.size.width * CGFloat(busZoomSlider.doubleValue)
             let h = busScrollView.frame.size.height
             busLogicView.setFrameSize(NSSize(width: w, height: h))
         }
@@ -72,6 +75,20 @@ class LogicAnalyzerInspector: Inspector {
 
     func probeOption(_ channel: Int) -> Opt { Opt(rawValue: Opt.LA_PROBE0.rawValue + channel)! }
     func addrOption(_ channel: Int) -> Opt { Opt(rawValue: Opt.LA_ADDR0.rawValue + channel)! }
+
+    // Records samples as long as an analyzer window is open
+    override func dialogDidShow() {
+
+        emu?.setAsync(.LA_CONNECT, enable: true)
+        super.dialogDidShow()
+    }
+
+    override func panelWillClose() {
+
+        if !parent.inspectors.contains(where: { $0 is LogicAnalyzerInspector }) {
+            emu?.setAsync(.LA_CONNECT, enable: false)
+        }
+    }
 
     override func refreshPanel(count: Int, full: Bool) {
 
@@ -198,12 +215,12 @@ class LogicAnalyzerInspector: Inspector {
 
     @IBAction func zoomInAction(_ sender: NSButton!) {
 
-        if zoom < 21 { zoom += 1 }
+        zoom += 1
     }
 
     @IBAction func zoomOutAction(_ sender: NSButton!) {
 
-        if zoom > 1 { zoom -= 1 }
+        zoom -= 1
     }
 
     @IBAction func zoomSliderAction(_ sender: NSSlider!) {

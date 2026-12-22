@@ -187,6 +187,9 @@ class Inspector: DialogController {
 
     // Refreshes the panel contents (overridden by each subclass)
     func refreshPanel(count: Int, full: Bool) { }
+
+    // Called after the window has been unregistered (overridden on demand)
+    func panelWillClose() { }
     
     func process(messsage msg: Message) {
 
@@ -229,6 +232,7 @@ extension Inspector {
             
             parent.inspectors.remove(at: index)
         }
+        panelWillClose()
 
         // Leave debug mode if no more inspectors are open
         if parent.inspectors.isEmpty {

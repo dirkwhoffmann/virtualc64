@@ -27,8 +27,10 @@ enum Symbol {
     case stepFrame
 
     // Status
+    case serverOff
     case serverListening
     case serverConnected
+    case serverFailed
 
     // Pictograms
     case alarm
@@ -74,8 +76,10 @@ enum Symbol {
         case .stepFrame:        return [ "stepFrameTemplate" ]
 
             // Status
-        case .serverListening:  return [ "point.3.connected.trianglepath.dotted" ]
-        case .serverConnected:  return [ "point.3.filled.connected.trianglepath.dotted" ]
+        case .serverOff:        return [ "wifi.slash" ]
+        case .serverListening:  return [ "wifi" ]
+        case .serverConnected:  return [ "wifi" ]
+        case .serverFailed:     return [ "wifi.exclamationmark" ]
 
             // Pictograms
         case .alarm:            return [ "alarm" ]
