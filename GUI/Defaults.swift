@@ -1483,10 +1483,10 @@ extension Keys {
         static let rshPort          = "Server.Rsh.Port"
         static let rpcConnect       = "Server.Rpc.Connect"
         static let rpcPort          = "Server.Rpc.Port"
-        static let dapConnect       = "Server.Dap.Connect"
-        static let dapPort          = "Server.Dap.Port"
         static let promConnect      = "Server.Prom.Connect"
         static let promPort         = "Server.Prom.Port"
+        static let mcpConnect       = "Server.Mcp.Connect"
+        static let mcpPort          = "Server.Mcp.Port"
     }
 }
 
@@ -1503,8 +1503,8 @@ extension DefaultsProxy {
 
         loginfo(.defaults)
 
-        remove(.SRV_ENABLE, [0, 1, 2, 3])
-        remove(.SRV_PORT, [0, 1, 2, 3])
+        remove(.SRV_ENABLE, [0, 1, 2, 3, 4])
+        remove(.SRV_PORT, [0, 1, 2, 3, 4])
     }
 }
 
@@ -1525,10 +1525,10 @@ extension Configuration {
             defaults.set(.SRV_PORT, 0, rshServerPort)
             defaults.set(.SRV_ENABLE, 1, rpcServerEnable)
             defaults.set(.SRV_PORT, 1, rpcServerPort)
-            defaults.set(.SRV_ENABLE, 2, dapServerEnable)
-            defaults.set(.SRV_PORT, 2, dapServerPort)
             defaults.set(.SRV_ENABLE, 3, promServerEnable)
             defaults.set(.SRV_PORT, 3, promServerPort)
+            defaults.set(.SRV_ENABLE, 4, mcpServerEnable)
+            defaults.set(.SRV_PORT, 4, mcpServerPort)
 
             defaults.save()
 
@@ -1550,10 +1550,10 @@ extension Configuration {
             rshServerPort = defaults.get(.SRV_PORT, 0)
             rpcServerEnable = defaults.get(.SRV_ENABLE, 1) != 0
             rpcServerPort = defaults.get(.SRV_PORT, 1)
-            dapServerEnable = defaults.get(.SRV_ENABLE, 2) != 0
-            dapServerPort = defaults.get(.SRV_PORT, 2)
             promServerEnable = defaults.get(.SRV_ENABLE, 3) != 0
             promServerPort = defaults.get(.SRV_PORT, 3)
+            mcpServerEnable = defaults.get(.SRV_ENABLE, 4) != 0
+            mcpServerPort = defaults.get(.SRV_PORT, 4)
 
             emu.resume()
         }

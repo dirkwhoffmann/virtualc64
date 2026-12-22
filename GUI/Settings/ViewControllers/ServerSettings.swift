@@ -27,15 +27,6 @@ class ServerSettingsViewController: SettingsViewController {
     @IBOutlet weak var rpcStatusText: NSTextField!
     @IBOutlet weak var rpcInfo: NSTextField!
 
-    // DAP server
-    @IBOutlet weak var dapEnable: NSButton!
-    @IBOutlet weak var dapTransport: NSPopUpButton!
-    @IBOutlet weak var dapPort: RangeField!
-    @IBOutlet weak var dapPath: NSTextField!
-    @IBOutlet weak var dapStatusIcon: NSImageView!
-    @IBOutlet weak var dapStatusText: NSTextField!
-    @IBOutlet weak var dapInfo: NSTextField!
-
     // PROM server
     @IBOutlet weak var promEnable: NSButton!
     @IBOutlet weak var promTransport: NSPopUpButton!
@@ -45,10 +36,19 @@ class ServerSettingsViewController: SettingsViewController {
     @IBOutlet weak var promStatusText: NSTextField!
     @IBOutlet weak var promInfo: NSTextField!
 
+    // MCP server
+    @IBOutlet weak var mcpEnable: NSButton!
+    @IBOutlet weak var mcpTransport: NSPopUpButton!
+    @IBOutlet weak var mcpPort: RangeField!
+    @IBOutlet weak var mcpPath: NSTextField!
+    @IBOutlet weak var mcpStatusIcon: NSImageView!
+    @IBOutlet weak var mcpStatusText: NSTextField!
+    @IBOutlet weak var mcpInfo: NSTextField!
+
     override func viewDidLoad() {
 
         log(.lifetime)
-        [rshPort, rpcPort, dapPort, promPort].forEach { $0.setRange(0...65535) }
+        [rshPort, rpcPort, promPort, mcpPort].forEach { $0.setRange(0...65535) }
     }
 
     override func refresh() {
@@ -83,52 +83,53 @@ class ServerSettingsViewController: SettingsViewController {
         // Enable
         rshEnable.state = config.rshServerEnable ? .on : .off
         rpcEnable.state = config.rpcServerEnable ? .on : .off
-        dapEnable.state = config.dapServerEnable ? .on : .off
         promEnable.state = config.promServerEnable ? .on : .off
+        mcpEnable.state = config.mcpServerEnable ? .on : .off
 
         // Transport
         rshTransport.selectItem(withTag: config.rshServerTransport)
         rpcTransport.selectItem(withTag: config.rpcServerTransport)
-        dapTransport.selectItem(withTag: config.dapServerTransport)
         promTransport.selectItem(withTag: config.promServerTransport)
+        mcpTransport.selectItem(withTag: config.mcpServerTransport)
 
         // Port
         rshPort.integerValue = Int(config.rshServerPort)
         rpcPort.integerValue = Int(config.rpcServerPort)
-        dapPort.integerValue = Int(config.dapServerPort)
         promPort.integerValue = Int(config.promServerPort)
+        mcpPort.integerValue = Int(config.mcpServerPort)
         rshPort.isEnabled = config.rshServerEnable
         rpcPort.isEnabled = config.rpcServerEnable
-        dapPort.isEnabled = config.dapServerEnable
         promPort.isEnabled = config.promServerEnable
+        mcpPort.isEnabled = config.mcpServerEnable
         rshPort.isHidden = config.rshServerTransport == 0
         rpcPort.isHidden = config.rpcServerTransport == 0
-        dapPort.isHidden = config.dapServerTransport == 0
         promPort.isHidden = config.promServerTransport == 0
+        mcpPort.isHidden = config.mcpServerTransport == 0
 
         // Path
         rpcPath.stringValue = "/  rpc"
         promPath.stringValue = "/  metrics"
+        mcpPath.stringValue = "/  mcp"
         rshPath.isHidden = config.rshServerTransport != 2
         rpcPath.isHidden = config.rpcServerTransport != 2
-        dapPath.isHidden = config.dapServerTransport != 2
         promPath.isHidden = config.promServerTransport != 2
+        mcpPath.isHidden = config.mcpServerTransport != 2
         rshPath.textColor = config.rshServerEnable ? .textColor : .secondaryLabelColor
         rpcPath.textColor = config.rpcServerEnable ? .textColor : .secondaryLabelColor
-        dapPath.textColor = config.dapServerEnable ? .textColor : .secondaryLabelColor
         promPath.textColor = config.promServerEnable ? .textColor : .secondaryLabelColor
+        mcpPath.textColor = config.mcpServerEnable ? .textColor : .secondaryLabelColor
 
         // Connection status
         update(rshStatusIcon, rshStatusText, state: serverInfo.rshInfo.state)
         update(rpcStatusIcon, rpcStatusText, state: serverInfo.rpcInfo.state)
-        update(dapStatusIcon, dapStatusText, state: serverInfo.dapInfo.state)
         update(promStatusIcon, promStatusText, state: serverInfo.promInfo.state)
+        update(mcpStatusIcon, mcpStatusText, state: serverInfo.mcpInfo.state)
 
         // Server description
         rshInfo.textColor = config.rshServerEnable ? .textColor : .secondaryLabelColor
         rpcInfo.textColor = config.rpcServerEnable ? .textColor : .secondaryLabelColor
-        dapInfo.textColor = config.dapServerEnable ? .textColor : .secondaryLabelColor
         promInfo.textColor = config.promServerEnable ? .textColor : .secondaryLabelColor
+        mcpInfo.textColor = config.mcpServerEnable ? .textColor : .secondaryLabelColor
     }
 
     @IBAction func enableAction(_ sender: NSButton!) {
@@ -136,8 +137,8 @@ class ServerSettingsViewController: SettingsViewController {
         switch sender.tag {
         case 0: config?.rshServerEnable = sender.state == .on
         case 1: config?.rpcServerEnable = sender.state == .on
-        case 2: config?.dapServerEnable = sender.state == .on
         case 3: config?.promServerEnable = sender.state == .on
+        case 4: config?.mcpServerEnable = sender.state == .on
         default: fatalError()
         }
     }
@@ -147,8 +148,8 @@ class ServerSettingsViewController: SettingsViewController {
         switch sender.tag {
         case 0: config?.rshServerTransport = sender.selectedTag()
         case 1: config?.rpcServerTransport = sender.selectedTag()
-        case 2: config?.dapServerTransport = sender.selectedTag()
         case 3: config?.promServerTransport = sender.selectedTag()
+        case 4: config?.mcpServerTransport = sender.selectedTag()
         default: fatalError()
         }
     }
@@ -158,8 +159,8 @@ class ServerSettingsViewController: SettingsViewController {
         switch sender.tag {
         case 0: config?.rshServerPort = sender.integerValue
         case 1: config?.rpcServerPort = sender.integerValue
-        case 2: config?.dapServerPort = sender.integerValue
         case 3: config?.promServerPort = sender.integerValue
+        case 4: config?.mcpServerPort = sender.integerValue
         default: fatalError()
         }
     }
