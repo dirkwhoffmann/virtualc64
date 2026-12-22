@@ -329,6 +329,7 @@ extension MyController {
             }
 
         case .POWER:
+            myAppDelegate.updateSleepPrevention()
             
             if value != 0 {
 
@@ -369,12 +370,14 @@ extension MyController {
             settings?.refresh()
             
         case .RUN:
+            myAppDelegate.updateSleepPrevention()
             jammed = false
             toolbar.updateToolbar()
             refreshStatusBar()
             clearInfo()
 
         case .PAUSE:
+            myAppDelegate.updateSleepPrevention()
             toolbar.updateToolbar()
             refreshStatusBar()
 

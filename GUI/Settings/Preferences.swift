@@ -28,6 +28,13 @@ class Preferences {
     var ejectWithoutAsking = false
     var closeWithoutAsking = false
     var pauseInBackground = false
+    var preventSleepWhileRunning = false {
+        didSet {
+            MainActor.assumeIsolated {
+                (NSApp.delegate as? MyAppDelegate)?.updateSleepPrevention()
+            }
+        }
+    }
 
     //
     // Captures
@@ -96,11 +103,16 @@ class Preferences {
     // Assigns the hotkey to the menu item
     func applyMouseHotkey() {
 
-        let action = #selector(MyController.grabMouseAction(_:))
+        let key = mouseHotkeyCharacter
 
-        for menu in NSApp.mainMenu?.items.compactMap({ $0.submenu }) ?? [] {
-            for item in menu.items where item.action == action {
-                item.keyEquivalent = mouseHotkeyCharacter
+        MainActor.assumeIsolated {
+
+            let action = #selector(MyController.grabMouseAction(_:))
+
+            for menu in NSApp.mainMenu?.items.compactMap({ $0.submenu }) ?? [] {
+                for item in menu.items where item.action == action {
+                    item.keyEquivalent = key
+                }
             }
         }
     }

@@ -68,6 +68,7 @@ extension MyController: NSWindowDelegate {
         
         loginfo(.shutdown, "Pause emulation...")
         emu?.pauseAsync()
+        myAppDelegate.updateSleepPrevention(closing: self)
         
         loginfo(.shutdown, "Shut down the audio unit...")
         macAudio.shutDown()

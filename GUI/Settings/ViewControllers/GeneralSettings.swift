@@ -25,6 +25,7 @@ class GeneralSettingsViewController: SettingsViewController {
     @IBOutlet weak var ejectWithoutAskingButton: NSButton!
     @IBOutlet weak var closeWithoutAskingButton: NSButton!
     @IBOutlet weak var pauseInBackground: NSButton!
+    @IBOutlet weak var preventSleep: NSButton!
 
     override func viewDidLoad() {
 
@@ -47,6 +48,7 @@ class GeneralSettingsViewController: SettingsViewController {
         ejectWithoutAskingButton.state = pref.ejectWithoutAsking ? .on : .off
         closeWithoutAskingButton.state = pref.closeWithoutAsking ? .on : .off
         pauseInBackground.state = pref.pauseInBackground ? .on : .off
+        preventSleep.state = pref.preventSleepWhileRunning ? .on : .off
 
         // Mouse
         let byPressing = "by pressing " + pref.mouseHotkeyName
@@ -131,6 +133,12 @@ class GeneralSettingsViewController: SettingsViewController {
     @IBAction func pauseInBackgroundAction(_ sender: NSButton!) {
 
         pref.pauseInBackground = (sender.state == .on)
+        refresh()
+    }
+
+    @IBAction func preventSleepAction(_ sender: NSButton!) {
+
+        pref.preventSleepWhileRunning = (sender.state == .on)
         refresh()
     }
 
