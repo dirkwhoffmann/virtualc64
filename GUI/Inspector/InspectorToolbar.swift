@@ -225,3 +225,22 @@ class InspectorToolbar: NSToolbar, NSToolbarDelegate {
 
         inspector.format = sender.tag
     }}
+
+extension NSWindow {
+
+    // Adds the toolbar without changing the size of the content view
+    func addInspectorToolbar(_ toolbar: NSToolbar) {
+
+        guard let size = contentView?.frame.size else { return }
+        let top = frame.maxY
+
+        // Choose the style first, or the window grows for a tall toolbar
+        titleVisibility = .hidden
+        toolbarStyle = .unifiedCompact
+        self.toolbar = toolbar
+
+        // Restore the content size and keep the title bar in place
+        setContentSize(size)
+        setFrameTopLeftPoint(NSPoint(x: frame.minX, y: top))
+    }
+}

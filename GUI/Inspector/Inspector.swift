@@ -122,19 +122,6 @@ class Inspector: DialogController {
         emu?.c64.autoInspectionMask = Int.max
 
         window?.title = displayedPanel.title
-
-        // Adjust window height to match what we see in interface builder
-        
-        if let window = self.window {
-            
-            // let contentHeight: CGFloat = 440
-            let toolbarHeight = window.frame.height - window.contentView!.frame.height
-            // let totalHeight = contentHeight + toolbarHeight
-            
-            var frame = window.frame
-            frame.size.height = frame.size.height - toolbarHeight // totalHeight
-            window.setFrame(frame, display: true)
-        }
     }
     
     /*
@@ -152,12 +139,11 @@ class Inspector: DialogController {
         
         super.dialogDidShow()
 
-        // Create toolbar
-        window?.toolbar = InspectorToolbar(inspector: self)
-        window?.toolbarStyle = .unifiedCompact
+        // Create the toolbar
+        if window?.toolbar == nil {
 
-        // A visible title would push all toolbar items to the right
-        window?.titleVisibility = .hidden
+            window?.addInspectorToolbar(InspectorToolbar(inspector: self))
+        }
         refresh(full: true)
     }
     
