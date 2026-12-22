@@ -663,8 +663,6 @@
 		50C0DE022F00000100C0FFEE /* Gmod3.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50C0DE032F00000100C0FFEE /* Gmod3.cpp */; };
 		50BD64192C0373F9007CD347 /* PowerPortBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50BD64182C0373F9007CD347 /* PowerPortBase.cpp */; };
 		50BD641A2C0373F9007CD347 /* PowerPortBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50BD64182C0373F9007CD347 /* PowerPortBase.cpp */; };
-		50BD641D2C04C05A007CD347 /* Heatmap.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50BD641B2C04C05A007CD347 /* Heatmap.cpp */; };
-		50BD641E2C04C05A007CD347 /* Heatmap.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50BD641B2C04C05A007CD347 /* Heatmap.cpp */; };
 		50BE4B7224E81266008F39C9 /* CIARegs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50BE4B7124E81266008F39C9 /* CIARegs.cpp */; };
 		50BF77D220309A2A006E000F /* WindowDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50BF77D120309A2A006E000F /* WindowDelegate.swift */; };
 		50C72DE41BC7BC8800F1863B /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 50C72DE31BC7BC8800F1863B /* Metal.framework */; };
@@ -1565,8 +1563,7 @@
 		50C0DE032F00000100C0FFEE /* Gmod3.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Gmod3.cpp; sourceTree = "<group>"; };
 		50C0DE042F00000100C0FFEE /* Gmod3.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Gmod3.h; sourceTree = "<group>"; };
 		50BD64182C0373F9007CD347 /* PowerPortBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = PowerPortBase.cpp; sourceTree = "<group>"; };
-		50BD641B2C04C05A007CD347 /* Heatmap.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Heatmap.cpp; sourceTree = "<group>"; };
-		50BD641C2C04C05A007CD347 /* Heatmap.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Heatmap.h; sourceTree = "<group>"; };
+		50BD641C2C04C05A007CD347 /* AccessTrace.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AccessTrace.h; sourceTree = "<group>"; };
 		50BE4B7124E81266008F39C9 /* CIARegs.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CIARegs.cpp; sourceTree = "<group>"; };
 		50BF77D120309A2A006E000F /* WindowDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowDelegate.swift; sourceTree = "<group>"; };
 		50C72DE31BC7BC8800F1863B /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
@@ -2191,8 +2188,7 @@
 				504C42E124AF29AB00E69CAE /* Memory.cpp */,
 				5095C81B2BA08B0A00A83825 /* MemoryDebugger.h */,
 				5095C81A2BA08B0A00A83825 /* MemoryDebugger.cpp */,
-				50BD641C2C04C05A007CD347 /* Heatmap.h */,
-				50BD641B2C04C05A007CD347 /* Heatmap.cpp */,
+				50BD641C2C04C05A007CD347 /* AccessTrace.h */,
 			);
 			path = Memory;
 			sourceTree = "<group>";
@@ -3709,7 +3705,6 @@
 				50726FA42961CA1C0031F2F5 /* T64File.cpp in Sources */,
 				50726F882961CA0D0031F2F5 /* Comal80.cpp in Sources */,
 				506A8A8D2B89DAF800B95383 /* SID.cpp in Sources */,
-				50BD641E2C04C05A007CD347 /* Heatmap.cpp in Sources */,
 				50726F5D2961C9AC0031F2F5 /* VICII.cpp in Sources */,
 				50A5B7D22C74E44C00D6DDAD /* RemoteServer.cpp in Sources */,
 				508C1E572C0B20760097473C /* ExpansionPortBase.cpp in Sources */,
@@ -3861,7 +3856,6 @@
 				504C436824AF29AC00E69CAE /* ActionReplay.cpp in Sources */,
 				50F0C2472EADFB1200BCC7BB /* PromServer.cpp in Sources */,
 				506F303A2B729CE80083EAEA /* Emulator.cpp in Sources */,
-				50BD641D2C04C05A007CD347 /* Heatmap.cpp in Sources */,
 				505F45592E96955C00418105 /* SettingsWindowController.swift in Sources */,
 				50BF77D220309A2A006E000F /* WindowDelegate.swift in Sources */,
 				50D3091E24C5CE1A00B92563 /* MyControllerStatusBar.swift in Sources */,

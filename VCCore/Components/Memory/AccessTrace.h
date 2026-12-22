@@ -38,42 +38,4 @@ public:
     }
 };
 
-/* The heatmap shows the recent activity of the 64 KB address space as a grid
- * of 256 x 256 cells. Neighboring addresses are mapped to neighboring cells by
- * interleaving the address bits, so that address ranges form compact blocks.
- * A cell lights up when its address is accessed and fades out over time.
- */
-class Heatmap final {
-
-public:
-
-    // Grid dimensions after accumulating 4 x 8 cells
-    static constexpr isize cols = 64;
-    static constexpr isize rows = 32;
-
-private:
-
-    // Heat per cell
-    float heatmap[256][256] = { };
-
-    // Access counters at the time of the last update
-    u32 history[65536] = { };
-
-
-    //
-    // Methods
-    //
-
-public:
-
-    // Forgets all heat and starts counting from the current access counters
-    void reset(const AccessTrace &trace);
-
-    // Updates the heat (call once per frame)
-    void update(const AccessTrace &trace);
-
-    // Computes the brightness (0 ... 1) of each block of 4 x 8 cells
-    void compute(float (&levels)[rows][cols]) const;
-};
-
 }

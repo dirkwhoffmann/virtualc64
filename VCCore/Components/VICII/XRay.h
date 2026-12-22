@@ -15,7 +15,7 @@
 #include "XRayTypes.h"
 #include "SubComponent.h"
 #include "utl/gfx/Colors.h"
-#include "Heatmap.h"
+#include "AccessTrace.h"
 
 namespace vc64 {
 
@@ -191,16 +191,8 @@ public:
 
     // Draws the spectrum analyzer into the X-Ray texture
     void drawSpectrum();
-    void drawHeatmap();
 
     template <TexelFormat F> void drawSpectrum();
-    template <TexelFormat F> void drawHeatmap();
-
-private:
-
-    // Recent activity of the address space
-    Heatmap heatmap;
-
 
     //
     // Drawing the crosshairs

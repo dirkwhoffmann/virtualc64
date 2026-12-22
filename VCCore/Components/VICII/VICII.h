@@ -156,7 +156,6 @@ class VICII final : public SubComponent {
     friend class Reu;
     
     // REMOVE ASAP
-    friend class Heatmap;
     friend class LogicAnalyzer;
     
     Descriptions descriptions = {{

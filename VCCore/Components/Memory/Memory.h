@@ -15,7 +15,7 @@
 #include "MemoryTypes.h"
 #include "MemoryDebugger.h"
 #include "SubComponent.h"
-#include "Heatmap.h"
+#include "AccessTrace.h"
 
 namespace vc64 {
 

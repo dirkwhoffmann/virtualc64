@@ -81,8 +81,7 @@
                                                 <menuItem title="DMA scan" tag="1" id="c8L-qo-Imf"/>
                                                 <menuItem title="Layer scan" tag="2" id="0bX-Dz-5ns"/>
                                                 <menuItem title="Spectrum" tag="3" id="ViJ-Bw-GtV"/>
-                                                <menuItem title="Heatmap" tag="4" id="xSF-Hl-dao"/>
-                                                <menuItem title="Crosshairs" tag="5" id="Dkn-od-Prn"/>
+                                                <menuItem title="Crosshairs" tag="4" id="Dkn-od-Prn"/>
                                             </items>
                                         </menu>
                                     </popUpButtonCell>

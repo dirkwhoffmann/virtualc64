@@ -5,6 +5,5 @@ target_sources(VCCore PRIVATE
 Memory.cpp
 MemoryBase.cpp
 MemoryDebugger.cpp
-Heatmap.cpp
 
 )

@@ -183,7 +183,7 @@ XRay::updateAccessRecorder()
     auto &trace = mem.trace;
     auto mode = config.mode;
 
-    trace.enabled = mode == XRayMode::XRAY_SPECTRUM || mode == XRayMode::XRAY_HEATMAP;
+    trace.enabled = mode == XRayMode::XRAY_SPECTRUM;
 }
 
 void
@@ -197,7 +197,6 @@ XRay::resetAccessMonitor()
 
     memset(bars, 0, sizeof(bars));
     memset(peaks, 0, sizeof(peaks));
-    heatmap.reset(trace);
 }
 
 // Converts an access count into a level between 0 and 1 (logarithmic)
@@ -293,55 +292,6 @@ XRay::drawSpectrum()
         }
     }
 
-}
-
-void
-XRay::drawHeatmap()
-{
-    switch (static_cast<TexelFormat>(host.getConfig().texFormat)) {
-
-        case TexelFormat::ABGR: drawHeatmap<TexelFormat::ABGR>(); return;
-        case TexelFormat::ARGB: drawHeatmap<TexelFormat::ARGB>(); return;
-
-        default: // RGBA
-            drawHeatmap<TexelFormat::RGBA>(); return;
-    }
-}
-
-template <TexelFormat F>
-void
-XRay::drawHeatmap()
-{
-    /* The heatmap grid is stretched over the whole texture. Each cell is
-     * separated from its neighbors by a one pixel gap on its right and bottom
-     * side. Cells that haven't been touched recently stay black (no effect).
-     */
-    constexpr isize cols = Heatmap::cols, rows = Heatmap::rows;
-    constexpr isize width = Texture::width, height = Texture::height;
-
-    u32 *texture = vic.xrayTexture;
-
-    heatmap.update(mem.trace);
-
-    float levels[rows][cols];
-    heatmap.compute(levels);
-
-    for (isize y = 0; y < height; y++) {
-
-        isize row = y * rows / height;
-        bool gapY = (y + 1) * rows / height != row;
-
-        for (isize x = 0; x < width; x++) {
-
-            isize col = x * cols / width;
-            bool gapX = (x + 1) * cols / width != col;
-
-            float level = levels[row][col];
-            if (gapX || gapY || level <= 0) continue;
-
-            texture[y * width + x] = GpuColor<F>(u8(255 * level), 0, 0).rawValue;
-        }
-    }
 }
 
 void
