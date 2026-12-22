@@ -14,24 +14,9 @@
 #include "SIDBridge.h"
 #include "Emulator.h"
 
+// This file generates the samples. All other parts are found in AudioPortBase.cpp
+
 namespace vc64 {
-
-#if 0
-
-void
-AudioPort::alignWritePtr()
-{
-    this->align(this->cap() / 2);
-}
-
-void 
-AudioPort::clamp(isize maxSamples)
-{
-    SYNCHRONIZED
-
-    while (count() > maxSamples) read();
-}
-#endif
 
 void
 AudioPort::generateSamples()
@@ -41,7 +26,7 @@ AudioPort::generateSamples()
     // Send the MUTE message if needed
     if (muted != wasMuted) { msgQueue.put(Msg::MUTE, wasMuted = muted); }
 
-    stream.mutex.lock();
+    utl::AutoMutex lock(stream.mutex);
 
     // Check how many samples can be generated
     auto s0 = sid0.stream.count();
@@ -55,7 +40,11 @@ AudioPort::generateSamples()
     if (s3) numSamples = std::min(numSamples, s3);
 
     // Check for a buffer overflow
-    if (stream.free() < numSamples) handleBufferOverflow(numSamples);
+    if (stream.free() < numSamples) {
+
+        handleBufferOverflow();
+        numSamples = drainSources();
+    }
 
     // Generate the samples
     bool fading = volL.isFading() || volR.isFading();
@@ -65,67 +54,26 @@ AudioPort::generateSamples()
     } else {
         fading ? mixSingleSID<true>(numSamples) : mixSingleSID<false>(numSamples);
     }
-
-    stream.mutex.unlock();
 }
 
-void
-AudioPort::updateSampleRateCorrection()
+isize
+AudioPort::drainSources()
 {
-    if (config.asr) {
+    // Drain the source SID streams to prevent a secondary overflow
+    auto threshold = stream.cap() / 4;
+    while (sid0.stream.count() > threshold) (void) sid0.stream.read();
+    while (sid1.stream.count() > threshold) (void) sid1.stream.read();
+    while (sid2.stream.count() > threshold) (void) sid2.stream.read();
+    while (sid3.stream.count() > threshold) (void) sid3.stream.read();
 
-        // Compute the difference between the ideal and the current fill level
-        auto error = (0.5 - stream.fillLevel());
+    // Recompute the number of generatable samples
+    auto numSamples = sid0.stream.count();
+    if (sid1.stream.count()) numSamples = std::min(numSamples, sid1.stream.count());
+    if (sid2.stream.count()) numSamples = std::min(numSamples, sid2.stream.count());
+    if (sid3.stream.count()) numSamples = std::min(numSamples, sid3.stream.count());
 
-        // Smooth it out
-        sampleRateError = 0.75 * sampleRateError + 0.25 * error;
-
-        // Compute a sample rate correction
-        auto correction = (0.5 - stream.fillLevel()) * 4000;
-
-        // Smooth it out
-        sampleRateCorrection = (sampleRateCorrection * 0.75) + (correction * 0.25);
-
-        logmsg(LOG_AUDBUF, "ASR correction: %.0f Hz (fill: %.2f)\n",
-              double(sampleRateCorrection), stream.fillLevel());
-
-    } else {
-
-        sampleRateCorrection = 0;
-    }
+    return numSamples;
 }
-
-/*
-void
-AudioPort::fadeOut()
-{
-    SYNCHRONIZED
-
-    logmsg(LOG_AUDVOL, "Fading out (%ld samples)...\n", count());
-
-    volL.set(0.0);
-    volR.set(0.0);
-
-    float scale = 1.0f;
-    float delta = 1.0f / count();
-
-    // Rescale the existing samples
-    for (isize i = begin(); i != end(); i = next(i)) {
-
-        scale -= delta;
-        assert(scale >= -0.1 && scale < 1.0);
-
-        elements[i].l *= scale;
-        elements[i].r *= scale;
-    }
-
-    // Wipe out the rest of the buffer
-    for (isize i = end(); i != begin(); i = next(i)) {
-
-        elements[i] = SamplePair { 0, 0 };
-    }
-}
-*/
 
 template <bool fading> void
 AudioPort::mixSingleSID(isize numSamples)
@@ -227,129 +175,6 @@ AudioPort::mixMultiSID(isize numSamples)
             stream.write(SamplePair { float(l), float(r) } );
         }
     }
-}
-
-void
-AudioPort::handleBufferUnderflow()
-{
-    // Wipe out the buffer and reset the write pointer
-    stream.clear(SamplePair{0,0});
-    stream.alignWritePtr();
-
-    // Determine the elapsed seconds since the last pointer adjustment
-    auto elapsedTime = utl::Time::now() - lastAlignment;
-    lastAlignment = utl::Time::now();
-
-    // Adjust the sample rate if the emulator runs under normal conditions
-    if (emulator.isRunning() && !emulator.isWarping()) {
-
-        stats.bufferUnderflows++;
-        logmsg(LOG_AUDBUF, "Audio buffer underflow after %f seconds\n", elapsedTime.asSeconds());
-
-        // Adjust the sample rate
-        setSampleRate(double(host.getConfig().sampleRate));
-        logmsg(LOG_AUDBUF, "New sample rate = %.2f\n", double(sampleRate));
-    }
-}
-
-void
-AudioPort::handleBufferOverflow(isize &numSamples)
-{
-    // Reset the write pointer
-    stream.alignWritePtr();
-
-    // Drain the source SID streams to prevent a secondary overflow
-    auto threshold = stream.cap() / 4;
-    while (sid0.stream.count() > threshold) (void) sid0.stream.read();
-    while (sid1.stream.count() > threshold) (void) sid1.stream.read();
-    while (sid2.stream.count() > threshold) (void) sid2.stream.read();
-    while (sid3.stream.count() > threshold) (void) sid3.stream.read();
-
-    // Recompute the number of generatable samples
-    numSamples = sid0.stream.count();
-    if (sid1.stream.count()) numSamples = std::min(numSamples, sid1.stream.count());
-    if (sid2.stream.count()) numSamples = std::min(numSamples, sid2.stream.count());
-    if (sid3.stream.count()) numSamples = std::min(numSamples, sid3.stream.count());
-
-    // Determine the number of elapsed seconds since the last adjustment
-    auto elapsedTime = utl::Time::now() - lastAlignment;
-    lastAlignment = utl::Time::now();
-
-    // Adjust the sample rate if the emulator runs under normal conditions
-    if (emulator.isRunning() && !emulator.isWarping()) {
-
-        stats.bufferOverflows++;
-        logmsg(LOG_AUDBUF, "Audio buffer overflow after %f seconds\n", elapsedTime.asSeconds());
-
-        // Adjust the sample rate
-        setSampleRate(double(host.getConfig().sampleRate));
-        logmsg(LOG_AUDBUF, "New sample rate = %.2f\n", double(sampleRate));
-    }
-}
-
-void
-AudioPort::eliminateCracks()
-{
-    stream.eliminateCracks();
-    volL.current = 0;
-    volR.current = 0;
-}
-
-isize
-AudioPort::copyMono(float *buffer, isize n)
-{
-    /* This function runs on the audio thread. The emulator thread mixes
-     * samples under the same lock.
-     */
-    utl::AutoMutex _audioLock(stream.mutex);
-
-    // Copy sound samples
-    auto cnt = stream.copyMono(buffer, n);
-    stats.consumedSamples += cnt;
-
-    // Check for a buffer underflow
-    if (cnt < n) handleBufferUnderflow();
-
-    return cnt;
-}
-
-isize
-AudioPort::copyStereo(float *left, float *right, isize n)
-{
-    /* This function runs on the audio thread. The emulator thread mixes
-     * samples under the same lock.
-     */
-    utl::AutoMutex _audioLock(stream.mutex);
-
-    // Inform the sample rate detector about the number of requested samples
-    detector.feed(n);
-
-    // Copy sound samples
-    auto cnt = stream.copyStereo(left, right, n);
-    stats.consumedSamples += cnt;
-
-    // Check for a buffer underflow
-    if (cnt < n) handleBufferUnderflow();
-
-    return cnt;
-}
-
-isize
-AudioPort::copyInterleaved(float *buffer, isize n)
-{
-    /* This function runs on the audio thread. The emulator thread mixes
-     * samples under the same lock.
-     */
-    utl::AutoMutex _audioLock(stream.mutex);
-
-    // Copy sound samples
-    auto cnt = stream.copyInterleaved(buffer, n);
-    stats.consumedSamples += cnt;
-
-    // Check for a buffer underflow
-    if (cnt < n) handleBufferUnderflow();
-
-    return cnt;
 }
 
 }

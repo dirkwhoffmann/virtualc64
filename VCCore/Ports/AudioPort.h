@@ -19,6 +19,7 @@
 #include "SubComponent.h"
 #include "AudioStream.h"
 #include "SampleRateDetector.h"
+#include "utl/chrono.h"
 #include "utl/wrappers/Animated.h"
 
 namespace vc64 {
@@ -56,11 +57,14 @@ class AudioPort final : public SubComponent {
     // Current configuration
     AudioPortConfig config = { };
 
+    //
+    // Common state
+    //
+
     // Current sample rate
     std::atomic<double> sampleRate { 44100.0 };
 
-    // Variables needed to implement ASR (Adaptive Sample Rate)
-    double sampleRateError = 0.0;
+    // Correction of the sample rate (ASR, adaptive sample rate)
     std::atomic<double> sampleRateCorrection { 0.0 };
 
     // Time stamp of the last write pointer alignment
@@ -76,8 +80,11 @@ class AudioPort final : public SubComponent {
     utl::Animated<float> volL;
     utl::Animated<float> volR;
 
-    // Used to determine if Msg::MUTE should be send
+    // Used to determine if Msg::MUTE should be sent
     bool wasMuted = false;
+
+    // Statistics (protected by the mutex of the output buffer)
+    AudioPortMetrics stats = { };
 
 
     //
@@ -111,9 +118,6 @@ public:
 
         return *this;
     }
-
-    // Resets the output buffer
-    void clear();
 
 
     //
@@ -150,7 +154,6 @@ private:
     void _dump(Category category, std::ostream &os) const override;
     void _didLoad() override;
     void _didReset(bool hard) override;
-    void _powerOn() override;
     void _run() override;
     void _pause() override;
     void _warpOn() override;
@@ -173,6 +176,20 @@ public:
 
     void setSampleRate(double hz);
 
+private:
+
+    // Smallest supported size of the output buffer
+    static isize minBufferSize();
+
+    // Translates a channel volume (0 ... 100) into a mixing factor
+    static float channelGain(i64 volume);
+
+    // Translates a pan value into the share of the right output
+    static float panFactor(i64 pan);
+
+    // Applies a new master volume (0 ... 100)
+    void setMasterVolume(utl::Animated<float> &volume, i64 value);
+
 
     //
     // Analyzing
@@ -189,36 +206,23 @@ public:
 
 private:
 
-    // Internal metrics
-    AudioPortMetrics stats = { };
-
-
-    //
-    // Analyzing
-    //
-
-private:
-
     // Returns true if the output volume is zero
     bool isMuted() const;
 
 
     //
-    // Generating audio samples
+    // Generating samples
     //
 
 public:
 
-    // Generates samples
+    // Mixes the output of all SIDs into the output buffer
     void generateSamples();
-
-    // Returns the sample rate adjustment
-    double getSampleRateCorrection() { return sampleRateCorrection; }
 
 private:
 
-    // Runs the ASR algorithms (adaptive sample rate)
-    void updateSampleRateCorrection();
+    // Discards samples of the SIDs after a buffer overflow
+    isize drainSources();
 
     // Generates samples from the audio source with a single active SID
     template <bool fading> void mixSingleSID(isize numSamples);
@@ -226,13 +230,28 @@ private:
     // Generates samples from the audio source with multiple active SIDs
     template <bool fading> void mixMultiSID(isize numSamples);
 
+
+    //
+    // Managing the output buffer
+    //
+
+private:
+
+    // Runs the ASR algorithm (adaptive sample rate)
+    void updateSampleRateCorrection();
+
     // Handles a buffer underflow or overflow condition
     void handleBufferUnderflow();
-    void handleBufferOverflow(isize &numSamples);
+    void handleBufferOverflow();
+
+public:
+
+    // Wipes out the output buffer
+    void clear();
 
 
     //
-    // Controlling volume
+    // Controlling the volume
     //
 
 public:
@@ -243,20 +262,19 @@ public:
     // Gradually decrease the master volume to zero
     void mute(isize steps = 0) { volL.fadeOut(steps); volR.fadeOut(steps); }
 
-    // Gradually inrease the master volume to max
+    // Gradually increase the master volume to max
     void unmute(isize steps = 0) { volL.fadeIn(steps); volR.fadeIn(steps); }
 
 
     //
-    // Reading audio samples
+    // Reading samples (called by the audio thread)
     //
-    
+
 public:
-    
-    /* Copies n audio samples into a memory buffer. These functions mark the
-     * final step in the audio pipeline. They are used to copy the generated
-     * sound samples into the buffers of the native sound device. The function
-     * returns the number of copied samples.
+
+    /* Copies n audio samples into a buffer of the host. These functions mark
+     * the final step in the audio pipeline. They return the number of samples
+     * that have been available.
      */
     isize copyMono(float *buffer, isize n);
     isize copyStereo(float *left, float *right, isize n);
