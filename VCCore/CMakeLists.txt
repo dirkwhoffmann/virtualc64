@@ -89,3 +89,5 @@ endif()
 add_test(NAME SelfTest1 COMMAND VC64Headless --verbose --footprint)
 add_test(NAME SelfTest2 COMMAND VC64Headless --verbose --smoke)
 add_test(NAME SelfTest3 COMMAND VC64Headless --verbose --diagnose)
+
+add_subdirectory(Tests/AudioCompare)
