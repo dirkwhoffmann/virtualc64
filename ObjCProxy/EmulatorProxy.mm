@@ -2044,6 +2044,41 @@ static NSString *padded(const string &dump, NSInteger pads)
     return trace[trace.size() - 1 - nr];
 }
 
+- (BOOL)hasBeamtrap
+{
+    return [self la]->beamtraps.guardNr(0).has_value();
+}
+
+- (BOOL)beamtrapEnabled
+{
+    return [self la]->beamtraps.guardNr(0).value_or(GuardInfo { }).enabled;
+}
+
+- (NSInteger)beamtrapAddr
+{
+    return [self la]->beamtraps.guardNr(0).value_or(GuardInfo { }).addr;
+}
+
+- (void)setBeamtrapAt:(NSInteger)addr exception:(ExceptionWrapper *)ex
+{
+    try { [self la]->beamtraps.setAt(u32(addr)); }
+    catch (std::exception &stdex) { [ex save:stdex]; }
+}
+
+- (void)moveBeamtrapTo:(NSInteger)addr exception:(ExceptionWrapper *)ex
+{
+    try { [self la]->beamtraps.moveTo(0, u32(addr)); }
+    catch (std::exception &stdex) { [ex save:stdex]; }
+}
+
+- (void)enableBeamtrap:(BOOL)value
+{
+    // Fails if the trap has been deleted in the meantime, which is fine
+    try {
+        value ? [self la]->beamtraps.enable(0) : [self la]->beamtraps.disable(0);
+    } catch (std::exception &) { }
+}
+
 + (NSString *)symbolize:(NSInteger)addr type:(MemType)type
 {
     return @(LogicAnalyzerAPI::symbolize(u16(addr), type).c_str());

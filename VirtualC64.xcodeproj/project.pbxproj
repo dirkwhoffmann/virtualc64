@@ -3467,6 +3467,7 @@
 				8D15AC300486D014006FF6A4 /* Sources */,
 				8D15AC330486D014006FF6A4 /* Frameworks */,
 				503A5AC41222781A00EAA95E /* CopyFiles */,
+				50B23CF430CD2F990044C18B /* Link App */,
 			);
 			buildRules = (
 			);
@@ -3559,6 +3560,28 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		50B23CF430CD2F990044C18B /* Link App */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Link App";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Make the latest build available as ~/tmp/VirtualC64.app (e.g., for Silicium).\n# This is a link, because Xcode signs the app after this script has run.\n# A copy made here would be unsigned, and macOS refuses to launch it.\n\n# Skip archives and unsigned builds\nif [ \"$ACTION\" = \"install\" ] || [ \"$CODE_SIGNING_ALLOWED\" = \"NO\" ]; then exit 0; fi\n\nlink=\"$HOME/tmp/${FULL_PRODUCT_NAME:?}\"\nmkdir -p \"$HOME/tmp\"\nrm -rf \"$link\"\nln -s \"$BUILT_PRODUCTS_DIR/$FULL_PRODUCT_NAME\" \"$link\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		50726F322961C86B0031F2F5 /* Sources */ = {
@@ -4328,6 +4351,7 @@
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_MODULE_VERIFIER = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(PROJECT_DIR)",
@@ -4391,6 +4415,7 @@
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_MODULE_VERIFIER = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(PROJECT_DIR)",

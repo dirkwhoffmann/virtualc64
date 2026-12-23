@@ -39,11 +39,11 @@
         <customObject id="-3" userLabel="Application" customClass="NSObject"/>
         <window title="Window" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" restorable="NO" releasedWhenClosed="NO" animationBehavior="default" tabbingMode="preferred" titlebarAppearsTransparent="YES" toolbarStyle="expanded" id="5" userLabel="Window">
             <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="YES"/>
-            <rect key="contentRect" x="0.0" y="0.0" width="800" height="640"/>
+            <rect key="contentRect" x="0.0" y="0.0" width="800" height="626"/>
             <rect key="screenRect" x="0.0" y="0.0" width="1496" height="939"/>
-            <value key="minSize" type="size" width="402" height="323"/>
+            <value key="minSize" type="size" width="400" height="314"/>
             <view key="contentView" id="6">
-                <rect key="frame" x="0.0" y="0.0" width="800" height="640"/>
+                <rect key="frame" x="0.0" y="0.0" width="800" height="626"/>
                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                 <subviews>
                     <button toolTip="Connect / Disconnect drive" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="1208">
@@ -132,7 +132,7 @@
                         </buttonCell>
                     </button>
                     <customView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="DD4-5B-w9h" customClass="MetalView" customModule="VirtualC64" customModuleProvider="target">
-                        <rect key="frame" x="0.0" y="26" width="800" height="614"/>
+                        <rect key="frame" x="0.0" y="26" width="800" height="600"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <connections>
                             <outlet property="parent" destination="-2" id="DoA-Vt-vqv"/>
@@ -256,7 +256,7 @@
                         </connections>
                     </stepper>
                     <button hidden="YES" tag="2" id="SCM-Qu-4XG" userLabel="Servers">
-                        <rect key="frame" x="773" y="5" width="20.5" height="20"/>
+                        <rect key="frame" x="773" y="5" width="19.5" height="18"/>
                         <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES"/>
                         <buttonCell key="cell" type="bevel" bezelStyle="regularSquare" image="wifi.slash" catalog="system" imagePosition="only" alignment="right" imageScaling="proportionallyUpOrDown" id="o9k-Z2-bas">
                             <behavior key="behavior" lightByContents="YES"/>

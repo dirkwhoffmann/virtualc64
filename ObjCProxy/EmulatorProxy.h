@@ -722,6 +722,16 @@ NSString *EventSlotName(EventSlot slot);
 @property (readonly) NSInteger traceCount;
 - (LogicAnalyzerSample)traceSample:(NSInteger)nr;
 
+/* Beam traps. A position is encoded as (line << 16 | cycle). The inspector
+ * works with the first trap in the list.
+ */
+@property (readonly) BOOL hasBeamtrap;
+@property (readonly) BOOL beamtrapEnabled;
+@property (readonly) NSInteger beamtrapAddr;
+- (void)setBeamtrapAt:(NSInteger)addr exception:(ExceptionWrapper *)ex;
+- (void)moveBeamtrapTo:(NSInteger)addr exception:(ExceptionWrapper *)ex;
+- (void)enableBeamtrap:(BOOL)value;
+
 // Returns the name of the register or the memory an access has reached
 + (NSString *)symbolize:(NSInteger)addr type:(MemType)type;
 

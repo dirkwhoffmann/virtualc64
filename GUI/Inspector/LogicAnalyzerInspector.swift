@@ -20,6 +20,9 @@ class LogicAnalyzerInspector: Inspector {
 
     @IBOutlet weak var laEnable: NSButton!
     @IBOutlet weak var laInfo: NSTextField!
+    @IBOutlet weak var laBeamTrap: NSButton!
+    @IBOutlet weak var laLine: NSTextField!
+    @IBOutlet weak var laCycle: NSTextField!
     @IBOutlet weak var busSymbolic: NSButton!
 
     var probes: [NSComboButton] { [busProbe0, busProbe1, busProbe2, busProbe3] }
@@ -99,6 +102,9 @@ class LogicAnalyzerInspector: Inspector {
 
         super.process(messsage: msg)
         if msg.type == .PAUSE { scrollToLatest() }
+
+        // Traps may be modified in RetroShell
+        if msg.type == .GUARD_UPDATED { fullRefresh() }
     }
 
     func initProbeSelector(_ channel: Int, _ popup: NSComboButton) {
@@ -173,7 +179,35 @@ class LogicAnalyzerInspector: Inspector {
 
         laEnable.state = emu?.get(.LA_CONNECT) != 0 ? .on : .off
         if full || count % 2 == 0 { busLogicView.cacheData(); busLogicView.update() }
+        if full { refreshBeamtrap() }
         updateInfo()
+    }
+
+    // Shows the first beam trap in the "Break at" fields
+    func refreshBeamtrap() {
+
+        guard let la = emu?.logicAnalyzer else { return }
+
+        let enabled = la.beamtrapEnabled
+        laBeamTrap.state = enabled ? .on : .off
+        laLine.isEnabled = enabled
+        laCycle.isEnabled = enabled
+
+        // Keep the default values until a trap exists, and don't disturb typing
+        if la.hasBeamtrap {
+
+            let addr = la.beamtrapAddr
+            if laLine.currentEditor() == nil { laLine.integerValue = addr >> 16 }
+            if laCycle.currentEditor() == nil { laCycle.integerValue = addr & 0xFFFF }
+        }
+    }
+
+    // The position entered in the "Break at" fields
+    private var beamtrapAddr: Int {
+
+        let line = max(0, min(laLine.integerValue, 0xFFFF))
+        let cycle = max(0, min(laCycle.integerValue, 0xFFFF))
+        return line << 16 | cycle
     }
 
     // Shows the sample below the mouse pointer in the bottom row
@@ -206,6 +240,28 @@ class LogicAnalyzerInspector: Inspector {
     @IBAction func laEnableAction(_ sender: NSButton!) {
 
         emu?.setAsync(.LA_CONNECT, enable: sender.state == .on)
+    }
+
+    @IBAction func beamtrapAction(_ sender: NSButton!) {
+
+        guard let la = emu?.logicAnalyzer else { return }
+
+        if sender.state == .on && !la.hasBeamtrap {
+            do { try la.setBeamtrap(at: beamtrapAddr) } catch { NSSound.beep() }
+        } else {
+            la.enableBeamtrap(sender.state == .on)
+        }
+        refreshBeamtrap()
+    }
+
+    @IBAction func beamtrapPosAction(_ sender: NSTextField!) {
+
+        guard let la = emu?.logicAnalyzer else { return }
+
+        // An invalid position is rejected, and the field shows the old one again
+        do { try la.moveBeamtrap(to: beamtrapAddr) } catch { NSSound.beep() }
+        sender.abortEditing()
+        refreshBeamtrap()
     }
 
     @IBAction func symAction(_ sender: NSButton!) {

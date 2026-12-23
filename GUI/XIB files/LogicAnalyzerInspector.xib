@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="25408" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" customObjectInstantitationMethod="direct">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="25509" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" customObjectInstantitationMethod="direct">
     <dependencies>
         <deployment identifier="macosx"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="25408"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="25509"/>
         <capability name="Combo buttons" minToolsVersion="14.0" minSystemVersion="13.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
@@ -17,8 +17,11 @@
                 <outlet property="busScrollView" destination="qI0-Om-v5R" id="jLd-uV-zas"/>
                 <outlet property="busSymbolic" destination="GYQ-el-jL8" id="rmj-Tp-wWK"/>
                 <outlet property="busZoomSlider" destination="XFb-Le-t3W" id="iYV-H8-A8b"/>
+                <outlet property="laBeamTrap" destination="BrK-at-chk" id="BrK-at-chk-out"/>
+                <outlet property="laCycle" destination="BrK-at-cyc" id="BrK-at-cyc-out"/>
                 <outlet property="laEnable" destination="InV-sN-ELd" id="a4p-L2-jLp"/>
                 <outlet property="laInfo" destination="Lai-nf-o01" id="Lai-nf-o03"/>
+                <outlet property="laLine" destination="BrK-at-lin" id="BrK-at-lin-out"/>
                 <outlet property="window" destination="QvC-M9-y7g" id="efX-uh-2mu"/>
             </connections>
         </customObject>
@@ -157,7 +160,7 @@
                                     </textFieldCell>
                                 </textField>
                                 <button toolTip="Zoom out" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="7hK-mj-7aV">
-                                    <rect key="frame" x="270" y="12" width="11.5" height="20"/>
+                                    <rect key="frame" x="270" y="12.5" width="12" height="20"/>
                                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                     <buttonCell key="cell" type="bevel" bezelStyle="regularSquare" image="minus" catalog="system" imagePosition="only" alignment="center" controlSize="small" imageScaling="proportionallyDown" inset="2" id="uCe-gf-5OL">
                                         <behavior key="behavior" lightByContents="YES"/>
@@ -178,7 +181,7 @@
                                     </connections>
                                 </slider>
                                 <button toolTip="Zoom in" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="VSH-cU-6su">
-                                    <rect key="frame" x="459" y="12.5" width="11.5" height="20"/>
+                                    <rect key="frame" x="459" y="12.5" width="12" height="20"/>
                                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                     <buttonCell key="cell" type="bevel" bezelStyle="regularSquare" image="plus" catalog="system" imagePosition="only" alignment="center" controlSize="small" imageScaling="proportionallyDown" inset="2" id="Dqe-Yw-cvY">
                                         <behavior key="behavior" lightByContents="YES"/>
@@ -208,6 +211,50 @@
                                         <action selector="symAction:" target="-2" id="43w-he-UZT"/>
                                     </connections>
                                 </button>
+                                <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BrK-at-chk">
+                                    <rect key="frame" x="16" y="14" width="70" height="16"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Break at" bezelStyle="regularSquare" imagePosition="left" controlSize="small" inset="2" id="BrK-at-chk-3">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="smallSystem"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="beamtrapAction:" target="-2" id="BrK-at-chk-7"/>
+                                    </connections>
+                                </button>
+                                <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BrK-at-lin">
+                                    <rect key="frame" x="85" y="13" width="29" height="19"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                    <textFieldCell key="cell" controlSize="small" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="100" drawsBackground="YES" id="BrK-at-lin-3">
+                                        <font key="font" metaFont="smallSystem"/>
+                                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                    </textFieldCell>
+                                    <connections>
+                                        <action selector="beamtrapPosAction:" target="-2" id="BrK-at-lin-8"/>
+                                    </connections>
+                                </textField>
+                                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BrK-at-col">
+                                    <rect key="frame" x="114" y="15" width="7" height="14"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                    <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" title=":" id="BrK-at-col-3">
+                                        <font key="font" metaFont="smallSystem"/>
+                                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                    </textFieldCell>
+                                </textField>
+                                <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BrK-at-cyc">
+                                    <rect key="frame" x="121" y="13" width="24" height="19"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                    <textFieldCell key="cell" controlSize="small" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="1" drawsBackground="YES" id="BrK-at-cyc-3">
+                                        <font key="font" metaFont="smallSystem"/>
+                                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                    </textFieldCell>
+                                    <connections>
+                                        <action selector="beamtrapPosAction:" target="-2" id="BrK-at-cyc-8"/>
+                                    </connections>
+                                </textField>
                             </subviews>
                         </view>
                     </box>

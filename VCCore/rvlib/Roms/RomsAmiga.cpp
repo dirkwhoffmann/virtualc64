@@ -351,6 +351,14 @@ RomManager::registerAmigaRoms()
         .vendor     = RomVendor::COMMODORE,
         .type       = RomType::AMIGA_EXTROM
     },{
+        .crc        = CRC32_CD32_EXT_ROM_40_060,
+        .title      = "CD32 Extended ROM",
+        .revision   = "Rev 40.060",
+        .released   = { 1993, 0 },
+        .platform   = RomPlatform::Amiga,
+        .vendor     = RomVendor::COMMODORE,
+        .type       = RomType::AMIGA_EXTROM
+    },{
         .crc        = CRC32_HYP314_46_143_A500,
         .title      = "Kickstart 3.1.4 (Hyperion)",
         .revision   = "Rev 46.143",
@@ -779,7 +787,8 @@ RomManager::shippedAmigaRoms(std::string_view model)
                       CRC32_KICK202_36_207_A3000 } },
         { "A4000",  { CRC32_KICK31_40_068_A4000,
                       CRC32_KICK31_40_070_A4000,
-                      CRC32_KICK30_39_106_A4000 } }
+                      CRC32_KICK30_39_106_A4000 } },
+        { "CD32",   { CRC32_KICK31_40_060_CD32 } }
     };
 
     auto it = table.find(model);

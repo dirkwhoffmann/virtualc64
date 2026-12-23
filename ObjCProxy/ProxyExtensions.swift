@@ -420,3 +420,21 @@ struct RVMSnapshot {
 
     var previewImage: NSImage? { previewUrl.flatMap { NSImage(contentsOf: $0) } }
 }
+
+@MainActor
+extension LogicAnalyzerProxy {
+
+    func setBeamtrap(at addr: Int) throws {
+
+        let exc = ExceptionWrapper()
+        setBeamtrapAt(addr, exception: exc)
+        if let _ = exc.fault { throw AppError(exc) }
+    }
+
+    func moveBeamtrap(to addr: Int) throws {
+
+        let exc = ExceptionWrapper()
+        moveBeamtrap(to: addr, exception: exc)
+        if let _ = exc.fault { throw AppError(exc) }
+    }
+}

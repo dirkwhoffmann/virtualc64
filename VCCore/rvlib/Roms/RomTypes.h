@@ -82,6 +82,7 @@ constexpr u32 CRC32_KICK35_40_071_A4000      = 0xE75A53F4;
 constexpr u32 CRC32_CDTV_EXT_ROM_1_0         = 0x42BAA124;
 constexpr u32 CRC32_CDTV_EXT_ROM_2_3         = 0x30B54232;
 constexpr u32 CRC32_CDTV_EXT_ROM_2_7         = 0xCEAE68D2;
+constexpr u32 CRC32_CD32_EXT_ROM_40_060      = 0x87746BE2;
 
 constexpr u32 CRC32_HYP314_46_143_A500       = 0x568F8786;
 constexpr u32 CRC32_HYP314_46_143_A1200      = 0xF17FA97F;

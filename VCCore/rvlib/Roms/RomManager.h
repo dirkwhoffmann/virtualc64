@@ -149,7 +149,7 @@ public:
 
     /* Returns the CRC32 checksums of the Roms an Amiga model shipped with, in
      * order of preference. Models are named as vAmiga's model presets are
-     * (A500, A1000, A2000, A500P, A600, A1200, A3000, A4000). Returns an empty
+     * (A500, A1000, A2000, A500P, A600, A1200, A3000, A4000, CD32). Returns an empty
      * list for any other name.
      */
     static std::vector<u32> shippedAmigaRoms(std::string_view model);
