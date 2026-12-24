@@ -715,11 +715,7 @@ extension MyController: NSMenuItemValidation {
                 
                 if result == .OK, let url = self.myOpenPanel.url {
                     
-                    do {
-                        try self.mm.insertDisk(url: url, drive: id, options: [.force, .remember])
-                    } catch {
-                        self.showAlert(.cantInsert, error: error, async: true)
-                    }
+                    DispatchQueue.main.async { self.mm.open(disk: url, drive: id, options: [.force, .remember]) }
                 }
             })
         }
@@ -742,12 +738,7 @@ extension MyController: NSMenuItemValidation {
             // Ask user to continue if the current disk contains modified data
             if !proceedWithUnsavedFloppyDisk(drive: emu.drive(drive)) { return }
 
-            do {
-                try self.mm.insertDisk(url: url, drive: drive, options: [.remember])
-                // try self.mm.mount(url: url, allowedTypes: types, drive: drive)
-            } catch {
-                self.showAlert(.cantInsert, error: error)
-            }
+            mm.open(disk: url, drive: drive)
         }
     }
     
@@ -882,7 +873,7 @@ extension MyController: NSMenuItemValidation {
         myOpenPanel.open(for: window, { result in
             
             if result == .OK, let url = self.myOpenPanel.url {
-                self.insertTapeAction(from: url)
+                DispatchQueue.main.async { self.insertTapeAction(from: url) }
             }
         })
     }
@@ -898,11 +889,7 @@ extension MyController: NSMenuItemValidation {
     
     func insertTapeAction(from url: URL) {
         
-        do {
-            try mm.insertTape(url: url)
-        } catch {
-            self.showAlert(.cantInsertTape, error: error)
-        }
+        mm.open(tape: url)
     }
     
     @IBAction func ejectTapeAction(_ sender: Any!) {
@@ -968,11 +955,7 @@ extension MyController: NSMenuItemValidation {
             
             if result == .OK, let url = self.myOpenPanel.url {
                 
-                do {
-                    try self.mm.attachCartridge(url: url, options: [.remember, .reset])
-                } catch {
-                    self.showAlert(.cantAttach, error: error, async: true)
-                }
+                DispatchQueue.main.async { self.mm.open(cartridge: url) }
             }
         })        
     }
@@ -983,11 +966,7 @@ extension MyController: NSMenuItemValidation {
         
         if let url = MediaManager.getRecentlyAtachedCartridgeURL(slot) {
             
-            do {
-                try self.mm.attachCartridge(url: url)
-            } catch {
-                self.showAlert(.cantAttach, error: error, async: true)
-            }
+            mm.open(cartridge: url)
         }
     }
     

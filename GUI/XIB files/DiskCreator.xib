@@ -11,8 +11,11 @@
                 <outlet property="capacity" destination="GAB-9b-86z" id="5J5-z7-RZ2"/>
                 <outlet property="fileSystem" destination="eu1-ro-jv7" id="oo5-gR-5zN"/>
                 <outlet property="icon" destination="Nr5-oN-QaB" id="Jma-b4-zmg"/>
+                <outlet property="importButton" destination="iMp-bT-n01" id="iMp-oB-t01"/>
+                <outlet property="importLabel" destination="iMp-lB-l01" id="iMp-oL-b01"/>
                 <outlet property="nameField" destination="XEC-xJ-BBo" id="7bv-vd-aSW"/>
                 <outlet property="nameLabel" destination="Q7G-OQ-nWN" id="rZ9-e4-wHn"/>
+                <outlet property="urlField" destination="iMp-uR-l01" id="iMp-oU-r01"/>
                 <outlet property="window" destination="QvC-M9-y7g" id="goj-Wy-xdz"/>
             </connections>
         </customObject>
@@ -21,10 +24,10 @@
         <window title="New Disk" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" releasedWhenClosed="NO" animationBehavior="default" id="QvC-M9-y7g">
             <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="YES"/>
             <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
-            <rect key="contentRect" x="196" y="240" width="477" height="196"/>
+            <rect key="contentRect" x="196" y="240" width="477" height="244"/>
             <rect key="screenRect" x="0.0" y="0.0" width="1728" height="1084"/>
             <view key="contentView" wantsLayer="YES" id="EiT-Mj-1SZ">
-                <rect key="frame" x="0.0" y="0.0" width="477" height="196"/>
+                <rect key="frame" x="0.0" y="0.0" width="477" height="244"/>
                 <autoresizingMask key="autoresizingMask"/>
                 <subviews>
                     <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="pHt-Pz-ybX">
@@ -42,22 +45,25 @@ Gw
                         </connections>
                     </button>
                     <box fixedFrame="YES" title="Box" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="wpW-sJ-ap0">
-                        <rect key="frame" x="17" y="62" width="116" height="116"/>
+                        <rect key="frame" x="17" y="110" width="116" height="116"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <view key="contentView" id="Ly7-KI-PQF">
                             <rect key="frame" x="0.0" y="0.0" width="116" height="116"/>
                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                             <subviews>
-                                <imageView focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Nr5-oN-QaB">
+                                <imageView focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Nr5-oN-QaB" customClass="DiskDropView" customModule="VirtualC64" customModuleProvider="target">
                                     <rect key="frame" x="19" y="25" width="72" height="72"/>
                                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                     <imageCell key="cell" refusesFirstResponder="YES" focusRingType="none" alignment="left" imageScaling="proportionallyUpOrDown" image="disk2" id="7hC-H7-6fS"/>
+                                    <connections>
+                                        <outlet property="parent" destination="-2" id="dRp-pA-rEn"/>
+                                    </connections>
                                 </imageView>
                             </subviews>
                         </view>
                     </box>
                     <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Dym-fC-TRD">
-                        <rect key="frame" x="146" y="97" width="76" height="16"/>
+                        <rect key="frame" x="146" y="145" width="76" height="16"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <textFieldCell key="cell" lineBreakMode="clipping" alignment="right" title="File system:" id="pBe-4R-e0h">
                             <font key="font" metaFont="system"/>
@@ -66,7 +72,7 @@ Gw
                         </textFieldCell>
                     </textField>
                     <popUpButton verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="eu1-ro-jv7">
-                        <rect key="frame" x="225" y="91" width="167" height="25"/>
+                        <rect key="frame" x="225" y="139" width="167" height="25"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <popUpButtonCell key="cell" type="push" title="None" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="uGG-ak-wh5" id="PqQ-vx-7m2">
                             <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
@@ -83,7 +89,7 @@ Gw
                         </connections>
                     </popUpButton>
                     <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="84h-JR-ysb">
-                        <rect key="frame" x="160" y="127" width="62" height="16"/>
+                        <rect key="frame" x="160" y="175" width="62" height="16"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <textFieldCell key="cell" lineBreakMode="clipping" alignment="right" title="Capacity:" id="ByO-fK-FB7">
                             <font key="font" metaFont="system"/>
@@ -92,7 +98,7 @@ Gw
                         </textFieldCell>
                     </textField>
                     <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Q7G-OQ-nWN">
-                        <rect key="frame" x="178" y="69" width="44" height="16"/>
+                        <rect key="frame" x="178" y="117" width="44" height="16"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <textFieldCell key="cell" lineBreakMode="clipping" alignment="right" title="Name:" id="NAo-C3-ieC">
                             <font key="font" metaFont="system"/>
@@ -101,7 +107,7 @@ Gw
                         </textFieldCell>
                     </textField>
                     <popUpButton verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="GAB-9b-86z">
-                        <rect key="frame" x="225" y="121" width="167" height="25"/>
+                        <rect key="frame" x="225" y="169" width="167" height="25"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <popUpButtonCell key="cell" type="push" title="Lorem ipsum" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" tag="8" imageScaling="proportionallyDown" inset="2" selectedItem="m7X-6U-Yvr" id="pR6-RI-vRO">
                             <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
@@ -117,7 +123,7 @@ Gw
                         </connections>
                     </popUpButton>
                     <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="XEC-xJ-BBo">
-                        <rect key="frame" x="228" y="66" width="160" height="21"/>
+                        <rect key="frame" x="228" y="114" width="160" height="21"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="Empty" drawsBackground="YES" id="IKt-7h-nAn">
                             <font key="font" metaFont="system"/>
@@ -126,7 +132,7 @@ Gw
                         </textFieldCell>
                     </textField>
                     <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="lb8-Lq-aiX">
-                        <rect key="frame" x="146" y="157" width="311" height="19"/>
+                        <rect key="frame" x="146" y="205" width="311" height="19"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <textFieldCell key="cell" sendsActionOnEndEditing="YES" title="Commodore Floppy Disk" id="FDI-RW-b7p">
                             <font key="font" metaFont="system"/>
@@ -135,9 +141,38 @@ Gw
                         </textFieldCell>
                     </textField>
                     <box verticalHuggingPriority="750" fixedFrame="YES" boxType="separator" translatesAutoresizingMaskIntoConstraints="NO" id="SDl-Oc-FiS">
-                        <rect key="frame" x="148" y="154" width="309" height="5"/>
+                        <rect key="frame" x="148" y="202" width="309" height="5"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
                     </box>
+                    <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="iMp-lB-l01">
+                        <rect key="frame" x="160" y="85" width="62" height="16"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                        <textFieldCell key="cell" lineBreakMode="clipping" alignment="right" title="Import:" id="iMp-lC-l01">
+                            <font key="font" metaFont="system"/>
+                            <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                            <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                        </textFieldCell>
+                    </textField>
+                    <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="iMp-bT-n01">
+                        <rect key="frame" x="225" y="76" width="167" height="32"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                        <buttonCell key="cell" type="push" title="Add folder..." bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="iMp-bC-l01">
+                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                            <font key="font" metaFont="system"/>
+                        </buttonCell>
+                        <connections>
+                            <action selector="importAction:" target="-2" id="iMp-aC-t01"/>
+                        </connections>
+                    </button>
+                    <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="iMp-uR-l01">
+                        <rect key="frame" x="226" y="60" width="233" height="14"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                        <textFieldCell key="cell" controlSize="small" lineBreakMode="truncatingMiddle" title="Path to import folder" id="iMp-uC-l01">
+                            <font key="font" metaFont="smallSystem"/>
+                            <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
+                            <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                        </textFieldCell>
+                    </textField>
                     <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="RQe-ax-gGr">
                         <rect key="frame" x="372" y="13" width="92" height="32"/>
                         <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES"/>

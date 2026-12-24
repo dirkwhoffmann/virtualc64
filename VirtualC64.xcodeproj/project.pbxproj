@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C4DD91C4220BCCFF67FE886C /* MediaArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B5563134D7698C1E4F6BA4C /* MediaArchive.swift */; };
 		B9C0DE22AF88F35CE4E0CF27 /* Speedometer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 443901762D894F0BF6C6D49C /* Speedometer.swift */; };
 		D7984A2A6535E916BF96B421 /* Logging.swift in Sources */ = {isa = PBXBuildFile; fileRef = 289931DB247F147AF9304B28 /* Logging.swift */; };
 		65C80B8D3E2B6C5062ADEFBE /* FilePanels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34859F589E204C56DC8E7E70 /* FilePanels.swift */; };
@@ -781,6 +782,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		5B5563134D7698C1E4F6BA4C /* MediaArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaArchive.swift; sourceTree = "<group>"; };
 		443901762D894F0BF6C6D49C /* Speedometer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Speedometer.swift; sourceTree = "<group>"; };
 		289931DB247F147AF9304B28 /* Logging.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Logging.swift; sourceTree = "<group>"; };
 		34859F589E204C56DC8E7E70 /* FilePanels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilePanels.swift; sourceTree = "<group>"; };
@@ -2438,6 +2440,7 @@
 				2C5C15BF8AFF34BEFCFD6964 /* Alerts.swift */,
 				34859F589E204C56DC8E7E70 /* FilePanels.swift */,
 				289931DB247F147AF9304B28 /* Logging.swift */,
+				5B5563134D7698C1E4F6BA4C /* MediaArchive.swift */,
 				443901762D894F0BF6C6D49C /* Speedometer.swift */,
 			);
 			path = Support;
@@ -4258,6 +4261,7 @@
 				50EAFFEA24B2600D00024CD2 /* MyToolbar.swift in Sources */,
 				50A194842BDA5CD40046849E /* TODBase.cpp in Sources */,
 				5018BFB124B48DC400551848 /* Renderer.swift in Sources */,
+				C4DD91C4220BCCFF67FE886C /* MediaArchive.swift in Sources */,
 				B9C0DE22AF88F35CE4E0CF27 /* Speedometer.swift in Sources */,
 				D7984A2A6535E916BF96B421 /* Logging.swift in Sources */,
 				65C80B8D3E2B6C5062ADEFBE /* FilePanels.swift in Sources */,

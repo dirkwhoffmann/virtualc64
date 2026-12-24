@@ -97,6 +97,9 @@ public:
 
     isize bsize() const override { return 256; }
 
+    // The error codes at the end of the file (one byte per block) don't count as blocks
+    isize capacity() const override { return size() / (hasEcc() ? bsize() + 1 : bsize()); }
+
 
     //
     // Methods from DiskImage

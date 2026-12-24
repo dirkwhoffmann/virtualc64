@@ -249,6 +249,7 @@ class MyAppDelegate: NSObject, NSApplicationDelegate {
         
         loginfo(.lifetime)
         gamepads.shutDown()
+        MediaFile.cleanUp()
         ProcessInfo.processInfo.endActivity(token)
     }
 }

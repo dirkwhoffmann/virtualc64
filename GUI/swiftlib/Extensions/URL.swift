@@ -134,12 +134,8 @@ extension URL {
         return self
     }
 
+    // Unpacks gz files. ZIP archives are handled by class MediaArchive.
     var unpacked: URL {
-        
-        if self.pathExtension == "zip" {
-            
-            do { return try unpackZip() } catch { }
-        }
         
         if self.pathExtension == "gz" {
             
@@ -147,14 +143,6 @@ extension URL {
         }
         
         return self
-    }
-    
-    func unpackZip() throws -> URL {
-        
-        let urls = try unpack(suffix: "zip")
-        if let first = urls.first { return first }
-        
-        throw UnpackError.noSupportedFiles
     }
     
     func unpackGz() throws -> URL {
@@ -178,10 +166,6 @@ extension URL {
         var args: [String]
         
         switch suffix {
-            
-        case "zip":
-            exec = "/usr/bin/unzip"
-            args = [ "-o", url.path, "-d", tmp.path ]
             
         case "gz":
             exec = "/usr/bin/gunzip"

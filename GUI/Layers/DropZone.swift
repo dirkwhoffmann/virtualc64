@@ -12,6 +12,9 @@ import Foundation
 class DropZone: Layer {
     
     var url: URL?
+
+    // Set if an archive or a folder without usable files is dragged
+    var archiveError: Error?
     
     var window: NSWindow { return controller.window! }
     var contentView: NSView { return window.contentView! }
@@ -78,14 +81,31 @@ class DropZone: Layer {
         inUse[3] = emu.expansionport.cartridgeAttached()
         inUse[4] = emu.datasette.info.hasTape
         
+        enabled = [false, false, false, false, false]
+        archiveError = nil
+
         if ["VC64", "RVM"].contains(url.pathExtension.uppercased()) {
             
-            enabled = [false, false, false, false, false]
-            
-        } else if url.hasDirectoryPath {
-            
-            enabled = [config8.connected, config9.connected, false, false, false]
-            
+            // Drop zones are not needed
+
+        } else if MediaArchive.isArchive(url) {
+
+            do {
+
+                // Offer all zones the archive or folder contains files for
+                let archive = try MediaArchive(url)
+                func has(_ suffixes: [String]) -> Bool { !archive.entries(suffixes).isEmpty }
+
+                let disks = has(URL.diskSuffixes)
+                enabled = [disks && config8.connected, disks && config9.connected,
+                           has(URL.programSuffixes), has(URL.cartridgeSuffixes), has(URL.tapeSuffixes)]
+
+                if !disks && !enabled.contains(true) {
+                    throw MediaError("No disks, programs, tapes, or cartridges found.")
+                }
+
+            } catch { archiveError = error }
+
         } else  if about.format != .UNKNOWN {
             
             enabled = [config8.connected, config9.connected, false, false, false]
@@ -204,16 +224,20 @@ class DropZone: Layer {
                     // Ask user to continue if the current disk contains modified data
                     if let emu = emu, !mm.proceedWithUnsavedFloppyDisk(drive: emu.drive(nr)) { return }
 
-                    try mm.insertDisk(url: url, drive: nr, options: [.remember])
+                    mm.open(disk: url, drive: nr, options: [.remember])
 
-                case 2: try mm.flashFile(url: url, options: [.reset])
-                case 3: try mm.attachCartridge(url: url, options: [.remember, .reset])
-                case 4: try mm.insertTape(url: url, options: [.remember, .reset])
+                case 2: mm.open(program: url, options: [.reset])
+                case 3: mm.open(cartridge: url, options: [.remember, .reset])
+                case 4: mm.open(tape: url, options: [.remember, .reset])
                     
                 default:
                     fatalError()
                 }
                 
+            } else if let error = archiveError {
+
+                throw error
+
             } else if url.pathExtension.lowercased() == "rvm" {
 
                 NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { _, _, error in

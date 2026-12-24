@@ -7,7 +7,7 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-import Darwin
+import UniformTypeIdentifiers
 
 @MainActor
 class DiskCreator: DialogController {
@@ -17,6 +17,9 @@ class DiskCreator: DialogController {
     @IBOutlet weak var fileSystem: NSPopUpButton!
     @IBOutlet weak var nameLabel: NSTextField!
     @IBOutlet weak var nameField: NSTextField!
+    @IBOutlet weak var importLabel: NSTextField!
+    @IBOutlet weak var importButton: NSButton!
+    @IBOutlet weak var urlField: NSTextField!
 
     var dos: FSFormat { return fileSystem.selectedTag() == 1 ? .CBM : .NODOS }
     var name: String { return nameField.stringValue }
@@ -24,6 +27,10 @@ class DiskCreator: DialogController {
     var nr = DRIVE8
     var diskType: String!
     var drive: DriveProxy? { emu?.drive(nr) }
+
+    // The folder whose files are copied onto the new disk
+    var importURL: URL?
+    let myOpenPanel = MyOpenPanel()
 
     //
     // Starting up
@@ -72,11 +79,21 @@ class DiskCreator: DialogController {
 
         let nodos = fileSystem.selectedTag() == 0
 
+        // Remove the import URL when no file system is selected
+        if nodos { importURL = nil }
+
+        // Update icon
+        icon.image = NSImage(named: importURL != nil ? "NSFolder" : "disk2")
+        urlField.stringValue = importURL?.path ?? ""
+
         // Hide some controls
         let controls: [NSControl: Bool] = [
 
-            nameField: nodos,
-            nameLabel: nodos
+            // The core chooses the name if a folder is imported
+            nameField: nodos || importURL != nil,
+            nameLabel: nodos || importURL != nil,
+            importLabel: nodos,
+            importButton: nodos
         ]
 
         for (control, hidden) in controls {
@@ -100,8 +117,92 @@ class DiskCreator: DialogController {
 
     @IBAction func insertAction(_ sender: Any!) {
 
-        try? drive?.insert(format: dos, name: name)
-        parent.mm.clearRecentlyExportedDiskURLs(drive: nr)
-        hide()
+        do {
+
+            if let url = importURL {
+                try drive?.insert(url: url, protected: false)
+            } else {
+                try drive?.insert(format: dos, name: name)
+            }
+            parent.mm.clearRecentlyExportedDiskURLs(drive: nr)
+            hide()
+
+        } catch {
+
+            parent.showAlert(.cantInsert, error: error, window: window)
+        }
+    }
+
+    @IBAction func importAction(_ sender: NSButton!) {
+
+        myOpenPanel.configure(types: [ .directory ], prompt: "Import")
+        myOpenPanel.panel.canChooseDirectories = true
+        myOpenPanel.panel.canChooseFiles = false
+        myOpenPanel.open(for: window, { result in
+
+            if result == .OK, let url = self.myOpenPanel.url {
+
+                self.importURL = url
+                self.update()
+            }
+        })
+    }
+}
+
+//
+// Drop view
+//
+
+// Accepts a folder that is dropped onto the disk icon
+@MainActor
+class DiskDropView: NSImageView {
+
+    // Weak, because the dialog owns this view
+    @IBOutlet weak var parent: DiskCreator!
+
+    override init(frame frameRect: NSRect) { super.init(frame: frameRect); commonInit() }
+    required init?(coder: NSCoder) { super.init(coder: coder); commonInit() }
+
+    func commonInit() {
+
+        registerForDraggedTypes([NSPasteboard.PasteboardType.fileURL])
+    }
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+
+        if let url = sender.url, url.hasDirectoryPath {
+
+            image = NSImage(named: "NSFolder")
+            return .copy
+        }
+
+        return NSDragOperation()
+    }
+
+    override func draggingExited(_ sender: NSDraggingInfo?) {
+
+        parent.update()
+    }
+
+    override func prepareForDragOperation(_ sender: NSDraggingInfo) -> Bool {
+
+        return true
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+
+        if let url = sender.url, url.hasDirectoryPath {
+
+            parent.importURL = url
+            if parent.fileSystem.selectedTag() == 0 { parent.fileSystem.selectItem(withTag: 1) }
+            return true
+        }
+
+        return false
+    }
+
+    override func concludeDragOperation(_ sender: NSDraggingInfo?) {
+
+        parent.update()
     }
 }

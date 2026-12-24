@@ -14,6 +14,12 @@ extension URL {
     // Name of the application's folder in Application Support
     static let appName = "VirtualC64"
 
-    // File types that are extracted from zip and gz archives
+    // File types that are extracted from gz archives
     static let unpackableTypes = ["VC64", "CRT", "D64", "T64", "PRG", "P00", "G64", "TAP"]
+
+    // Suffixes of the media files (the same as in SiC64)
+    static let diskSuffixes = ["d64", "g64", "t64", "prg", "p00"]
+    static let programSuffixes = ["prg", "p00", "t64"]
+    static let tapeSuffixes = ["tap"]
+    static let cartridgeSuffixes = ["crt"]
 }

@@ -223,6 +223,58 @@ class MediaManager {
     
         
     //
+    // Opening media files
+    //
+
+    /* These functions insert or attach the medium the user has dropped or
+     * selected. If it is an archive or a folder, the user is asked if it contains
+     * several suitable files. The recently used lists remember the archive.
+     */
+    func open(disk url: URL, drive n: Int, options: [Option] = [.remember]) {
+
+        open(url, suffixes: URL.diskSuffixes, options: options, failure: .cantInsert,
+             note: MediaManager.noteNewRecentlyInsertedDiskURL) {
+            try self.insertDisk(url: $0, drive: n, options: $1)
+        }
+    }
+
+    func open(tape url: URL, options: [Option] = [.remember]) {
+
+        open(url, suffixes: URL.tapeSuffixes, options: options, failure: .cantInsertTape,
+             note: MediaManager.noteNewRecentlyInsertedTapeURL) {
+            try self.insertTape(url: $0, options: $1)
+        }
+    }
+
+    func open(cartridge url: URL, options: [Option] = [.remember, .reset]) {
+
+        open(url, suffixes: URL.cartridgeSuffixes, options: options, failure: .cantAttach,
+             note: MediaManager.noteNewRecentlyAtachedCartridgeURL) {
+            try self.attachCartridge(url: $0, options: $1)
+        }
+    }
+
+    func open(program url: URL, options: [Option] = []) {
+
+        open(url, suffixes: URL.programSuffixes, options: options, failure: .cantOpen(url: url), note: { _ in }) {
+            try self.flashFile(url: $0, options: $1)
+        }
+    }
+
+    private func open(_ url: URL, suffixes: [String], options: [Option], failure: Failure,
+                      note: @escaping @MainActor (URL) -> Void,
+                      action: @escaping @MainActor (URL, [Option]) throws -> Void) {
+
+        MediaArchive.open(url, suffixes: suffixes, window: mycontroller.window) { file in
+
+            // Unpacked files vanish after use
+            try action(file.url, file.isTemporary ? options.filter { $0 != .remember } : options)
+            if file.isTemporary && options.contains(.remember) { note(file.origin) }
+
+        } failure: { self.mycontroller.showAlert(failure, error: $0, async: true) }
+    }
+
+    //
     // Flash items
     //
     

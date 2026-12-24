@@ -38,7 +38,7 @@ extension MetalView {
             
             if let url = NSURL(from: pasteBoard) as URL? {
                 
-                // Unpack the file if it is compressed
+                // Unpack the file if it is a gz file. ZIP archives are unpacked when they are dropped.
                 dropUrl = url.unpacked(maxSize: 2048 * 1024)
                 
                 // Open the drop zone layer
@@ -60,6 +60,8 @@ extension MetalView {
     
     override func draggingExited(_ sender: NSDraggingInfo?) {
     
+        // Forget the file. Otherwise, the drop zone layer processes it when it has closed.
+        dropUrl = nil
         parent.renderer.dropZone.close(delay: 0.25)
     }
     
