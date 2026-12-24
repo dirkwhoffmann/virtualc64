@@ -1803,8 +1803,9 @@ C64::saveVmAs(const fs::path &path)
         manifest.name = target.stem().string();
         manifest.platform = Platform::C64;
 
-        // Take the snapshots and screenshots along
+        // Take the media, snapshots and screenshots along
         if (rvm) {
+            newRVM->copyMedia(*rvm);
             newRVM->copySnapshots(*rvm);
             newRVM->copyScreenshots(*rvm);
         }

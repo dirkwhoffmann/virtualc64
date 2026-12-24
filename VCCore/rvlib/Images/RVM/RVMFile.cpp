@@ -20,7 +20,13 @@
 #include <ctime>
 #include <format>
 #include <fstream>
+#include <algorithm>
+#include <sstream>
 #include <set>
+
+#ifdef __APPLE__
+#include <copyfile.h>
+#endif
 
 namespace retro::vault {
 
@@ -159,8 +165,7 @@ namespace retro::vault {
         init(Create, clonePath);
 
         // Copy the source machine's tree into ours
-        fs::copy(src.root(), root(),
-                 fs::copy_options::recursive | fs::copy_options::overwrite_existing);
+        copyFolder(src.root(), root());
 
         // Update the manifest
         manifest.load(root() / Manifest::fileName);
@@ -366,6 +371,143 @@ namespace retro::vault {
             manifest.appendScreenshot(info);
         }
         persist();
+    }
+
+    void
+    RVMFile::copyMedia(const RVMFile &source)
+    {
+        requireWritable();
+
+        const auto from = source.root() / mediaDir;
+        if (!fs::is_directory(from)) return;
+
+        copyFolder(from, root() / mediaDir);
+    }
+
+    void
+    RVMFile::copyFile(const fs::path &from, const fs::path &to)
+    {
+#ifdef __APPLE__
+
+        // Clones the file on APFS and makes an ordinary copy everywhere else. Expects a new file.
+        fs::remove(to);
+        if (copyfile(fs::canonical(from).c_str(), to.c_str(), nullptr, COPYFILE_CLONE) == 0) return;
+#endif
+        fs::copy_file(from, to, fs::copy_options::overwrite_existing);
+    }
+
+    void
+    RVMFile::copyFolder(const fs::path &from, const fs::path &to)
+    {
+        fs::create_directories(to);
+
+        for (const auto &entry : fs::directory_iterator(from)) {
+
+            const auto target = to / entry.path().filename();
+            if (entry.is_directory()) copyFolder(entry.path(), target); else copyFile(entry.path(), target);
+        }
+    }
+
+    std::vector<std::pair<fs::path, fs::path>>
+    RVMFile::discFiles(const fs::path &image)
+    {
+        std::vector<std::pair<fs::path, fs::path>> result = {{ image, image.filename() }};
+        if (utl::lowercased(image.extension().string()) != ".cue") return result;
+
+        const auto folder = image.parent_path();
+        std::ifstream sheet(image);
+        if (!sheet) throw IOError(IOError::FILE_CANT_READ, image);
+
+        for (string line; std::getline(sheet, line);) {
+
+            // Skip the byte order mark which some programs write
+            if (line.starts_with("\xEF\xBB\xBF")) line.erase(0, 3);
+
+            // Find the lines naming a file. The name is enclosed in quotes if it contains spaces.
+            std::istringstream ss(line);
+            string cmd, name;
+            ss >> cmd >> std::ws;
+            if (utl::lowercased(cmd) != "file") continue;
+            if (ss.peek() == '"') { ss.get(); std::getline(ss, name, '"'); } else { ss >> name; }
+
+            // Look up the file in the same way the emulator does (see CdImage::locate)
+            auto file = folder / name;
+            auto target = fs::path(name).lexically_normal();
+
+            if (!fs::is_regular_file(file)) {
+
+                const auto pos = name.find_last_of("/\\");
+                const auto plain = utl::lowercased(pos == string::npos ? name : name.substr(pos + 1));
+
+                file.clear();
+                for (const auto &entry : fs::directory_iterator(folder.empty() ? "." : folder)) {
+                    if (utl::lowercased(entry.path().filename().string()) == plain) file = entry.path();
+                }
+                if (file.empty()) throw IOError(IOError::FILE_NOT_FOUND, folder / name);
+                target = file.filename();
+            }
+
+            // Files located somewhere else are moved next to the sheet, where they are found, too
+            if (target.is_absolute() || *target.begin() == "..") target = file.filename();
+
+            // A file may contain several tracks
+            const auto known = std::ranges::any_of(result, [&](const auto &it) { return it.second == target; });
+            if (!known) result.push_back({ file, target });
+        }
+        return result;
+    }
+
+    fs::path
+    RVMFile::importDisc(const fs::path &image, const fs::path &mediaFolder)
+    {
+        if (!fs::is_regular_file(image)) throw IOError(IOError::FILE_NOT_FOUND, image);
+        const auto files = discFiles(image);
+
+        // Checks for a copy of the disc. Copies keep the size and the modification date.
+        auto holdsDisc = [&](const fs::path &folder) {
+
+            return std::ranges::all_of(files, [&](const auto &it) {
+
+                const auto copy = folder / it.second;
+                if (!fs::is_regular_file(copy) || fs::file_size(copy) != fs::file_size(it.first)) return false;
+
+                // Some file systems round the date
+                const auto diff = fs::last_write_time(copy) - fs::last_write_time(it.first);
+                return diff <= std::chrono::seconds(2) && diff >= -std::chrono::seconds(2);
+            });
+        };
+
+        // Find a free folder
+        const auto name = image.stem().string();
+        auto folder = mediaFolder / name;
+        for (isize nr = 2; fs::exists(folder); nr++) {
+
+            if (holdsDisc(folder)) return folder / image.filename();
+            folder = mediaFolder / (name + std::to_string(nr));
+        }
+
+        // Copy under a temporary name, so that an incomplete disc never shows up
+        const auto tmp = mediaFolder / ("." + folder.filename().string() + ".tmp");
+        fs::remove_all(tmp);
+
+        try {
+
+            for (const auto &[from, to] : files) {
+
+                fs::create_directories((tmp / to).parent_path());
+                copyFile(from, tmp / to);
+                fs::permissions(tmp / to, fs::perms::owner_write, fs::perm_options::add);
+                fs::last_write_time(tmp / to, fs::last_write_time(from));
+            }
+            fs::rename(tmp, folder);
+
+        } catch (...) {
+
+            std::error_code ec;
+            fs::remove_all(tmp, ec);
+            throw;
+        }
+        return folder / image.filename();
     }
 
     void
