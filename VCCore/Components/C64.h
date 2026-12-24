@@ -44,6 +44,7 @@
 #include "Datasette.h"
 #include "Mouse.h"
 #include "Monitor.h"
+#include "ShaderSettings.h"
 
 // Cartridges
 #include "Cartridge.h"
@@ -174,6 +175,11 @@ public:
     
     // Gateway to the GUI
     MsgQueue msgQueue = MsgQueue();
+
+    /* Settings of the shaders in the GUI. This is not a subcomponent, because
+     * each subcomponent adds a header to the snapshot format.
+     */
+    ShaderSettings shaderSettings = ShaderSettings(msgQueue);
 
     // Misc
     RetroShell retroShell = RetroShell(*this, 0);
@@ -474,6 +480,11 @@ public:
     i64 getOption(Opt opt) const override;
     void checkOption(Opt opt, i64 value) override;
     void setOption(Opt opt, i64 value) override;
+
+    // These functions also take care of the shader settings
+    void resetConfigItems(const class Defaults &defaults, isize objid = 0) override;
+    using ConfigurableComponent::exportConfig;
+    void exportConfig(std::ostream &ss, bool diff = false, std::vector<Class> exclude = {}) const override;
     
     // Exports the current configuration to a script file
     // void exportConfig(const fs::path &path) const;

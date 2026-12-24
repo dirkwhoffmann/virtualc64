@@ -4,5 +4,6 @@ target_sources(VCCore PRIVATE
 
 Monitor.cpp
 MonitorBase.cpp
+ShaderSettings.cpp
 
 )

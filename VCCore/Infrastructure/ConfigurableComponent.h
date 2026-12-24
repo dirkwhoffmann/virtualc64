@@ -71,7 +71,7 @@ public:
 
     // Exports the current configuration as a script
     void exportConfig(const fs::path &path, bool diff = false, std::vector<Class> exclude = {}) const;
-    void exportConfig(std::ostream &ss, bool diff = false, std::vector<Class> exclude = {}) const;
+    virtual void exportConfig(std::ostream &ss, bool diff = false, std::vector<Class> exclude = {}) const;
 
     // Checks whether exportConfig() writes the options of this component
     bool exportsConfig(const std::vector<Class> &exclude) const;

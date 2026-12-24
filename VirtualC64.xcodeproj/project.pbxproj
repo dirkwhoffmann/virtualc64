@@ -370,7 +370,9 @@
 		508C1E632C0B5EE80097473C /* KeyboardBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E622C0B5EE80097473C /* KeyboardBase.cpp */; };
 		508C1E642C0B5EE80097473C /* KeyboardBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E622C0B5EE80097473C /* KeyboardBase.cpp */; };
 		508C1E662C0B5F770097473C /* MonitorBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E652C0B5F770097473C /* MonitorBase.cpp */; };
+		508C1E6A2E0A00000097473C /* ShaderSettings.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E692E0A00000097473C /* ShaderSettings.cpp */; };
 		508C1E672C0B5F770097473C /* MonitorBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E652C0B5F770097473C /* MonitorBase.cpp */; };
+		508C1E6B2E0A00000097473C /* ShaderSettings.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E692E0A00000097473C /* ShaderSettings.cpp */; };
 		508C1E692C0C507D0097473C /* CartridgeBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E682C0C507D0097473C /* CartridgeBase.cpp */; };
 		508C1E6A2C0C507D0097473C /* CartridgeBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E682C0C507D0097473C /* CartridgeBase.cpp */; };
 		508C1E6D2C0C58FF0097473C /* Paddle.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E6B2C0C58FF0097473C /* Paddle.cpp */; };
@@ -1201,6 +1203,7 @@
 		508C1E5F2C0B4A6A0097473C /* DriveMemoryBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DriveMemoryBase.cpp; sourceTree = "<group>"; };
 		508C1E622C0B5EE80097473C /* KeyboardBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = KeyboardBase.cpp; sourceTree = "<group>"; };
 		508C1E652C0B5F770097473C /* MonitorBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = MonitorBase.cpp; sourceTree = "<group>"; };
+		508C1E692E0A00000097473C /* ShaderSettings.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ShaderSettings.cpp; sourceTree = "<group>"; };
 		508C1E682C0C507D0097473C /* CartridgeBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CartridgeBase.cpp; sourceTree = "<group>"; };
 		508C1E6B2C0C58FF0097473C /* Paddle.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Paddle.cpp; sourceTree = "<group>"; };
 		508C1E6C2C0C58FF0097473C /* Paddle.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Paddle.h; sourceTree = "<group>"; };
@@ -1646,6 +1649,7 @@
 		50E56AF629D48A0E00EBCE76 /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
 		50E5BF712BA81E710004712B /* Monitor.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Monitor.cpp; sourceTree = "<group>"; };
 		50E5BF722BA81E710004712B /* Monitor.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Monitor.h; sourceTree = "<group>"; };
+		508C1E682E0A00000097473C /* ShaderSettings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ShaderSettings.h; sourceTree = "<group>"; };
 		50E5BF762BA81EB30004712B /* MonitorTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MonitorTypes.h; sourceTree = "<group>"; };
 		50E5BF772BA81ECD0004712B /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
 		50E5FFAF227964F20025C73D /* en */ = {isa = PBXFileReference; lastKnownFileType = text.rtf; name = en; path = en.lproj/Credits.rtf; sourceTree = "<group>"; };
@@ -3393,7 +3397,9 @@
 				50E5BF772BA81ECD0004712B /* CMakeLists.txt */,
 				50E5BF762BA81EB30004712B /* MonitorTypes.h */,
 				50E5BF722BA81E710004712B /* Monitor.h */,
+				508C1E682E0A00000097473C /* ShaderSettings.h */,
 				508C1E652C0B5F770097473C /* MonitorBase.cpp */,
+				508C1E692E0A00000097473C /* ShaderSettings.cpp */,
 				50E5BF712BA81E710004712B /* Monitor.cpp */,
 			);
 			path = Monitor;
@@ -3664,6 +3670,7 @@
 				50726FAF2961CA1C0031F2F5 /* Script.cpp in Sources */,
 				50A194882BDA5D4D0046849E /* VICIIInfo.cpp in Sources */,
 				508C1E672C0B5F770097473C /* MonitorBase.cpp in Sources */,
+				508C1E6B2E0A00000097473C /* ShaderSettings.cpp in Sources */,
 				50AC25BA2F4221780016265E /* vcdebug.cpp in Sources */,
 				50AC286E2F44AA050016265E /* Codecs.cpp in Sources */,
 				50AC25BF2F4257980016265E /* CoreError.cpp in Sources */,
@@ -4087,6 +4094,7 @@
 				5038CA9120B6C281000D9193 /* MemoryInspector.swift in Sources */,
 				507A499E24C8D65700DBF984 /* TraceTableView.swift in Sources */,
 				508C1E662C0B5F770097473C /* MonitorBase.cpp in Sources */,
+				508C1E6A2E0A00000097473C /* ShaderSettings.cpp in Sources */,
 				505A13332C35551D00FF8D2C /* RS232.cpp in Sources */,
 				504C438B24AF29AC00E69CAE /* Mouse1351.cpp in Sources */,
 				506D3DCE20223E5E009742CF /* MyApplication.swift in Sources */,

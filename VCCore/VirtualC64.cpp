@@ -121,6 +121,9 @@ VirtualC64::VirtualC64() {
     videoPort.emu = emu;
     videoPort.videoPort = &emu->main.videoPort;
 
+    shaderSettings.emu = emu;
+    shaderSettings.shaderSettings = &emu->main.shaderSettings;
+
     xray.emu = emu;
     xray.xray = &emu->main.vic.xray;
 
@@ -1824,6 +1827,46 @@ VideoPortAPI::findInnerAreaNormalized(double &x1, double &x2, double &y1, double
 {
     VC64_PUBLIC_SUSPEND
     videoPort->findInnerAreaNormalized(x1, x2, y1, y2);
+}
+
+
+//
+// Shader settings
+//
+
+std::map<string, string>
+ShaderSettingsAPI::get() const
+{
+    VC64_PUBLIC
+    return shaderSettings->get();
+}
+
+void
+ShaderSettingsAPI::set(const string &name, const string &value)
+{
+    VC64_PUBLIC
+    shaderSettings->set(name, value);
+}
+
+void
+ShaderSettingsAPI::set(const std::map<string, string> &values)
+{
+    VC64_PUBLIC
+    shaderSettings->set(values);
+}
+
+void
+ShaderSettingsAPI::reset(const string &name)
+{
+    VC64_PUBLIC
+    shaderSettings->reset(name);
+}
+
+void
+ShaderSettingsAPI::reset()
+{
+    VC64_PUBLIC
+    shaderSettings->reset();
 }
 
 

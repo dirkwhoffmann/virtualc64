@@ -485,6 +485,9 @@ extension MyController {
             
         case .MON_SETTING:
             renderer.process(message: msg)
+
+        case .SHADER_SETTING:
+            break // Only used by Silicium
             
         case .DRIVE_CONNECT,
                 .DRIVE_POWER where drive.value == 0:

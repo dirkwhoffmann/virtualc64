@@ -510,6 +510,14 @@ Headless::smokeTestScript[] = {
     "monitor set CONTRAST 50",
     "monitor set SATURATION 50",
 
+    "shader",
+    "shader set SHADER none",
+    "shader set TEST.VALUE 0.5",
+    "shader set TEST.VALUE {-0.5}",
+    "shader",
+    "shader reset TEST.VALUE",
+    "shader reset",
+
     "keyboard press 32",
     "keyboard release 32",
     "keyboard type text \"text\"",

@@ -68,6 +68,7 @@ enum class Msg : long
 
     // Monitor
     MON_SETTING,        ///< The monitor configuration has changed
+    SHADER_SETTING,     ///< The shader settings have changed (see ShaderSettingsAPI)
     
     // Floppy drives
     DRIVE_CONNECT,      ///< A floppy drive has been connected or disconnected
@@ -183,6 +184,7 @@ struct MsgEnum : utl::Reflectable<MsgEnum, Msg> {
             case Msg::SER_IDLE:              return "SER_IDLE";
 
             case Msg::MON_SETTING:           return "MON_SETTING";
+            case Msg::SHADER_SETTING:        return "SHADER_SETTING";
 
             case Msg::DRIVE_CONNECT:         return "DRIVE_CONNECT";
             case Msg::DRIVE_POWER:           return "DRIVE_POWER";

@@ -2001,6 +2001,51 @@ Console::initCommanderCommands(RSCommand &root)
 
 
     //
+    // Peripherals (Shader settings)
+    //
+
+    root.add({
+
+        .tokens = { "shader" },
+        .ghelp  = { "Shader settings of the GUI" },
+        .chelp  = { "Displays the current settings" },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            c64.shaderSettings.dump(os);
+        }
+    });
+
+    root.add({
+
+        .tokens = { "shader", "set" },
+        .chelp  = { "Changes a setting" },
+        .args   = {
+            { .name = { "name", "Name of the setting" } },
+            { .name = { "value", "New value" } }
+        },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            c64.shaderSettings.set(args.at("name"), args.at("value"));
+        }
+    });
+
+    root.add({
+
+        .tokens = { "shader", "reset" },
+        .chelp  = { "Reverts a setting, or all of them, to the default" },
+        .args   = { { .name = { "name", "Name of the setting" }, .flags = rs::opt } },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            if (args.contains("name")) {
+                c64.shaderSettings.reset(args.at("name"));
+            } else {
+                c64.shaderSettings.reset();
+            }
+        }
+    });
+
+
+    //
     // Peripherals (Keyboard)
     //
 

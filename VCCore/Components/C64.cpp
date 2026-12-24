@@ -461,6 +461,20 @@ C64::exportConfig(std::ostream &stream) const
 }
 */
 
+void
+C64::resetConfigItems(const Defaults &defaults, isize objid)
+{
+    ConfigurableComponent::resetConfigItems(defaults, objid);
+    shaderSettings.reset();
+}
+
+void
+C64::exportConfig(std::ostream &ss, bool diff, std::vector<Class> exclude) const
+{
+    ConfigurableComponent::exportConfig(ss, diff, exclude);
+    shaderSettings.exportConfig(ss);
+}
+
 i64
 C64::get(Opt opt, isize objid) const
 {
