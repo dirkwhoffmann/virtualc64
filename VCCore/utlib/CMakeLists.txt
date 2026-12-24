@@ -17,6 +17,14 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Debug)
 endif()
 
+# This file is the same in all copies of utlib. The coverage support and the unit
+# tests only exist in the utlib repository itself, so they are used if present.
+
+# Optional code coverage instrumentation (see cmake/Coverage.cmake)
+if(PROJECT_IS_TOP_LEVEL AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/cmake/Coverage.cmake")
+  include(cmake/Coverage.cmake)
+endif()
+
 add_library(utlib)
 
 target_include_directories(utlib PUBLIC
@@ -46,13 +54,13 @@ else()
   message(STATUS "utlib: zlib not found, gzip/gunzip will throw")
 endif()
 
-if(UTLIB_COVERAGE)
+if(COMMAND utlib_enable_coverage)
   utlib_enable_coverage(utlib)
 endif()
 
 # Only build the tests when utlib is the top-level project, so that adding this
 # repository to a consumer (e.g. via add_subdirectory) does not drag them in.
-if(PROJECT_IS_TOP_LEVEL)
+if(PROJECT_IS_TOP_LEVEL AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/unittests/CMakeLists.txt")
   enable_testing()
   add_subdirectory(unittests)
 endif()

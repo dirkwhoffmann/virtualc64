@@ -10,16 +10,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "CoreConfig.h"
-#include CORE_CONFIG
 #include "CoreComponent.h"
-#include "Emulator.h"
-#include "Defaults.h"
-#include "Option.h"
-#include "MediaError.h"
-#include <algorithm>
+#include "Thread.h"
+#include "coredebug.h"
+#include "utl/hints.h"
+#include "utl/abilities/LogMacros.h"
+#include <cassert>
 
-namespace CORE_NAMESPACE {
+namespace corelib {
+
+using utl::read64;
+using utl::write64;
 
 bool
 CoreComponent::operator== (CoreComponent &other)
@@ -58,37 +59,37 @@ CoreComponent::shellHelp() const
 bool
 CoreComponent::isInitialized() const
 {
-    return emulator.isInitialized();
+    return thread.isInitialized();
 }
 
 bool
 CoreComponent::isPoweredOff() const
 {
-    return emulator.isPoweredOff();
+    return thread.isPoweredOff();
 }
 
 bool
 CoreComponent::isPoweredOn() const
 {
-    return emulator.isPoweredOn();
+    return thread.isPoweredOn();
 }
 
 bool
 CoreComponent::isPaused() const
 {
-    return emulator.isPaused();
+    return thread.isPaused();
 }
 
 bool
 CoreComponent::isRunning() const
 {
-    return emulator.isRunning();
+    return thread.isRunning();
 }
 
 bool
 CoreComponent::isHalted() const
 {
-    return emulator.isHalted();
+    return thread.isHalted();
 }
 
 void
@@ -115,51 +116,13 @@ CoreComponent::checksum(bool recursive)
 bool
 CoreComponent::isEmulatorThread() const
 {
-    return emulator.isEmulatorThread();
+    return thread.isEmulatorThread();
 }
 
 bool
 CoreComponent::isUserThread() const
 {
-    return emulator.isUserThread();
-}
-
-void
-CoreComponent::resetConfig()
-{
-    postorderWalk([this](CoreComponent *c) {
-        c->resetConfigItems(emulator.defaults, c->objid);
-    });
-}
-
-void
-CoreComponent::resetConfigToFactory(std::vector<Class> exclude)
-{
-    // Without user settings, every lookup answers with the factory value
-    Defaults factory;
-
-    postorderWalk([&](CoreComponent *c) {
-        if (c->exportsConfig(exclude)) c->resetConfigItems(factory, c->objid);
-    });
-}
-
-Configurable *
-CoreComponent::routeOption(Opt opt, isize objid)
-{
-    if (this->objid == objid) {
-        for (auto &o : getOptions()) if (o == opt) return this;
-    }
-    for (auto &c : subComponents) {
-        if (auto result = c->routeOption(opt, objid); result) return result;
-    }
-
-    return nullptr;
-}
-
-i64
-CoreComponent::getFallback(Opt opt) const
-{
-    return emulator.defaults.get(opt);
+    return thread.isUserThread();
 }
 
 void
@@ -292,7 +255,7 @@ CoreComponent::loadState(const u8 *buf)
             logmsg(LOG_SNP, "Hash: %llx (expected %llx)\n", hash, c->checksum(false));
             if CONSTEXPR (SNP_VERIFY) { fatalError; }
             
-            throw MediaError(MediaError::SNAP_CORRUPTED);
+            thread.raise(Fault::SNAP_CORRUPTED);
         }
 
         // logmsg(LOG_SNP, "Loaded %llu bytes (expected %llu)\n", count, size);
@@ -329,7 +292,7 @@ CoreComponent::saveState(u8 *buffer)
             logmsg(LOG_SNP, "Saved %td bytes (expected %td)\n", count, c->size(false));
             if CONSTEXPR (SNP_VERIFY) { fatalError; }
             
-            throw MediaError(MediaError::SNAP_CORRUPTED);
+            thread.raise(Fault::SNAP_CORRUPTED);
         }
 
         // logmsg(LOG_SNP, "Saved %td bytes (expected %td)\n", count, c->size(false));
@@ -385,79 +348,6 @@ CoreComponent::diff(CoreComponent &other)
     if (auto check1 = checksum(false), check2 = other.checksum(false); check1 != check2) {
         logmsg(LOG_INFO, "Checksum mismatch: %llx != %llx\n", check1, check2);
     }
-}
-
-void
-CoreComponent::exportConfig(const fs::path &path, bool diff, std::vector<Class> exclude) const
-{
-    auto fs = std::ofstream(path, std::ofstream::binary);
-
-    if (!fs.is_open())
-        throw IOError(IOError::FILE_CANT_WRITE);
-
-    exportConfig(fs, diff, exclude);
-}
-
-void
-CoreComponent::exportConfig(std::ostream &ss, bool diff, std::vector<Class> exclude) const
-{
-    bool first = true;
-
-    if (exportsConfig(exclude)) {
-        
-        auto cmd = "try { " + string(shellName());
-        
-        for (auto &opt: getOptions()) {
-            
-            auto current = getOption(opt);
-            auto fallback = getFallback(opt);
-            
-            if (!diff || current != fallback) {
-                
-                if (first) {
-                    
-                    ss << "# " << description() << std::endl << std::endl;
-                    first = false;
-                }
-                
-                auto currentStr = OptionParser::asPlainString(opt, current);
-                auto fallbackStr = OptionParser::asPlainString(opt, fallback);
-                
-                string line = cmd + " set " + OptEnum::key(opt) + " " + currentStr + " }";
-                string comment = diff ? fallbackStr : OptEnum::help(opt);
-                
-                ss << std::setw(40) << std::left << line << " # " << comment << std::endl;
-            }
-        }
-        
-        if (!first) ss << std::endl;
-    }
-    
-    for (auto &sub: subComponents) {
-
-        sub->exportConfig(ss, diff, exclude);
-    }
-}
-
-bool
-CoreComponent::exportsConfig(const std::vector<Class> &exclude) const
-{
-    auto type = getDescriptions().at(0).type;
-    bool excluded = std::find(exclude.begin(), exclude.end(), type) != exclude.end();
-
-    return !excluded && string(shellName()) != "";
-}
-
-void
-CoreComponent::exportDiff(const fs::path &path, std::vector<Class> exclude) const
-{
-    exportConfig(path, true, exclude);
-}
-
-void
-CoreComponent::exportDiff(std::ostream &ss, std::vector<Class> exclude) const
-{
-    exportConfig(ss, true, exclude);
 }
 
 }

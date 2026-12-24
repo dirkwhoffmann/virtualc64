@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of corelib - The emulator core framework
+// This file is part of VirtualC64
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // This FILE is dual-licensed. You are free to choose between:
@@ -12,10 +12,9 @@
 
 #pragma once
 
-#include "CoreConfig.h"
 #include "OptionTypes.h"
 
-namespace CORE_NAMESPACE {
+namespace vc64 {
 
 typedef std::vector<Opt> Options;
 

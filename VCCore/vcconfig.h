@@ -18,9 +18,12 @@
 #include "utl/abilities/LogMacros.h"
 #include "utl/common.h"
 
+namespace corelib { }
+
 namespace vc64 {
 
 using namespace utl;
+using namespace corelib;
 
 //
 // Release settings

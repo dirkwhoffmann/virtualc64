@@ -13,10 +13,9 @@
 
 #pragma once
 
-#include "CoreConfig.h"
-#include "BasicTypes.h"
+#include "utl/abilities/Reflectable.h"
 
-namespace CORE_NAMESPACE {
+namespace corelib {
 
 //
 // Enumerations
@@ -52,6 +51,13 @@ struct ExecStateEnum : utl::Reflectable<ExecStateEnum, ExecState>
     {
         return "";
     }
+};
+
+/// Error conditions detected by the framework
+enum class Fault : long
+{
+    NOT_LAUNCHED,       ///< A state change was requested before the thread was launched
+    SNAP_CORRUPTED      ///< The integrity check of a component failed
 };
 
 }

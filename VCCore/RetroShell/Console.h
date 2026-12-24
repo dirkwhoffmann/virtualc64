@@ -402,8 +402,8 @@ protected:
     void initCommanderCommands(RSCommand &root);
     void initDebuggerCommands(RSCommand &root);
 
-    const char *registerComponent(CoreComponent &c, usize flags = 0);
-    const char *registerComponent(CoreComponent &c, RSCommand &root, usize flags = 0);
+    const char *registerComponent(ConfigurableComponent &c, usize flags = 0);
+    const char *registerComponent(ConfigurableComponent &c, RSCommand &root, usize flags = 0);
 
 
     //

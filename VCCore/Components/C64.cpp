@@ -761,7 +761,7 @@ C64::set(ProfilePreset profile)
 Configurable *
 C64::routeOption(Opt opt, isize objid)
 {
-    return CoreComponent::routeOption(opt, objid);
+    return ConfigurableComponent::routeOption(opt, objid);
 }
 
 const Configurable *
@@ -2170,7 +2170,7 @@ C64::isWorkspaceOption(Opt opt)
 {
     bool result = false;
 
-    postorderWalk([&](CoreComponent *c) {
+    configurableWalk([&](ConfigurableComponent *c) {
         for (auto &o : c->getOptions()) {
             if (o == opt && c->exportsConfig(workspaceExclusions)) result = true;
         }

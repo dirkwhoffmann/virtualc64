@@ -10,13 +10,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "CoreConfig.h"
-#include CORE_CONFIG
 #include "Thread.h"
+#include "coredebug.h"
+#include "utl/hints.h"
+#include "utl/abilities/LogMacros.h"
+#include "utl/support/Bits.h"
 #include "utl/chrono.h"
+#include <cassert>
 #include <iostream>
 
-namespace CORE_NAMESPACE {
+namespace corelib {
 
 void
 Thread::launch()
@@ -32,6 +35,16 @@ Thread::launch()
 
     assert(isLaunched());
     assert(isInitialized());
+}
+
+void
+Thread::initialize()
+{
+    // Initialize the emulator
+    _initialize();
+
+    // Mark the thread as initialized
+    initLatch.count_down();
 }
 
 void
@@ -175,11 +188,7 @@ Thread::switchState(ExecState newState)
           "switchState: %s -> %s\n",
           ExecStateEnum::key(state), ExecStateEnum::key(newState));
 
-    if (!isLaunched()) {
-
-        throw CoreError(CoreError::NOT_LAUNCHED,
-                        "The emulator thread has not been launched yet. Missing call to launch().");
-    }
+    if (!isLaunched()) raise(Fault::NOT_LAUNCHED);
 
     while (state != newState) {
 

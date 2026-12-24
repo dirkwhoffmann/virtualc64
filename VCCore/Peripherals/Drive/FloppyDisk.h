@@ -14,7 +14,8 @@
 
 #include "FloppyDiskTypes.h"
 #include "utl/hints.h"
-#include "Serializable.h"
+#include "Cloneable.h"
+#include "utl/abilities/Serializable.h"
 #include "SubComponent.h"
 #include "DiskAnalyzerTypes.h"
 #include "FileSystems/CBM/FSTypes.h"

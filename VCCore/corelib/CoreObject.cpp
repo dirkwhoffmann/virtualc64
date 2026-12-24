@@ -10,13 +10,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "CoreConfig.h"
-#include CORE_CONFIG
 #include "CoreObject.h"
 #include <iostream>
 #include <format>
 
-namespace CORE_NAMESPACE {
+namespace corelib {
 
 isize
 CoreObject::verbosity = 3;

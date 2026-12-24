@@ -12,7 +12,7 @@
 
 #pragma once
 
-#include "CoreComponent.h"
+#include "ConfigurableComponent.h"
 
 namespace vc64 {
 
@@ -61,7 +61,7 @@ public:
     References(C64& ref);
 };
 
-class SubComponent : public CoreComponent, public References {
+class SubComponent : public ConfigurableComponent, public References {
 
 public:
 

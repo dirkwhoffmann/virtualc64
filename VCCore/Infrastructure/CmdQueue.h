@@ -12,11 +12,12 @@
 
 #pragma once
 
-/* Configuration of the core framework (corelib). The framework is shared by all
- * emulators and compiled into the namespace of each emulator core.
- */
-#define CORE_NAMESPACE  vc64
-#define CORE_CONFIG     "vcconfig.h"
-#define CORE_MACHINE    C64
-#define CORE_PRODUCT    "VirtualC64"
-#define CORE_HOMEPAGE   "dirkwhoffmann.github.io/virtualc64"
+#include "CommandQueue.h"
+#include "CmdQueueTypes.h"
+
+namespace vc64 {
+
+// The framework's command queue, set up for the commands of this emulator
+class CmdQueue final : public corelib::CommandQueue<Command, CmdEnum> { };
+
+}

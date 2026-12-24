@@ -12,13 +12,12 @@
 
 #pragma once
 
-#include "CoreConfig.h"
 #include "CoreObjectTypes.h"
-#include "CoreError.h"
+#include "CorelibTypes.h"
 #include "utl/abilities/Loggable.h"
 #include "utl/abilities/Reportable.h"
 
-namespace CORE_NAMESPACE {
+namespace corelib {
 
 class CoreObject : public utl::Loggable, utl::Reportable {
     

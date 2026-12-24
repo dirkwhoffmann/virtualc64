@@ -55,8 +55,8 @@ videoPort(ref.videoPort)
 
 };
 
-SubComponent::SubComponent(C64& ref) : CoreComponent(ref.emulator), References(ref) { };
-SubComponent::SubComponent(C64& ref, isize id) : CoreComponent(ref.emulator, id), References(ref) { };
+SubComponent::SubComponent(C64& ref) : ConfigurableComponent(ref.emulator), References(ref) { };
+SubComponent::SubComponent(C64& ref, isize id) : ConfigurableComponent(ref.emulator, id), References(ref) { };
 
 bool
 SubComponent::isRunAheadInstance() const

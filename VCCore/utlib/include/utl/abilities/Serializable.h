@@ -1,31 +1,33 @@
 // -----------------------------------------------------------------------------
-// This file is part of corelib - The emulator core framework
+// This file is part of utlib - A lightweight utility library
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
-// This FILE is dual-licensed. You are free to choose between:
+// Licensed under the Mozilla Public License v2
 //
-//     - The GNU General Public License v3 (or any later version)
-//     - The Mozilla Public License v2
-//
-// SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
+// See https://mozilla.org/MPL/2.0 for license information
 // -----------------------------------------------------------------------------
 
 #pragma once
 
-#include "CoreConfig.h"
-#include "BasicTypes.h"
+#include "utl/common.h"
 #include "utl/support/Bits.h"
 #include "utl/storage.h"
 #include "utl/abilities/Hashable.h"
 #include "utl/abilities/Streamable.h"
 #include <concepts>
+#include <cstring>
+#include <type_traits>
 
-namespace CORE_NAMESPACE {
+namespace utl {
 
-/* Objects of classes derived from utl::Streamable can be passed to the
- * serializers below. They implement operator<< for all serializer types.
+/* Serializers for saving, restoring, resetting, and comparing the state of
+ * objects. Objects of classes derived from Streamable can be passed to all of
+ * them. They implement operator<< for all serializer types.
+ *
+ * Emulators use these classes to create snapshots. Changing the output of
+ * SerWriter or SerChecker makes all existing snapshots unreadable. The binary
+ * format is therefore locked in by a unit test (serializable_tests.cpp).
  */
-using utl::Streamable;
 
 
 //
@@ -117,17 +119,17 @@ inline void writeString(u8 *& buf, string value)
 // Counter (determines the state size)
 //
 
-#define COUNT(type,size) \
+#define UTL_COUNT(type,size) \
 auto& operator<<(type& v) \
 { \
 count += size; \
 return *this; \
 }
 
-#define COUNT8(type) static_assert(sizeof(type) == 1); COUNT(type,1)
-#define COUNT16(type) static_assert(sizeof(type) == 2); COUNT(type,2)
-#define COUNT64(type) static_assert(sizeof(type) <= 8); COUNT(type,8)
-#define COUNTD(type) static_assert(sizeof(type) <= 8); COUNT(type,8)
+#define UTL_COUNT8(type) static_assert(sizeof(type) == 1); UTL_COUNT(type,1)
+#define UTL_COUNT16(type) static_assert(sizeof(type) == 2); UTL_COUNT(type,2)
+#define UTL_COUNT64(type) static_assert(sizeof(type) <= 8); UTL_COUNT(type,8)
+#define UTL_COUNTD(type) static_assert(sizeof(type) <= 8); UTL_COUNT(type,8)
 
 class SerCounter
 {
@@ -137,30 +139,30 @@ public:
 
     SerCounter() { count = 0; }
 
-    COUNT8(const bool)
-    COUNT8(const char)
-    COUNT8(const signed char)
-    COUNT8(const unsigned char)
-    COUNT16(const short)
-    COUNT16(const unsigned short)
-    COUNT64(const int)
-    COUNT64(const unsigned int)
-    COUNT64(const long)
-    COUNT64(const unsigned long)
-    COUNT64(const long long)
-    COUNT64(const unsigned long long)
-    COUNTD(const float)
-    COUNTD(const double)
+    UTL_COUNT8(const bool)
+    UTL_COUNT8(const char)
+    UTL_COUNT8(const signed char)
+    UTL_COUNT8(const unsigned char)
+    UTL_COUNT16(const short)
+    UTL_COUNT16(const unsigned short)
+    UTL_COUNT64(const int)
+    UTL_COUNT64(const unsigned int)
+    UTL_COUNT64(const long)
+    UTL_COUNT64(const unsigned long)
+    UTL_COUNT64(const long long)
+    UTL_COUNT64(const unsigned long long)
+    UTL_COUNTD(const float)
+    UTL_COUNTD(const double)
        
     template <class T>
-    auto& operator<<(utl::Buffer<T> &a)
+    auto& operator<<(Buffer<T> &a)
     {
         count += 8 + a.size;
         return *this;
     }
 
     template <class T, isize N>
-    auto& operator<<(utl::Array<T, N> &a)
+    auto& operator<<(Array<T, N> &a)
     {
         for(isize i = 0; i < N; ++i) *this << a.elements[i];
         *this << a.elements << a.w;
@@ -168,7 +170,7 @@ public:
     }
 
     template <class T, isize N>
-    auto& operator<<(utl::SortedArray<T, N> &a)
+    auto& operator<<(SortedArray<T, N> &a)
     {
         for(isize i = 0; i < N; ++i) *this << a.elements[i];
         for(isize i = 0; i < N; ++i) *this << a.keys[i];
@@ -177,7 +179,7 @@ public:
     }
 
     template <class T, isize N>
-    auto& operator<<(utl::RingBuffer<T, N> &a)
+    auto& operator<<(RingBuffer<T, N> &a)
     {
         for(isize i = 0; i < N; ++i) *this << a.elements[i];
         *this << a.r << a.w;
@@ -185,7 +187,7 @@ public:
     }
 
     template <class T, isize N>
-    auto& operator<<(utl::SortedRingBuffer<T, N> &a)
+    auto& operator<<(SortedRingBuffer<T, N> &a)
     {
         for(isize i = 0; i < N; ++i) *this << a.elements[i];
         for(isize i = 0; i < N; ++i) *this << a.keys[i];
@@ -246,10 +248,10 @@ public:
 // Checksum generator
 //
 
-#define CHECK(type) \
+#define UTL_CHECK(type) \
 auto& operator<<(type& v) \
 { \
-hash = utl::Hashable::fnvIt64(hash, (u64)v); \
+hash = Hashable::fnvIt64(hash, (u64)v); \
 return *this; \
 }
 
@@ -259,32 +261,32 @@ public:
 
     u64 hash;
 
-    SerChecker() { hash = utl::Hashable::fnvInit64(); }
+    SerChecker() { hash = Hashable::fnvInit64(); }
 
-    CHECK(const bool)
-    CHECK(const char)
-    CHECK(const signed char)
-    CHECK(const unsigned char)
-    CHECK(const short)
-    CHECK(const unsigned short)
-    CHECK(const int)
-    CHECK(const unsigned int)
-    CHECK(const long)
-    CHECK(const unsigned long)
-    CHECK(const long long)
-    CHECK(const unsigned long long)
-    CHECK(const float)
-    CHECK(const double)
+    UTL_CHECK(const bool)
+    UTL_CHECK(const char)
+    UTL_CHECK(const signed char)
+    UTL_CHECK(const unsigned char)
+    UTL_CHECK(const short)
+    UTL_CHECK(const unsigned short)
+    UTL_CHECK(const int)
+    UTL_CHECK(const unsigned int)
+    UTL_CHECK(const long)
+    UTL_CHECK(const unsigned long)
+    UTL_CHECK(const long long)
+    UTL_CHECK(const unsigned long long)
+    UTL_CHECK(const float)
+    UTL_CHECK(const double)
 
     template <class T>
-    auto& operator<<(utl::Buffer<T> &a)
+    auto& operator<<(Buffer<T> &a)
     {
-        hash = utl::Hashable::fnvIt64(hash, a.fnv64());
+        hash = Hashable::fnvIt64(hash, a.fnv64());
         return *this;
     }
 
     template <class T, isize N>
-    auto& operator<<(utl::Array<T, N> &a)
+    auto& operator<<(Array<T, N> &a)
     {
         for(isize i = 0; i < N; ++i) *this << a.elements[i];
         *this << a.elements << a.w;
@@ -292,7 +294,7 @@ public:
     }
 
     template <class T, isize N>
-    auto& operator<<(utl::SortedArray<T, N> &a)
+    auto& operator<<(SortedArray<T, N> &a)
     {
         for(isize i = 0; i < N; ++i) *this << a.elements[i];
         for(isize i = 0; i < N; ++i) *this << a.keys[i];
@@ -301,7 +303,7 @@ public:
     }
 
     template <class T, isize N>
-    auto& operator<<(utl::RingBuffer<T, N> &a)
+    auto& operator<<(RingBuffer<T, N> &a)
     {
         for(isize i = 0; i < N; ++i) *this << a.elements[i];
         *this << a.r << a.w;
@@ -309,7 +311,7 @@ public:
     }
 
     template <class T, isize N>
-    auto& operator<<(utl::SortedRingBuffer<T, N> &a)
+    auto& operator<<(SortedRingBuffer<T, N> &a)
     {
         for(isize i = 0; i < N; ++i) *this << a.elements[i];
         for(isize i = 0; i < N; ++i) *this << a.keys[i];
@@ -321,7 +323,7 @@ public:
     {
         auto len = v.length();
         for (usize i = 0; i < len; i++) {
-            hash = utl::Hashable::fnvIt64(hash, v[i]);
+            hash = Hashable::fnvIt64(hash, v[i]);
         }
         return *this;
     }
@@ -355,7 +357,7 @@ public:
     template <class E, class = std::enable_if_t<std::is_enum<E>{}>>
     SerChecker& operator<<(E &v)
     {
-        hash = utl::Hashable::fnvIt64(hash, u64(v));
+        hash = Hashable::fnvIt64(hash, u64(v));
         return *this;
     }
 
@@ -372,17 +374,17 @@ public:
 // Reader (Deserializer)
 //
 
-#define DESERIALIZE(type,function) \
+#define UTL_DESERIALIZE(type,function) \
 SerReader& operator<<(type& v) \
 { \
 v = (type)function(ptr); \
 return *this; \
 }
 
-#define DESERIALIZE8(type)  static_assert(sizeof(type) == 1); DESERIALIZE(type,read8)
-#define DESERIALIZE16(type) static_assert(sizeof(type) == 2); DESERIALIZE(type,read16)
-#define DESERIALIZE64(type) static_assert(sizeof(type) <= 8); DESERIALIZE(type,read64)
-#define DESERIALIZED(type) static_assert(sizeof(type) <= 8); DESERIALIZE(type,readDouble)
+#define UTL_DESERIALIZE8(type)  static_assert(sizeof(type) == 1); UTL_DESERIALIZE(type,read8)
+#define UTL_DESERIALIZE16(type) static_assert(sizeof(type) == 2); UTL_DESERIALIZE(type,read16)
+#define UTL_DESERIALIZE64(type) static_assert(sizeof(type) <= 8); UTL_DESERIALIZE(type,read64)
+#define UTL_DESERIALIZED(type) static_assert(sizeof(type) <= 8); UTL_DESERIALIZE(type,readDouble)
 
 class SerReader
 {
@@ -392,23 +394,23 @@ public:
 
     SerReader(const u8 *p) : ptr(p) { }
 
-    DESERIALIZE8(bool)
-    DESERIALIZE8(char)
-    DESERIALIZE8(signed char)
-    DESERIALIZE8(unsigned char)
-    DESERIALIZE16(short)
-    DESERIALIZE16(unsigned short)
-    DESERIALIZE64(int)
-    DESERIALIZE64(unsigned int)
-    DESERIALIZE64(long)
-    DESERIALIZE64(unsigned long)
-    DESERIALIZE64(long long)
-    DESERIALIZE64(unsigned long long)
-    DESERIALIZED(float)
-    DESERIALIZED(double)
+    UTL_DESERIALIZE8(bool)
+    UTL_DESERIALIZE8(char)
+    UTL_DESERIALIZE8(signed char)
+    UTL_DESERIALIZE8(unsigned char)
+    UTL_DESERIALIZE16(short)
+    UTL_DESERIALIZE16(unsigned short)
+    UTL_DESERIALIZE64(int)
+    UTL_DESERIALIZE64(unsigned int)
+    UTL_DESERIALIZE64(long)
+    UTL_DESERIALIZE64(unsigned long)
+    UTL_DESERIALIZE64(long long)
+    UTL_DESERIALIZE64(unsigned long long)
+    UTL_DESERIALIZED(float)
+    UTL_DESERIALIZED(double)
 
     template <class T>
-    auto& operator<<(utl::Buffer<T> &a)
+    auto& operator<<(Buffer<T> &a)
     {
         i64 len;
         *this << len;
@@ -418,7 +420,7 @@ public:
     }
 
     template <class T, isize N>
-    auto& operator<<(utl::Array<T, N> &a)
+    auto& operator<<(Array<T, N> &a)
     {
         for(isize i = 0; i < N; ++i) *this << a.elements[i];
         *this << a.elements << a.w;
@@ -426,7 +428,7 @@ public:
     }
 
     template <class T, isize N>
-    auto& operator<<(utl::SortedArray<T, N> &a)
+    auto& operator<<(SortedArray<T, N> &a)
     {
         for(isize i = 0; i < N; ++i) *this << a.elements[i];
         for(isize i = 0; i < N; ++i) *this << a.keys[i];
@@ -435,7 +437,7 @@ public:
     }
 
     template <class T, isize N>
-    auto& operator<<(utl::RingBuffer<T, N> &a)
+    auto& operator<<(RingBuffer<T, N> &a)
     {
         for(isize i = 0; i < N; ++i) *this << a.elements[i];
         *this << a.r << a.w;
@@ -443,7 +445,7 @@ public:
     }
 
     template <class T, isize N>
-    auto& operator<<(utl::SortedRingBuffer<T, N> &a)
+    auto& operator<<(SortedRingBuffer<T, N> &a)
     {
         for(isize i = 0; i < N; ++i) *this << a.elements[i];
         for(isize i = 0; i < N; ++i) *this << a.keys[i];
@@ -519,17 +521,17 @@ public:
 // Writer (Serializer)
 //
 
-#define SERIALIZE(type,function,cast) \
+#define UTL_SERIALIZE(type,function,cast) \
 SerWriter& operator<<(type& v) \
 { \
 function(ptr, (cast)v); \
 return *this; \
 }
 
-#define SERIALIZE8(type)  static_assert(sizeof(type) == 1); SERIALIZE(type,write8,u8)
-#define SERIALIZE16(type) static_assert(sizeof(type) == 2); SERIALIZE(type,write16,u16)
-#define SERIALIZE64(type) static_assert(sizeof(type) <= 8); SERIALIZE(type,write64,u64)
-#define SERIALIZED(type) static_assert(sizeof(type) <= 8); SERIALIZE(type,writeDouble,double)
+#define UTL_SERIALIZE8(type)  static_assert(sizeof(type) == 1); UTL_SERIALIZE(type,write8,u8)
+#define UTL_SERIALIZE16(type) static_assert(sizeof(type) == 2); UTL_SERIALIZE(type,write16,u16)
+#define UTL_SERIALIZE64(type) static_assert(sizeof(type) <= 8); UTL_SERIALIZE(type,write64,u64)
+#define UTL_SERIALIZED(type) static_assert(sizeof(type) <= 8); UTL_SERIALIZE(type,writeDouble,double)
 
 class SerWriter
 {
@@ -539,23 +541,23 @@ public:
 
     SerWriter(u8 *p) : ptr(p) { }
 
-    SERIALIZE8(const bool)
-    SERIALIZE8(const char)
-    SERIALIZE8(const signed char)
-    SERIALIZE8(const unsigned char)
-    SERIALIZE16(const short)
-    SERIALIZE16(const unsigned short)
-    SERIALIZE64(const int)
-    SERIALIZE64(const unsigned int)
-    SERIALIZE64(const long)
-    SERIALIZE64(const unsigned long)
-    SERIALIZE64(const long long)
-    SERIALIZE64(const unsigned long long)
-    SERIALIZED(const float)
-    SERIALIZED(const double)
+    UTL_SERIALIZE8(const bool)
+    UTL_SERIALIZE8(const char)
+    UTL_SERIALIZE8(const signed char)
+    UTL_SERIALIZE8(const unsigned char)
+    UTL_SERIALIZE16(const short)
+    UTL_SERIALIZE16(const unsigned short)
+    UTL_SERIALIZE64(const int)
+    UTL_SERIALIZE64(const unsigned int)
+    UTL_SERIALIZE64(const long)
+    UTL_SERIALIZE64(const unsigned long)
+    UTL_SERIALIZE64(const long long)
+    UTL_SERIALIZE64(const unsigned long long)
+    UTL_SERIALIZED(const float)
+    UTL_SERIALIZED(const double)
 
     template <class T>
-    auto& operator<<(utl::Buffer<T> &a)
+    auto& operator<<(Buffer<T> &a)
     {
         *this << i64(a.size);
         a.copy(ptr);
@@ -564,7 +566,7 @@ public:
     }
 
     template <class T, isize N>
-    auto& operator<<(utl::Array<T, N> &a)
+    auto& operator<<(Array<T, N> &a)
     {
         for(isize i = 0; i < N; ++i) *this << a.elements[i];
         *this << a.elements << a.w;
@@ -572,7 +574,7 @@ public:
     }
 
     template <class T, isize N>
-    auto& operator<<(utl::SortedArray<T, N> &a)
+    auto& operator<<(SortedArray<T, N> &a)
     {
         for(isize i = 0; i < N; ++i) *this << a.elements[i];
         for(isize i = 0; i < N; ++i) *this << a.keys[i];
@@ -581,7 +583,7 @@ public:
     }
 
     template <class T, isize N>
-    auto& operator<<(utl::RingBuffer<T, N> &a)
+    auto& operator<<(RingBuffer<T, N> &a)
     {
         for(isize i = 0; i < N; ++i) *this << a.elements[i];
         *this << a.r << a.w;
@@ -589,7 +591,7 @@ public:
     }
 
     template <class T, isize N>
-    auto& operator<<(utl::SortedRingBuffer<T, N> &a)
+    auto& operator<<(SortedRingBuffer<T, N> &a)
     {
         for(isize i = 0; i < N; ++i) *this << a.elements[i];
         for(isize i = 0; i < N; ++i) *this << a.keys[i];
@@ -658,7 +660,7 @@ public:
 // Resetter
 //
 
-#define RESET(type) \
+#define UTL_RESET(type) \
 SerResetter& operator<<(type& v) \
 { \
 v = (type)0; \
@@ -676,30 +678,30 @@ public:
     bool isHard() { return hard; }
     bool isSoft() { return !isHard(); }
 
-    RESET(bool)
-    RESET(char)
-    RESET(signed char)
-    RESET(unsigned char)
-    RESET(short)
-    RESET(unsigned short)
-    RESET(int)
-    RESET(unsigned int)
-    RESET(long)
-    RESET(unsigned long)
-    RESET(long long)
-    RESET(unsigned long long)
-    RESET(float)
-    RESET(double)
+    UTL_RESET(bool)
+    UTL_RESET(char)
+    UTL_RESET(signed char)
+    UTL_RESET(unsigned char)
+    UTL_RESET(short)
+    UTL_RESET(unsigned short)
+    UTL_RESET(int)
+    UTL_RESET(unsigned int)
+    UTL_RESET(long)
+    UTL_RESET(unsigned long)
+    UTL_RESET(long long)
+    UTL_RESET(unsigned long long)
+    UTL_RESET(float)
+    UTL_RESET(double)
 
     template <class T>
-    auto& operator<<(utl::Buffer<T> &a)
+    auto& operator<<(Buffer<T> &a)
     {
         a.clear();
         return *this;
     }
 
     template <class T, isize N>
-    auto& operator<<(utl::Array<T, N> &a)
+    auto& operator<<(Array<T, N> &a)
     {
         for(isize i = 0; i < N; ++i) *this << a.elements[i];
         *this << a.elements << a.w;
@@ -707,7 +709,7 @@ public:
     }
 
     template <class T, isize N>
-    auto& operator<<(utl::SortedArray<T, N> &a)
+    auto& operator<<(SortedArray<T, N> &a)
     {
         for(isize i = 0; i < N; ++i) *this << a.elements[i];
         for(isize i = 0; i < N; ++i) *this << a.keys[i];
@@ -716,7 +718,7 @@ public:
     }
 
     template <class T, isize N>
-    auto& operator<<(utl::RingBuffer<T, N> &a)
+    auto& operator<<(RingBuffer<T, N> &a)
     {
         for(isize i = 0; i < N; ++i) *this << a.elements[i];
         *this << a.r << a.w;
@@ -724,7 +726,7 @@ public:
     }
 
     template <class T, isize N>
-    auto& operator<<(utl::SortedRingBuffer<T, N> &a)
+    auto& operator<<(SortedRingBuffer<T, N> &a)
     {
         for(isize i = 0; i < N; ++i) *this << a.elements[i];
         for(isize i = 0; i < N; ++i) *this << a.keys[i];
@@ -786,12 +788,21 @@ template <> inline bool isHardResetter(SerResetter &worker) { return worker.isHa
 
 }
 
-#define SERIALIZERS(fn) \
-void operator << (SerChecker &worker) override { fn(worker); } \
-void operator << (SerCounter &worker) override { fn(worker); } \
-void operator << (SerResetter &worker) override { fn(worker); } \
-void operator << (SerReader &worker) override { fn(worker); } \
-void operator << (SerWriter &worker) override { fn(worker); }
-
-#define CLONE(x) x = other.x;
-#define CLONE_ARRAY(x) std::copy(std::begin(other.x), std::end(other.x), std::begin(x));
+// The helper macros are only needed in this file
+#undef UTL_COUNT8
+#undef UTL_COUNT16
+#undef UTL_COUNT64
+#undef UTL_COUNTD
+#undef UTL_COUNT
+#undef UTL_CHECK
+#undef UTL_DESERIALIZE8
+#undef UTL_DESERIALIZE16
+#undef UTL_DESERIALIZE64
+#undef UTL_DESERIALIZED
+#undef UTL_DESERIALIZE
+#undef UTL_SERIALIZE8
+#undef UTL_SERIALIZE16
+#undef UTL_SERIALIZE64
+#undef UTL_SERIALIZED
+#undef UTL_SERIALIZE
+#undef UTL_RESET

@@ -12,6 +12,8 @@
 
 #include "vcconfig.h"
 #include "Emulator.h"
+#include "CoreError.h"
+#include "MediaError.h"
 #include "Option.h"
 
 namespace vc64 {
@@ -58,7 +60,7 @@ Emulator::launch(const void *listener, Callback *func)
 }
 
 void
-Emulator::initialize()
+Emulator::_initialize()
 {
     baseTime = utl::Time::now();
 
@@ -77,9 +79,24 @@ Emulator::initialize()
 
     // Switch state
     state = ExecState::OFF;
+}
 
-    // Mark the thread as initialized
-    initLatch.count_down();
+void
+Emulator::raise(Fault fault) const
+{
+    switch (fault) {
+
+        case Fault::NOT_LAUNCHED:
+
+            throw CoreError(CoreError::NOT_LAUNCHED,
+                            "The emulator thread has not been launched yet. Missing call to launch().");
+
+        case Fault::SNAP_CORRUPTED:
+
+            throw MediaError(MediaError::SNAP_CORRUPTED);
+    }
+
+    fatalError;
 }
 
 void

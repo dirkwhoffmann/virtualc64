@@ -12,24 +12,23 @@
 
 #pragma once
 
-#include "CoreConfig.h"
 #include "ThreadTypes.h"
 #include "CoreComponent.h"
-// #include "utl/chrono.h"
-// #include "utl/concurrency.h"
+#include "utl/chrono.h"
+#include "utl/concurrency.h"
 #include "utl/abilities/Wakeable.h"
 #include <thread>
 #include <atomic>
 #include <latch>
 
-namespace CORE_NAMESPACE {
+namespace corelib {
 
 /** Requests a state change from within the emulator.
  *  This exception is thrown inside the emulator core when the CPU stops
  *  execution in the middle of frame. This happens when a breakpoint or
  *  watchpoint is hit, or when the CPU halts due to the execution of a jamming
  *  instruction */
-typedef GenericException<i64> StateChangeException;
+typedef utl::GenericException<i64> StateChangeException;
 
 /** Implements the emulator's state model.
  *  This class is one of the base classes of the Emulator class and provides
@@ -102,6 +101,11 @@ protected:
     // Launches the emulator thread
     void launch();
 
+public:
+
+    // Initializes the emulator (called by the emulator thread after launch)
+    void initialize();
+
 
     //
     // Executing
@@ -119,7 +123,7 @@ public:
 private:
 
     // Initializes the emulator (implemented by the subclass)
-    virtual void initialize() = 0;
+    virtual void _initialize() = 0;
 
     // Updates the emulator state (implemented by the subclass)
     virtual void update() = 0;
@@ -214,6 +218,18 @@ private:
 
     // Returns if the emulator is ready to runs, throws an exception otherwise
     virtual void checkReady() = 0;
+
+
+    //
+    // Handling errors
+    //
+
+public:
+
+    /** Reports an error detected by the framework.
+     *  Implemented by the subclass, which throws one of its own exceptions.
+     */
+    [[noreturn]] virtual void raise(Fault fault) const = 0;
 
 
     //

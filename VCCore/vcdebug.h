@@ -52,7 +52,8 @@
  * is expanded both into the variable declaration and (in debug builds) into
  * a descriptor table used by RetroShell. To add a flag, add one line here.
  *
- * Note that rvlib maintains its own, independent set of flags (rvdebug.h).
+ * Note that corelib and rvlib maintain their own, independent sets of flags
+ * (coredebug.h and rvdebug.h).
  */
 
 namespace vc64 {
@@ -79,12 +80,8 @@ using utl::FlagInfo;
     E(LOG_DEF,          LOG_OFF,  "User defaults")                            \
                                                                               \
     /* Runloop */                                                             \
-    E(LOG_RUN,          LOG_OFF,  "Run loop, component states")               \
     E(LOG_TIM,          LOG_OFF,  "Thread synchronization")                   \
     E(LOG_WARP,         LOG_OFF,  "Warp mode")                                \
-    E(LOG_CMD,          LOG_OFF,  "Command queue")                            \
-    E(LOG_MSG,          LOG_OFF,  "Message queue")                            \
-    E(LOG_SNP,          LOG_OFF,  "Serialization (snapshots)")                \
                                                                               \
     /* Run ahead */                                                           \
     E(LOG_RUA,          LOG_OFF,  "Run-ahead activity")                       \
@@ -158,7 +155,6 @@ using utl::FlagInfo;
     E(RUA_ON_STEROIDS,  false, "Update RUA instance every frame")             \
                                                                               \
     /* Snapshots */                                                           \
-    E(SNP_VERIFY,       false, "Verify snapshot integrity")                   \
                                                                               \
     /* VICII */                                                               \
     E(VICII_SAFE_MODE,  false, "Disable VICII fast-paths")                    \
@@ -174,7 +170,6 @@ using utl::FlagInfo;
     E(SNAP_TOO_OLD,     false, "Force a 'snapshot too old' error")            \
     E(SNAP_TOO_NEW,     false, "Force a 'snapshot too new' error")            \
     E(SNAP_IS_BETA,     false, "Force a 'beta snapshot' error")               \
-    E(SNAP_CORRUPTED,   false, "Force a snapshot corruption error")           \
     E(CRT_UNKNOWN,      false, "Force an 'unknown cartridge' error")          \
     E(CRT_UNSUPPORTED,  false, "Force an 'unsupported cartridge' error")      \
     E(RECORDING_ERROR,  false, "Force a screen-recording error")              \

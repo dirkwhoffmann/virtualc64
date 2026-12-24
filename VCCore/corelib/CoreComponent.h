@@ -12,22 +12,41 @@
 
 #pragma once
 
-#include "CoreConfig.h"
-#include "CoreComponentTypes.h"
-#include "EmulatorTypes.h"
 #include "CoreObject.h"
-#include "Configurable.h"
+#include "Cloneable.h"
 #include "utl/wrappers.h"
-#include "Serializable.h"
+#include "utl/abilities/Serializable.h"
 #include "utl/abilities/Synchronizable.h"
 #include "utl/concurrency.h"
 #include <functional>
+#include <type_traits>
+#include <vector>
 
-namespace CORE_NAMESPACE {
+namespace corelib {
+
+using utl::Streamable;
+using utl::SerCounter;
+using utl::SerChecker;
+using utl::SerResetter;
+using utl::SerReader;
+using utl::SerWriter;
+
+/* Identifies the class of a component. The framework does not know the classes
+ * of the emulators. It accepts the values of any enumeration.
+ */
+struct ClassId {
+
+    long value = 0;
+
+    constexpr ClassId() = default;
+
+    template <typename E> requires std::is_enum_v<E>
+    constexpr ClassId(E value) : value(long(value)) { }
+};
 
 struct Description {
     
-    const Class type;               // Class identifier
+    const ClassId type;             // Class identifier
     const char *name;               // Short name
     const char *description;        // Textual descripiton
     const char *shell;              // RetroShell access
@@ -37,12 +56,12 @@ struct Description {
 typedef std::vector<Description> Descriptions;
 
 class CoreComponent :
-public CoreObject, public Streamable, public utl::Synchronizable, public Configurable {
+public CoreObject, public Streamable, public utl::Synchronizable {
+
+    // The emulator thread (provides the execution state)
+    class Thread &thread;
 
 public:
-
-    // Reference to the emulator this instance belongs to
-    class Emulator &emulator;
 
     // Object identifier (to distinguish instances of the same component)
     const isize objid;
@@ -57,7 +76,7 @@ public:
     
 public:
 
-    CoreComponent(Emulator& ref, isize id = 0) : emulator(ref), objid(id) { }
+    CoreComponent(Thread& ref, isize id = 0) : thread(ref), objid(id) { }
 
 
     //
@@ -70,11 +89,11 @@ public:
     bool operator!= (CoreComponent &other) { return !(other == *this); }
 
     // Serializers (to be implemented by the subclass)
-    virtual void operator << (class SerCounter &worker) = 0;
-    virtual void operator << (class SerChecker &worker) = 0;
-    virtual void operator << (class SerResetter &worker) = 0;
-    virtual void operator << (class SerReader &worker) = 0;
-    virtual void operator << (class SerWriter &worker) = 0;
+    virtual void operator << (SerCounter &worker) = 0;
+    virtual void operator << (SerChecker &worker) = 0;
+    virtual void operator << (SerResetter &worker) = 0;
+    virtual void operator << (SerReader &worker) = 0;
+    virtual void operator << (SerWriter &worker) = 0;
 
 
     //
@@ -110,29 +129,6 @@ public:
     bool isEmulatorThread() const;
     bool isUserThread() const;
  
-
-    //
-    // Configuring
-    //
-
-public:
-
-    // Initializes all configuration items with their default values
-    virtual void resetConfig();
-
-    /* Initializes all configuration items with their factory values
-     *
-     * Unlike resetConfig(), the user's defaults are ignored. Components that
-     * exportConfig() skips for the same exclusion list are left alone.
-     */
-    void resetConfigToFactory(std::vector<Class> exclude = {});
-
-    // Returns the target component for a given configuration option
-    Configurable *routeOption(Opt opt, isize objid);
-
-    // Returns the fallback value for a config option
-    i64 getFallback(Opt opt) const override;
-
 
     //
     // Controlling the state
@@ -229,17 +225,14 @@ public:
     
     // Compares two components and reports differences (for debugging)
     void diff(CoreComponent &other);
-
-    // Exports the current configuration as a script
-    void exportConfig(const fs::path &path, bool diff = false, std::vector<Class> exclude = {}) const;
-    void exportConfig(std::ostream &ss, bool diff = false, std::vector<Class> exclude = {}) const;
-
-    // Checks whether exportConfig() writes the options of this component
-    bool exportsConfig(const std::vector<Class> &exclude) const;
-
-    // Exports only those options that differ from the default config
-    void exportDiff(const fs::path &path, std::vector<Class> exclude = {}) const;
-    void exportDiff(std::ostream &ss, std::vector<Class> exclude = {}) const;
 };
 
 }
+
+// Implements the serialization operators of a component by calling a function
+#define SERIALIZERS(fn) \
+void operator << (utl::SerChecker &worker) override { fn(worker); } \
+void operator << (utl::SerCounter &worker) override { fn(worker); } \
+void operator << (utl::SerResetter &worker) override { fn(worker); } \
+void operator << (utl::SerReader &worker) override { fn(worker); } \
+void operator << (utl::SerWriter &worker) override { fn(worker); }

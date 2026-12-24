@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of corelib - The emulator core framework
+// This file is part of VirtualC64
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // This FILE is dual-licensed. You are free to choose between:
@@ -10,12 +10,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "CoreConfig.h"
-#include CORE_CONFIG
+#include "vcconfig.h"
 #include "Defaults.h"
-#include "Emulator.h"
+#include "C64.h"
 
-namespace CORE_NAMESPACE {
+namespace vc64 {
 
 /* Returns the key of an option that belongs to a certain component, e.g.,
  * "SID.ENABLE1". If this is the key of another option, the key without the
@@ -216,8 +215,8 @@ Defaults::save(std::stringstream &stream)
         std::map <string, std::map <string, string>> groups;
 
         // Write header
-        stream << "# " << CORE_PRODUCT << " " << CORE_MACHINE::build() << std::endl;
-        stream << "# " << CORE_HOMEPAGE << std::endl;
+        stream << "# " << "VirtualC64 " << C64::build() << std::endl;
+        stream << "# dirkwhoffmann.github.io/virtualc64" << std::endl;
         stream << std::endl;
 
         // Iterate through all known keys

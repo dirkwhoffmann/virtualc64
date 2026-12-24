@@ -64,7 +64,10 @@ public:
     void launch(const void *listener, Callback *func);
 
     // Initializes all components
-    void initialize() override;
+    void _initialize() override;
+
+    // Throws an exception on behalf of the framework
+    [[noreturn]] void raise(Fault fault) const override;
 
     // Forces to recreate the run-ahead instance in the next frame (emulator thread only: queued commands mark it themselves)
     void markAsDirty() { isDirty = true; }

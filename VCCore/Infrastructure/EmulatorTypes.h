@@ -18,6 +18,9 @@
 
 namespace vc64 {
 
+using corelib::ExecState;
+using corelib::ExecStateEnum;
+
 //
 // Enumerations
 //

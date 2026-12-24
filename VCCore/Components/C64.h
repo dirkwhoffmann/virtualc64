@@ -100,7 +100,7 @@ static constexpr Cycle NEVER = INT64_MAX;
 static constexpr double inspectionInterval = 0.1;
 
 
-class C64 final : public CoreComponent {
+class C64 final : public ConfigurableComponent {
 
     friend class Emulator;
 

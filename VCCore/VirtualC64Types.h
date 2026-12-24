@@ -16,7 +16,7 @@
 // Infrastructure
 #include "Infrastructure/EmulatorTypes.h"
 #include "Infrastructure/CmdQueueTypes.h"
-#include "Infrastructure/CoreObjectTypes.h"
+#include "CoreObjectTypes.h"
 #include "Infrastructure/CoreComponentTypes.h"
 #include "HostTypes.h"
 #include "Infrastructure/MsgQueueTypes.h"
@@ -62,3 +62,5 @@
 #include "Misc/LogicAnalyzer/LogicAnalyzerTypes.h"
 
 #include "Constants.h"
+
+namespace vc64 { using corelib::Category; }

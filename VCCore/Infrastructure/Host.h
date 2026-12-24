@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of corelib - The emulator core framework
+// This file is part of VirtualC64
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // This FILE is dual-licensed. You are free to choose between:
@@ -12,11 +12,10 @@
 
 #pragma once
 
-#include "CoreConfig.h"
 #include "HostTypes.h"
 #include "SubComponent.h"
 
-namespace CORE_NAMESPACE {
+namespace vc64 {
 
 /* This class stores some information about the host system. The values have
  * are set by the GUI on start and updated on-the-fly when a value changes.

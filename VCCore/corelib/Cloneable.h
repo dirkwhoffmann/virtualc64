@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // This FILE is dual-licensed. You are free to choose between:
@@ -12,30 +12,11 @@
 
 #pragma once
 
-namespace vc64 {
+#include <algorithm>
+#include <iterator>
 
-enum class Category : long
-{
-    BankMap,
-    Breakpoints,
-    Checksums,
-    Config,
-    Current,
-    Debug,
-    Defaults,
-    Disk,
-    Dma,
-    Layout,
-    Properties,
-    Registers,
-    RunAhead,
-    Slots,
-    State,
-    Stats,
-    Summary,
-    Tod,
-    Trace,
-    Watchpoints
-};
-
-}
+/* Helper macros for implementing assignment operators. They copy a member or
+ * an array from another object named 'other'.
+ */
+#define CLONE(x) x = other.x;
+#define CLONE_ARRAY(x) std::copy(std::begin(other.x), std::end(other.x), std::begin(x));

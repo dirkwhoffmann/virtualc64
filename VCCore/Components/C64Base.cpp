@@ -18,7 +18,7 @@
 
 namespace vc64 {
 
-C64::C64(class Emulator& ref, isize id) : CoreComponent(ref, id)
+C64::C64(class Emulator& ref, isize id) : ConfigurableComponent(ref, id)
 {    
     logmsg(LOG_RUN, "Creating virtual C64\n");
 
