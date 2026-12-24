@@ -29,6 +29,10 @@ ZipError::setError(long fault, const std::string &msg)
         case NOT_A_FILE:       set_msg("Not a file: " + msg); break;
         case NOT_A_DIRECTORY:  set_msg("Not a directory: " + msg); break;
         case KUBA_ZIP_ERROR:   set_msg("KubaZip error code: " + msg); break;
+        case UNSAFE_PATH:      set_msg("The archive contains a file with an unsafe path: " + msg); break;
+        case ENCRYPTED:        set_msg("The file is protected by a password: " + msg); break;
+        case TOO_LARGE:        set_msg("The uncompressed data is too large: " + msg); break;
+        case DAMAGED_ENTRY:    set_msg("The file in the archive is damaged or unsupported: " + msg); break;
         default:               set_msg("ZipError " + std::to_string(fault) + " (" + errstr() + ")");
     }
 }

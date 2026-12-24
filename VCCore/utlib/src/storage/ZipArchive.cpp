@@ -27,6 +27,12 @@ struct ZipEntry {
             throw ZipError(ZipError::KUBA_ZIP_ERROR, ec);
     }
 
+    ZipEntry(zip_t *zip, isize index) : zip(zip)
+    {
+        if (auto ec = zip_entry_openbyindex(zip, size_t(index)); ec)
+            throw ZipError(ZipError::KUBA_ZIP_ERROR, ec);
+    }
+
     ~ZipEntry()
     {
         if (zip) zip_entry_close(zip);
@@ -62,6 +68,7 @@ ZipArchive::ZipArchive(ZipArchive &&other) noexcept
 {
     path = other.path;
     zip = other.zip;
+    sizeLimit = other.sizeLimit;
     other.path = fs::path {};
     other.zip = nullptr;
 }
@@ -97,6 +104,7 @@ ZipArchive::swap(ZipArchive &other) noexcept
 {
     std::swap(path, other.path);
     std::swap(zip, other.zip);
+    std::swap(sizeLimit, other.sizeLimit);
 }
 
 isize
@@ -111,17 +119,57 @@ ZipArchive::listFiles() const
     assert(zip);
     vector<string> result;
 
-    for (int i = 0, n = (int)size(); i < n; ++i) {
+    for (isize i = 0, n = size(); i < n; ++i) {
 
-        auto ec = zip_entry_openbyindex(zip, i);
-        if (ec != 0) throw ZipError(ZipError::KUBA_ZIP_ERROR, ec);
-
-        const char *name = zip_entry_name(zip);
-        if (name) result.emplace_back(name);
-        zip_entry_close(zip);
+        ZipEntry open(zip, i);
+        if (!zip_entry_isdir(zip)) result.emplace_back(zip_entry_name(zip));
     }
 
     return result;
+}
+
+bool
+ZipArchive::isSafe(const string &name)
+{
+    // Archives created on Windows may contain backslashes
+    auto isSlash = [](char c) { return c == '/' || c == '\\'; };
+
+    // Reject absolute paths and drive letters
+    if (name.empty() || isSlash(name[0]) || (name.size() > 1 && name[1] == ':')) return false;
+
+    // Reject paths that lead to a parent folder
+    for (usize start = 0; start <= name.size(); ) {
+
+        auto end = start;
+        while (end < name.size() && !isSlash(name[end])) end++;
+        if (name.compare(start, end - start, "..") == 0) return false;
+        start = end + 1;
+    }
+
+    return true;
+}
+
+bool
+ZipArchive::isEncrypted() const
+{
+    // Bit 0 of the flags in the local file header tells if a password is needed
+    std::ifstream stream(path, std::ios::binary);
+    u8 header[8] = { };
+
+    stream.seekg(std::streamoff(zip_entry_header_offset(zip)));
+    stream.read((char *)header, sizeof(header));
+
+    return stream && header[0] == 'P' && header[1] == 'K' && (header[6] & 1);
+}
+
+void
+ZipArchive::checkEntry() const
+{
+    const string name = zip_entry_name(zip);
+
+    if (zip_entry_isdir(zip)) throw ZipError(ZipError::NOT_A_FILE, name);
+    if (isEncrypted()) throw ZipError(ZipError::ENCRYPTED, name);
+    if (zip_entry_uncomp_size(zip) > (unsigned long long)sizeLimit) throw ZipError(ZipError::TOO_LARGE, name);
 }
 
 std::vector<u8>
@@ -129,14 +177,15 @@ ZipArchive::uncompress(const string &fileName)
 {
     assert(zip);
     ZipEntry open(zip, fileName);
+    checkEntry();
 
     void *buf = nullptr;
-    size_t bufsize;
+    size_t bufsize = 0;
 
     if (auto ec = zip_entry_read(zip, &buf, &bufsize); ec < 0) {
 
         free(buf);
-        throw ZipError(ZipError::KUBA_ZIP_ERROR, ec);
+        throw ZipError(ZipError::DAMAGED_ENTRY, fileName);
     }
 
     std::vector<u8> result((u8 *)buf, (u8 *)buf + bufsize);
@@ -145,30 +194,81 @@ ZipArchive::uncompress(const string &fileName)
 }
 
 void
-ZipArchive::uncompress(const string &fileName, const fs::path &targetDir)
+ZipArchive::extractEntry(const fs::path &targetDir)
 {
-    if (!fs::is_directory(targetDir)) {
-        throw IOError(ZipError::NOT_A_DIRECTORY, targetDir);
-    }
+    const string name = zip_entry_name(zip);
+
+    // Never write outside the target folder
+    if (!isSafe(name)) throw ZipError(ZipError::UNSAFE_PATH, name);
 
     // Assemble target file name
-    auto targetFile = targetDir / fs::path(fileName);
+    auto target = targetDir / fs::path(name);
+
+    if (zip_entry_isdir(zip)) {
+
+        fs::create_directories(target);
+        return;
+    }
+
+    checkEntry();
 
     // Create all parent directories (if needed)
-    fs::create_directories(targetFile.parent_path());
+    fs::create_directories(target.parent_path());
 
     // Unzip file
-    ZipEntry open(zip, fileName);
-    if (auto ec = zip_entry_fread(zip, targetFile.string().c_str()); ec < 0) {
+    if (auto ec = zip_entry_fread(zip, target.string().c_str()); ec < 0) {
+
+        // Don't leave an incomplete file behind
+        std::error_code ignored;
+        if (fs::is_regular_file(target, ignored)) fs::remove(target, ignored);
+
+        if (ec == ZIP_ENOFILE) throw ZipError(ZipError::DAMAGED_ENTRY, name);
         throw ZipError(ZipError::KUBA_ZIP_ERROR, ec);
     }
 }
 
 void
+ZipArchive::uncompress(const string &fileName, const fs::path &targetDir)
+{
+    assert(zip);
+
+    if (!fs::is_directory(targetDir)) {
+        throw ZipError(ZipError::NOT_A_DIRECTORY, targetDir);
+    }
+
+    ZipEntry open(zip, fileName);
+    extractEntry(targetDir);
+}
+
+void
 ZipArchive::uncompressAll(const fs::path &targetDir)
 {
-    for (auto &fileName : listFiles()) {
-        uncompress(fileName, targetDir);
+    assert(zip);
+
+    if (!fs::is_directory(targetDir)) {
+        throw ZipError(ZipError::NOT_A_DIRECTORY, targetDir);
+    }
+
+    // Check all items before writing the first one
+    auto remaining = (unsigned long long)sizeLimit;
+
+    for (isize i = 0, n = size(); i < n; ++i) {
+
+        ZipEntry open(zip, i);
+        const string name = zip_entry_name(zip);
+
+        if (!isSafe(name)) throw ZipError(ZipError::UNSAFE_PATH, name);
+        if (zip_entry_isdir(zip)) continue;
+
+        checkEntry();
+        if (zip_entry_uncomp_size(zip) > remaining) throw ZipError(ZipError::TOO_LARGE, path);
+        remaining -= zip_entry_uncomp_size(zip);
+    }
+
+    for (isize i = 0, n = size(); i < n; ++i) {
+
+        ZipEntry open(zip, i);
+        extractEntry(targetDir);
     }
 }
 
@@ -213,18 +313,32 @@ ZipArchive::write(const std::vector<fs::path> &files, const fs::path &root)
 void
 ZipArchive::replace(const std::vector<fs::path> &files, const fs::path &root)
 {
-    // Create a new archive
-    ZipArchive temporary(path.concat(".tmp"), 'w');
+    auto temporaryPath = path;
+    temporaryPath += ".tmp";
 
-    // Add all files
-    temporary.write(files, root);
+    try {
 
-    // Close both archives
-    temporary.close();
-    close();
+        // Create a new archive
+        ZipArchive temporary(temporaryPath, 'w');
+        temporary.write(files, root);
+        temporary.close();
 
-    // Replace the old archive with the new one on disk
-    fs::rename(temporary.path, path);
+        // Make sure the new archive is readable before giving up the old one
+        ZipArchive check(temporaryPath);
+        check.close();
+
+        // Replace the old archive with the new one on disk
+        close();
+        fs::rename(temporaryPath, path);
+
+    } catch (...) {
+
+        // Keep the old archive
+        std::error_code ignored;
+        fs::remove(temporaryPath, ignored);
+        if (!zip) zip = zip_open(path.string().c_str(), 0, 'r');
+        throw;
+    }
 
     // Reopen the archive
     if (zip = zip_open(path.string().c_str(), 0, 'r'); zip == nullptr)
