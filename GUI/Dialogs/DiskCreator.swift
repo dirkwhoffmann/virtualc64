@@ -89,9 +89,8 @@ class DiskCreator: DialogController {
         // Hide some controls
         let controls: [NSControl: Bool] = [
 
-            // The core chooses the name if a folder is imported
-            nameField: nodos || importURL != nil,
-            nameLabel: nodos || importURL != nil,
+            nameField: nodos,
+            nameLabel: nodos,
             importLabel: nodos,
             importButton: nodos
         ]
@@ -119,11 +118,7 @@ class DiskCreator: DialogController {
 
         do {
 
-            if let url = importURL {
-                try drive?.insert(url: url, protected: false)
-            } else {
-                try drive?.insert(format: dos, name: name)
-            }
+            try drive?.insert(format: dos, name: name, url: importURL)
             parent.mm.clearRecentlyExportedDiskURLs(drive: nr)
             hide()
 

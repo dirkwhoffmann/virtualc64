@@ -188,10 +188,10 @@ extension DriveProxy {
         if let _ = exc.fault { throw AppError(exc) }
     }
 
-    func insert(format: FSFormat, name: String) throws {
+    func insert(format: FSFormat, name: String, url: URL? = nil) throws {
     
         let exc = ExceptionWrapper()
-        insertBlankDisk(format, name: name, exception: exc)
+        insertBlankDisk(format, name: name, url: url, exception: exc)
         if let _ = exc.fault { throw AppError(exc) }
     }
 

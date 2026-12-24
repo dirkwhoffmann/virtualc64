@@ -648,6 +648,13 @@ CQ
                                     </items>
                                 </menu>
                             </menuItem>
+                            <menuItem title="Included Disks" id="iD8-Md-itm">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Included Disks" id="iD8-Md-mnu"/>
+                                <connections>
+                                    <action selector="includedDisksDummyAction:" target="-1" id="iD8-Md-act"/>
+                                </connections>
+                            </menuItem>
                             <menuItem isSeparatorItem="YES" id="PlF-BJ-HIT"/>
                             <menuItem title="Eject" id="mVY-LA-phJ">
                                 <modifierMask key="keyEquivalentModifierMask"/>
@@ -790,6 +797,13 @@ CQ
                                     </items>
                                 </menu>
                             </menuItem>
+                            <menuItem title="Included Disks" tag="1" id="iD9-Md-itm">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Included Disks" id="iD9-Md-mnu"/>
+                                <connections>
+                                    <action selector="includedDisksDummyAction:" target="-1" id="iD9-Md-act"/>
+                                </connections>
+                            </menuItem>
                             <menuItem title="Eject" tag="1" id="Dnj-Gg-ymN">
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <connections>
@@ -927,6 +941,13 @@ CQ
                                     </items>
                                 </menu>
                             </menuItem>
+                            <menuItem title="Included Tapes" id="iTp-Md-itm">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Included Tapes" id="iTp-Md-mnu"/>
+                                <connections>
+                                    <action selector="includedTapesDummyAction:" target="-1" id="iTp-Md-act"/>
+                                </connections>
+                            </menuItem>
                             <menuItem isSeparatorItem="YES" id="oeP-OU-b0a"/>
                             <menuItem title="Eject Tape" id="3h6-Hc-BgC">
                                 <modifierMask key="keyEquivalentModifierMask"/>
@@ -1039,6 +1060,13 @@ CQ
                                         </menuItem>
                                     </items>
                                 </menu>
+                            </menuItem>
+                            <menuItem title="Included Cartridges" id="iCr-Md-itm">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Included Cartridges" id="iCr-Md-mnu"/>
+                                <connections>
+                                    <action selector="includedCartridgesDummyAction:" target="-1" id="iCr-Md-act"/>
+                                </connections>
                             </menuItem>
                             <menuItem isSeparatorItem="YES" id="hdS-qK-f9s"/>
                             <menuItem title="Detach Cartridge" id="d8T-Ms-VBm">

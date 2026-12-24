@@ -1389,8 +1389,11 @@ public:
     /** @brief  Inserts a new disk.
      *  @param  fstype  The file system the disk should be formatted with.
      *  @param  name    A PET string with the name of the new disk.
+     *  @param  folder  A folder whose files are copied onto the disk (optional).
+     *
+     *  @throw Error if the files can't be read or don't fit onto the disk.
      */
-    void insertBlankDisk(FSFormat fstype, string name);
+    void insertBlankDisk(FSFormat fstype, string name, const std::filesystem::path &folder = {});
 
     /** @brief  Inserts a disk created from an image file.
      *  @param  path   Path to the disk image.

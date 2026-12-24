@@ -82,6 +82,16 @@ extension MyController: NSMenuItemValidation {
             validateURLlist(MediaManager.insertedFloppyDisks, image: smallDisk)
             return true
 
+        case #selector(MyController.addIncludedDisksAction(_:)),
+            #selector(MyController.addIncludedTapesAction(_:)),
+            #selector(MyController.addIncludedCartridgesAction(_:)):
+            return mydocument.rvm?.isReadOnly == false
+
+        case #selector(MyController.includedDisksDummyAction(_:)):
+            return updateIncludedMedia(item, files: mediaFolder?.files(URL.diskSuffixes) ?? [], image: smallDisk,
+                                       insert: #selector(MyController.insertIncludedDiskAction(_:)),
+                                       add: #selector(MyController.addIncludedDisksAction(_:)))
+
         case #selector(MyController.ejectDiskAction(_:)),
             #selector(MyController.exportDiskAction(_:)),
             #selector(MyController.inspectDiskAction(_:)):
@@ -115,6 +125,11 @@ extension MyController: NSMenuItemValidation {
             validateURLlist(MediaManager.insertedTapes, image: smallTape)
             return true
 
+        case #selector(MyController.includedTapesDummyAction(_:)):
+            return updateIncludedMedia(item, files: mediaFolder?.files(URL.tapeSuffixes) ?? [], image: smallTape,
+                                       insert: #selector(MyController.insertIncludedTapeAction(_:)),
+                                       add: #selector(MyController.addIncludedTapesAction(_:)))
+
         case #selector(MyController.ejectTapeAction(_:)):
             return emu.datasette.info.hasTape
 
@@ -135,6 +150,11 @@ extension MyController: NSMenuItemValidation {
         case #selector(MyController.attachRecentCartridgeAction(_:)):
             validateURLlist(MediaManager.attachedCartridges, image: smallCart)
             return true
+
+        case #selector(MyController.includedCartridgesDummyAction(_:)):
+            return updateIncludedMedia(item, files: mediaFolder?.files(URL.cartridgeSuffixes) ?? [], image: smallCart,
+                                       insert: #selector(MyController.insertIncludedCartridgeAction(_:)),
+                                       add: #selector(MyController.addIncludedCartridgesAction(_:)))
 
         case #selector(MyController.attachReuDummyAction(_:)):
             item.state = (emu.expansionport.traits.type == .REU) ? .on : .off
@@ -863,6 +883,101 @@ extension MyController: NSMenuItemValidation {
         }         
     }
     
+    //
+    // Action methods (Included media)
+    //
+
+    // The media folder of the virtual machine (nil if the machine has not been saved yet)
+    var mediaFolder: MediaFolder? { mydocument.rvm.map { MediaFolder(url: $0.mediaUrl) } }
+
+    /* Updates one of the submenus listing the media that are kept in the virtual
+     * machine. Returns false if there is nothing to offer: The machine has not
+     * been saved yet, or it is write-protected and contains no media.
+     */
+    func updateIncludedMedia(_ item: NSMenuItem, files: [URL], image: NSImage, insert: Selector, add: Selector) -> Bool {
+
+        item.submenu?.fill(media: files, tag: item.tag, image: image, insert: insert, add: add,
+                           browse: #selector(MyController.browseIncludedMediaAction(_:)))
+
+        return mydocument.rvm.map { !$0.isReadOnly || !files.isEmpty } ?? false
+    }
+
+    @IBAction func browseIncludedMediaAction(_ sender: NSMenuItem!) {
+
+        guard let folder = mediaFolder else { return }
+
+        do {
+            if !FileManager.default.fileExists(atPath: folder.url.path) {
+
+                try folder.create()
+                mydocument.refreshRVM()
+            }
+            NSWorkspace.shared.open(folder.url)
+
+        } catch {
+            showAlert(.cantOpen(url: folder.url), error: error, async: true)
+        }
+    }
+
+    // Lets the user choose media to be kept in the virtual machine
+    func chooseIncludedMedia(_ suffixes: [String], proceed: @escaping ([URL]) -> Void) {
+
+        let openPanel = MyOpenPanel()
+        openPanel.configure(prompt: "Add")
+        openPanel.allowedExtensions = suffixes + ["zip"]
+        openPanel.panel.allowsMultipleSelection = true
+        openPanel.open(for: window, { result in
+
+            // Referring to the object keeps it alive. The panel doesn't own its delegate.
+            let urls = openPanel.panel.urls
+            if result == .OK { DispatchQueue.main.async { proceed(urls) } }
+        })
+    }
+
+    func addIncludedMedia(_ suffixes: [String]) {
+
+        guard let folder = mediaFolder else { return }
+
+        chooseIncludedMedia(suffixes) { urls in
+
+            do {
+                for url in urls { try folder.add(url, suffixes: suffixes) }
+            } catch {
+                self.showAlert(.cantAddMedia, error: error, async: true)
+            }
+
+            // The folder may have been created
+            self.mydocument.refreshRVM()
+        }
+    }
+
+    @IBAction func includedDisksDummyAction(_ sender: NSMenuItem!) {}
+    @IBAction func insertIncludedDiskAction(_ sender: NSMenuItem!) {
+
+        // Ask user to continue if the current disk contains modified data
+        guard let emu = emu, let url = sender.representedObject as? URL,
+              proceedWithUnsavedFloppyDisk(drive: emu.drive(sender.tag)) else { return }
+
+        // The media of the virtual machine are not added to the recently used lists
+        mm.open(disk: url, drive: sender.tag, options: [])
+    }
+
+    @IBAction func includedTapesDummyAction(_ sender: NSMenuItem!) {}
+    @IBAction func insertIncludedTapeAction(_ sender: NSMenuItem!) {
+
+        if let url = sender.representedObject as? URL { mm.open(tape: url, options: []) }
+    }
+
+    @IBAction func includedCartridgesDummyAction(_ sender: NSMenuItem!) {}
+    @IBAction func insertIncludedCartridgeAction(_ sender: NSMenuItem!) {
+
+        if let url = sender.representedObject as? URL { mm.open(cartridge: url, options: [.reset]) }
+    }
+
+    @IBAction func addIncludedDisksAction(_ sender: NSMenuItem!) { addIncludedMedia(URL.diskSuffixes) }
+    @IBAction func addIncludedTapesAction(_ sender: NSMenuItem!) { addIncludedMedia(URL.tapeSuffixes) }
+    @IBAction func addIncludedCartridgesAction(_ sender: NSMenuItem!) { addIncludedMedia(URL.cartridgeSuffixes) }
+
     //
     // Action methods (Datasette menu)
     //

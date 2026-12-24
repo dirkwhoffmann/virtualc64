@@ -646,7 +646,7 @@ NSString *EventSlotName(EventSlot slot);
 @property (readonly) DriveInfo info;
 @property (readonly) DriveInfo cachedInfo;
 
-- (void)insertBlankDisk:(FSFormat)fstype name:(NSString *)name exception:(ExceptionWrapper *)ex;
+- (void)insertBlankDisk:(FSFormat)fstype name:(NSString *)name url:(NSURL *)url exception:(ExceptionWrapper *)ex;
 - (void)insert:(NSURL *)url protected:(BOOL)wp exception:(ExceptionWrapper *)ex;
 - (void)ejectDisk;
 - (void)writeToFile:(NSURL *)path exception:(ExceptionWrapper *)ex;
@@ -836,6 +836,7 @@ NSString *EventSlotName(EventSlot slot);
 
 @property (readonly) NSURL *url;
 @property (readonly) NSURL *workspaceUrl;
+@property (readonly) NSURL *mediaUrl;
 @property (readonly) NSURL *screenshotUrl;
 @property (readonly) NSString *name;
 @property (readonly) BOOL isC64;

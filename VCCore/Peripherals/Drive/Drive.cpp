@@ -433,9 +433,9 @@ Drive::insertDisk(std::unique_ptr<FloppyDisk> disk)
 }
 
 void
-Drive::insertNewDisk(FSFormat fsType, string name)
+Drive::insertNewDisk(FSFormat fsType, string name, const fs::path &folder)
 {
-    insertDisk(make_unique<FloppyDisk>(fsType, PETName<16>(name)));
+    insertDisk(make_unique<FloppyDisk>(fsType, PETName<16>(name), folder));
 }
 
 /*

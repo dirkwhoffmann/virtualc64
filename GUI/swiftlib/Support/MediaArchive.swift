@@ -370,7 +370,7 @@ extension MediaArchive {
                                failure: @escaping @MainActor (Error) -> Void) {
 
         // Don't bother the user if the job is done in a moment
-        let busy = MediaBusyBox(window: window, delay: 0.3)
+        let busy = MediaBusyBox("Unpacking...", window: window)
 
         Task { @MainActor in
 
@@ -388,17 +388,19 @@ extension MediaArchive {
     }
 }
 
-// A box with a spinning wheel, attached to a window as a sheet
+// A box with a spinning wheel, attached to a window as a sheet if a job takes a while
 @MainActor
-private class MediaBusyBox {
+class MediaBusyBox {
 
     private let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 220, height: 100),
                                 styleMask: [.titled], backing: .buffered, defer: true)
+    private let text: String
     private weak var window: NSWindow?
     private var closed = false
 
-    init(window: NSWindow?, delay: Double) {
+    init(_ text: String, window: NSWindow?, delay: Double = 0.3) {
 
+        self.text = text
         self.window = window
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { self.open() }
     }
@@ -411,7 +413,7 @@ private class MediaBusyBox {
         indicator.style = .spinning
         indicator.startAnimation(nil)
 
-        let stack = NSStackView(views: [indicator, NSTextField(labelWithString: "Unpacking...")])
+        let stack = NSStackView(views: [indicator, NSTextField(labelWithString: text)])
         stack.orientation = .vertical
         stack.spacing = 12
         stack.edgeInsets = NSEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)

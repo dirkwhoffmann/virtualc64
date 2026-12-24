@@ -2412,11 +2412,11 @@ DriveAPI::getCachedInfo() const
 }
 
 void
-DriveAPI::insertBlankDisk(FSFormat fstype, string name)
+DriveAPI::insertBlankDisk(FSFormat fstype, string name, const fs::path &folder)
 {
     VC64_PUBLIC
     emu->call([&]{
-        drive->insertNewDisk(fstype, name);
+        drive->insertNewDisk(fstype, name, folder);
     });
 }
 

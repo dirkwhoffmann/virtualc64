@@ -1832,9 +1832,9 @@ static NSString *padded(const string &dump, NSInteger pads)
     catch (std::exception &stdex) { [ex save:stdex]; }
 }
 
-- (void)insertBlankDisk:(FSFormat)fsType name:(NSString *)name exception:(ExceptionWrapper *)ex
+- (void)insertBlankDisk:(FSFormat)fsType name:(NSString *)name url:(NSURL *)url exception:(ExceptionWrapper *)ex
 {
-    try { [self drive]->insertBlankDisk(fsType, [name UTF8String]); }
+    try { [self drive]->insertBlankDisk(fsType, [name UTF8String], url ? fs::path(url.fileSystemRepresentation) : fs::path()); }
     catch (std::exception &stdex) { [ex save:stdex]; }
 }
 
@@ -2332,6 +2332,12 @@ static NSString *padded(const string &dump, NSInteger pads)
 - (NSURL *)workspaceUrl
 {
     auto path = [self info]->path / retro::vault::RVMFile::workspaceDir;
+    return [NSURL fileURLWithPath:@(path.c_str())];
+}
+
+- (NSURL *)mediaUrl
+{
+    auto path = [self info]->path / retro::vault::RVMFile::mediaDir;
     return [NSURL fileURLWithPath:@(path.c_str())];
 }
 
