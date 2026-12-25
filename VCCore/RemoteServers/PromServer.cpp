@@ -103,6 +103,10 @@ PromServer::respond(const httplib::Request& request)
                   "gauge", std::to_string(stats.fps),
                   {{"component","emulator"}});
 
+        translate("vc64_cpu_mhz", "",
+                  "gauge", std::to_string(stats.mhz),
+                  {{"component","emulator"}});
+
         translate("vc64_resyncs", "",
                   "gauge", std::to_string(stats.resyncs),
                   {{"component","emulator"}});

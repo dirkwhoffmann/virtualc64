@@ -181,6 +181,7 @@ Emulator::cacheMetrics() const
 
         result.cpuLoad = cpuLoad;
         result.fps = fps;
+        result.mhz = mhz;
         result.resyncs = resyncs;
         result.clones = clones;
     }
@@ -275,6 +276,25 @@ Emulator::update()
 
     // Process all commands
     main.update(cmdQueue);
+
+    measureFrequency();
+}
+
+void
+Emulator::measureFrequency()
+{
+    auto elapsed = mhzClock.getElapsedTime().asSeconds();
+    if (elapsed < 0.2) return;
+
+    auto cycles = i64(main.cpu.clock) - mhzCycle;
+
+    mhzClock.restart();
+    mhzCycle += cycles;
+
+    // Skip this measurement if the clock has been set back (e.g., by a reset)
+    if (cycles < 0) return;
+
+    mhz = 0.5 * mhz + 0.5 * double(cycles) / elapsed / 1000000.0;
 }
 
 bool

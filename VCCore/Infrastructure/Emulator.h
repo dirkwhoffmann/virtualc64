@@ -104,6 +104,14 @@ private:
     // Number of created run-ahead instances
     isize clones = 0;
 
+    // Measured CPU frequency
+    double mhz = 0.0;
+    utl::Clock mhzClock;
+    i64 mhzCycle = 0;
+
+    // Measures the CPU frequency (called periodically by the emulator thread)
+    void measureFrequency();
+
 
     //
     // Main API for configuring the emulator

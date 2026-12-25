@@ -12,6 +12,7 @@
 
 #include "vcconfig.h"
 #include "HttpTransport.h"
+#include "ServerError.h"
 #include "httplib.h"
 
 namespace vc64 {
@@ -64,11 +65,32 @@ HttpTransport::main(u16 port, const string &endpoint)
         srv = server.get();
     }
 
+    // Don't share the port. By default, httplib sets SO_REUSEPORT, which allows
+    // multiple servers to listen on the same port without noticing each other.
+    server->set_socket_options([](socket_t sock) {
+
+        int opt = 1;
+#ifdef _WIN32
+        setsockopt(sock, SOL_SOCKET, SO_EXCLUSIVEADDRUSE, (const char *)&opt, sizeof(opt));
+#else
+        setsockopt(sock, SOL_SOCKET, SO_REUSEADDR, (const char *)&opt, sizeof(opt));
+#endif
+    });
+
     try {
 
-        // Start the server to listen on localhost
+        /* Bind to an address instead of "localhost". This name stands for two
+         * addresses (IPv4 and IPv6). If the port is in use on the first one,
+         * httplib would silently switch to the second one.
+         */
+        if (!server->bind_to_port("127.0.0.1", port)) {
+            throw utl::Error(ServerError::SERVER_PORT_IN_USE,
+                             "Can't listen on port " + std::to_string(port) + ". It may be in use.");
+        }
+
+        // Start the server
         switchState(SrvState::LISTENING);
-        server->listen("localhost", port);
+        server->listen_after_bind();
 
     } catch (std::exception &err) {
 
