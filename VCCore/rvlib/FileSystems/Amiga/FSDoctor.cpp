@@ -270,6 +270,9 @@ FSDoctor::xray(bool strict, std::ostream &os, bool verbose)
 
     for (BlockNr nr = 0; isize(nr) < traits.blocks; nr++) {
 
+        // Skip free blocks. They may hold outdated data of deleted files.
+        if (nr >= 2 && allocator.isUnallocated(nr) && allocator.isTrusted(nr)) continue;
+
         if (auto errors = xray(nr, strict)) {
 
             if (verbose) {
@@ -703,9 +706,11 @@ FSDoctor::rectifyBitmap(bool strict)
 
     for (auto &it : diagnosis.unusedButAllocated) {
         allocator.markAsFree(BlockNr(it));
+        allocator.updateChecksum(BlockNr(it));
     }
     for (auto &it : diagnosis.usedButUnallocated) {
         allocator.markAsAllocated(BlockNr(it));
+        allocator.updateChecksum(BlockNr(it));
     }
 }
 

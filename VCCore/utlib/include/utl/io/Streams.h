@@ -72,7 +72,7 @@ struct flt {
 struct tab {
 
     isize pads;
-    const string &str;
+    string str;
 
     tab(isize p, const string &s) : pads(p), str(s) { };
     tab(const string &s) : tab(24, s) { };

@@ -113,6 +113,10 @@ CartManager::isPlausible(const CartInfo &info, std::span<const u8> image)
 
     if (image.size() < 2048 || image.size() % 1024) return false;
 
+    // These cartridges start in the first bank. FA2 images can have a 1 KB header
+    if (info.type == CartType::A26_3EP) return image[0x3FD] & 0x10;
+    if (info.type == CartType::A26_FA2) return image[(image.size() > 28 * 1024 ? 0x400 : 0) + 0xFFD] & 0x10;
+
     // The processor sees the cartridge at all addresses with bit 12 set
     return image[image.size() - 3] & 0x10;
 }

@@ -152,6 +152,9 @@ private:
 
     Handle &getHandle(HandleRef ref);
 
+    // Changes the file size and discards the cached contents
+    void resizeFile(BlockNr node, isize size);
+
     BlockNr ensureFile(const fs::path &path);
     BlockNr ensureFileOrDirectory(const fs::path &path);
     BlockNr ensureDirectory(const fs::path &path);

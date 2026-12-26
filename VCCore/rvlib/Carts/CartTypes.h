@@ -60,13 +60,20 @@ enum class CartType : long
     A26_DPCP,       // Harmony DPC+
     A26_CDF,        // Harmony CDF
     A26_8IN1,       // Multi-game cartridges
-    A26_32IN1
+    A26_32IN1,
+
+    // Snapshots contain the number of the type, so new types are added here
+    A26_0FA0,       // 8 KB, used by Brazilian cartridges
+    A26_3EP,        // 3E+ (1 KB banks and RAM in four areas)
+    A26_FA2,        // 24 - 28 KB Harmony variant of FA
+    A26_2IN1,       // Multi-game cartridges
+    A26_4IN1
 };
 
 struct CartTypeEnum : utl::Reflectable<CartTypeEnum, CartType> {
 
     static constexpr long minVal = 0;
-    static constexpr long maxVal = long(CartType::A26_32IN1);
+    static constexpr long maxVal = long(CartType::A26_4IN1);
 
     static const char *_key(CartType value)
     {
@@ -104,6 +111,11 @@ struct CartTypeEnum : utl::Reflectable<CartTypeEnum, CartType> {
             case CartType::A26_CDF:     return "CDF";
             case CartType::A26_8IN1:    return "8IN1";
             case CartType::A26_32IN1:   return "32IN1";
+            case CartType::A26_0FA0:    return "0FA0";
+            case CartType::A26_3EP:     return "3EP";
+            case CartType::A26_FA2:     return "FA2";
+            case CartType::A26_2IN1:    return "2IN1";
+            case CartType::A26_4IN1:    return "4IN1";
         }
         return "???";
     }
@@ -144,6 +156,11 @@ struct CartTypeEnum : utl::Reflectable<CartTypeEnum, CartType> {
             case CartType::A26_CDF:     return "Harmony CDF";
             case CartType::A26_8IN1:    return "8 in 1";
             case CartType::A26_32IN1:   return "32 in 1";
+            case CartType::A26_0FA0:    return "8 KB Brazilian";
+            case CartType::A26_3EP:     return "3E+";
+            case CartType::A26_FA2:     return "CBS RAM Plus, Harmony";
+            case CartType::A26_2IN1:    return "2 in 1";
+            case CartType::A26_4IN1:    return "4 in 1";
         }
         return "";
     }

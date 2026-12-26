@@ -62,7 +62,7 @@ FSAllocator::allocatable(isize count) const noexcept
 
     while (count > 0) {
 
-        if (fs.isEmpty(i)) {
+        if (isAvailable(i)) {
             if (--count == 0) break;
         }
 
@@ -73,13 +73,24 @@ FSAllocator::allocatable(isize count) const noexcept
     return true;
 }
 
+bool
+FSAllocator::allocatable(isize bytes,
+                         const std::vector<BlockNr> &listBlocks,
+                         const std::vector<BlockNr> &dataBlocks) const noexcept
+{
+    auto missingList = requiredFileListBlocks(bytes) - isize(listBlocks.size());
+    auto missingData = requiredDataBlocks(bytes) - isize(dataBlocks.size());
+
+    return allocatable(std::max(isize(0), missingList) + std::max(isize(0), missingData));
+}
+
 BlockNr
 FSAllocator::allocate()
 {
     auto numBlocks = fs.blocks();
     BlockNr i = ap;
 
-    while (!fs.isEmpty(i)) {
+    while (!isAvailable(i)) {
 
         if ((i = (i + 1) % numBlocks) == ap) {
 
@@ -90,6 +101,7 @@ FSAllocator::allocate()
 
     fs.fetch(i).mutate().init(FSBlockType::UNKNOWN);
     markAsAllocated(i);
+    updateChecksum(i);
     ap = (i + 1) % numBlocks;
     return i;
 }
@@ -126,7 +138,7 @@ FSAllocator::allocate(isize count, std::vector<BlockNr> &result, std::vector<Blo
     BlockNr i = ap;
     while (count > 0) {
 
-        if (fs.isEmpty(i)) {
+        if (isAvailable(i)) {
 
             fs.fetch(i).mutate().type = FSBlockType::UNKNOWN;
             result.push_back(i);
@@ -156,6 +168,7 @@ FSAllocator::deallocateBlock(BlockNr nr)
 {
     fs.fetch(nr).mutate().init(FSBlockType::EMPTY);
     markAsFree(nr);
+    updateChecksum(nr);
 }
 
 void
@@ -267,6 +280,46 @@ FSAllocator::isUnallocated(BlockNr nr) const noexcept
 
     // Read the bit
     return bm ? GET_BIT(bm->data()[byte], bit) : false;
+}
+
+bool
+FSAllocator::isAvailable(BlockNr nr) const noexcept
+{
+    return isUnallocated(nr) && (fs.isEmpty(nr) || isTrusted(nr));
+}
+
+bool
+FSAllocator::isTrusted(BlockNr nr) const noexcept
+{
+    if (nr < 2 || isize(nr) >= traits.blocks) return false;
+
+    // Check the validity flag
+    auto *block = fs.tryFetch(fs.root(), FSBlockType::ROOT);
+    if (!block || !block->hasValidBitmap()) return false;
+
+    // Determine which bitmap block manages the allocation bit
+    auto &bmBlocks = fs.getBmBlocks();
+    isize bmNr = (nr - 2) / ((traits.bsize - 4) * 8);
+    if (bmNr >= isize(bmBlocks.size())) return false;
+
+    // Find the reference in the root block or in one of the extension blocks
+    isize index = bmNr;
+    while (index >= block->numBmBlockRefs()) {
+
+        index -= block->numBmBlockRefs();
+        block = fs.tryFetch(block->getNextBmExtBlockRef(), FSBlockType::BITMAP_EXT);
+        if (!block) return false;
+    }
+
+    return block->getBmBlockRef(index) == bmBlocks[bmNr];
+}
+
+void
+FSAllocator::updateChecksum(BlockNr nr)
+{
+    isize byte, bit;
+
+    if (auto *bm = locateAllocationBit(nr, &byte, &bit)) bm->mutate().updateChecksum();
 }
 
 const FSBlock *

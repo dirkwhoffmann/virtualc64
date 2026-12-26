@@ -139,6 +139,9 @@ CartDetector::detect() const
 
     if (size == 0) return CartType::UNKNOWN;
 
+    // Programs for 3E+ cartridges contain the name of the inventor (TJ)
+    if (countText("TJ3E")) return CartType::A26_3EP;
+
     // Small images can do without bank switching
     if (size <= 2048) return CartType::A26_2K;
     if (nominalSize() <= 4 && size <= 4096 + 64) return CartType::A26_4K;
@@ -189,13 +192,21 @@ CartDetector::detect() const
             if (stores3F > 2 && stores3F > f8) return stores3E > 2 ? CartType::A26_3E : CartType::A26_3F;
             if (f8) return superChip(CartType::A26_F8, CartType::A26_F8SC);
             if (countAccesses(0x0800, 0x0800) && countAccesses(0x0840, 0x0840)) return CartType::A26_0840;
+            if (countAccesses(0x0FA0, 0x0FA0) && countAccesses(0x0FC0, 0x0FC0)) return CartType::A26_0FA0;
+
+            // M-Network cartridges of this size only use the upper hotspots
+            if (countAccesses(0x1FE7, 0x1FE7) && countAccesses(0x1FE4, 0x1FE6)) return CartType::A26_E7;
 
             // Some programs compute the address of the hotspot
             return superChip(CartType::A26_F8, CartType::A26_F8SC);
         }
         case 12:
+        {
+            const auto fa = countAccesses(0x1FF8, 0x1FFA);
+            const auto e7 = countAccesses(0x1FE0, 0x1FEB);
 
-            return CartType::A26_FA;
+            return e7 > 2 && e7 > fa ? CartType::A26_E7 : CartType::A26_FA;
+        }
 
         case 16:
         {
@@ -205,9 +216,19 @@ CartDetector::detect() const
             if (e7 > 2 && e7 > f6) return CartType::A26_E7;
             return superChip(CartType::A26_F6, CartType::A26_F6SC);
         }
+        case 24:
+        case 28:
+        case 29:
+
+            return CartType::A26_FA2;
+
         case 32:
         {
             const auto f4 = countAccesses(0x1FF4, 0x1FFB);
+
+            // FA2 images can be filled up with zeroes
+            const auto tail = image.subspan(29 * 1024);
+            if (std::all_of(tail.begin(), tail.end(), [](u8 b) { return b == 0; })) return CartType::A26_FA2;
 
             if (stores3F > 1 && stores3F > f4) return stores3E > 2 ? CartType::A26_3E : CartType::A26_3F;
             return superChip(CartType::A26_F4, CartType::A26_F4SC);

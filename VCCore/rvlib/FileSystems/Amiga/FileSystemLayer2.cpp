@@ -310,6 +310,10 @@ FileSystem::deleteFromHashTable(BlockNr ref)
             fetch(pred).mutate().setNextHashRef(succ);
             fetch(pred).mutate().updateChecksum();
         }
+
+        // Detach the element from its successors
+        fetch(ref).mutate().setNextHashRef(0);
+        fetch(ref).mutate().updateChecksum();
     }
 }
 
@@ -339,11 +343,20 @@ FileSystem::createFile(BlockNr at, const FSName &name, const u8 *buf, isize size
     // Create an empty file
     auto fhb = createFile(at, name);
 
-    // Add data
-    replace(fhb, buf, size);
+    try {
 
-    // Return the number of the file header block
-    return fhb;
+        // Add data
+        replace(fhb, buf, size);
+
+        // Return the number of the file header block
+        return fhb;
+
+    } catch(...) {
+
+        // Don't leave an incomplete file behind
+        rm(fhb);
+        throw;
+    }
 }
 
 BlockNr
@@ -400,6 +413,7 @@ FileSystem::move(BlockNr item, BlockNr dest, const FSName &name)
 
     // Insert into the destination directory
     link(dest, item);
+    fetch(item).mutate().updateChecksum();
 }
 
 void
@@ -463,6 +477,11 @@ FileSystem::replace(BlockNr fhb,
                     std::vector<BlockNr> listBlocks,
                     std::vector<BlockNr> dataBlocks)
 {
+    // Only proceed if the new contents fit. Otherwise, keep the old contents.
+    if (!allocator.allocatable(size, listBlocks, dataBlocks)) {
+        throw FSError(FSError::FS_OUT_OF_SPACE);
+    }
+
     auto &fhbNode = fetch(fhb).mutate();
 
     // Number of data block references held in a file header or list block
@@ -471,6 +490,7 @@ FileSystem::replace(BlockNr fhb,
     // Start with a clean reference area
     fhbNode.setNextListBlockRef(0);
     fhbNode.setNextDataBlockRef(0);
+    fhbNode.setFirstDataBlockRef(0);
     fhbNode.setNumDataBlockRefs(0);
     for (isize i = 0; i < numRefs; i++) fhbNode.setDataBlockRef(i, 0);
 
@@ -594,10 +614,17 @@ FileSystem::reclaim(BlockNr fhb)
 {
     auto &node = fetch(fhb);
 
+    auto release = [&](BlockNr nr) {
+
+        allocator.markAsFree(nr);
+        allocator.updateChecksum(nr);
+        cache.erase(nr);
+    };
+
     if (node.isDirectory()) {
 
         // Remove user directory block
-        allocator.markAsFree(node.nr); cache.erase(node.nr);
+        release(fhb);
 
     } else if (node.isFile()) {
 
@@ -606,9 +633,9 @@ FileSystem::reclaim(BlockNr fhb)
         auto listBlocks = collectListBlocks(node.nr);
 
         // Remove all blocks
-        allocator.markAsFree(node.nr); cache.erase(node.nr);
-        for (auto &it : dataBlocks) { allocator.markAsFree(it); cache.erase(it); }
-        for (auto &it : listBlocks) { allocator.markAsFree(it); cache.erase(it); }
+        release(fhb);
+        for (auto &it : dataBlocks) { release(it); }
+        for (auto &it : listBlocks) { release(it); }
     }
 }
 

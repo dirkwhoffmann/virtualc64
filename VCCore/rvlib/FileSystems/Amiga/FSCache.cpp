@@ -236,7 +236,9 @@ FSCache::modify(BlockNr nr, std::vector<FSBlockType> types)
 void
 FSCache::erase(BlockNr nr)
 {
-    if (blocks.contains(nr)) { blocks.erase(nr); }
+    // An erased block must not be written back
+    blocks.erase(nr);
+    dirty.erase(nr);
 }
 
 void

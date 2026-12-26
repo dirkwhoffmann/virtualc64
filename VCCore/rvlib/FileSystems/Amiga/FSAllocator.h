@@ -48,6 +48,11 @@ public:
     // Returns true if at least 'count' free blocks are available
     [[nodiscard]] bool allocatable(isize count) const noexcept;
 
+    // Returns true if a file fits, given the blocks it already occupies
+    [[nodiscard]] bool allocatable(isize bytes,
+                                   const std::vector<BlockNr> &listBlocks,
+                                   const std::vector<BlockNr> &dataBlocks) const noexcept;
+
     // Seeks a free block and marks it as allocated
     BlockNr allocate();
 
@@ -74,6 +79,22 @@ public:
     [[nodiscard]] bool isUnallocated(BlockNr nr) const noexcept;
     [[nodiscard]] bool isAllocated(BlockNr nr) const noexcept { return !isUnallocated(nr); }
 
+    /* Checks if a block can be allocated.
+     *
+     * The bitmap decides whether a block is in use. The contents say little:
+     * a data block in an FFS volume may consist of zeros only, and the blocks
+     * of a deleted file keep their old data. However, if the bitmap cannot be
+     * trusted, only blocks that look empty are handed out.
+     */
+    [[nodiscard]] bool isAvailable(BlockNr nr) const noexcept;
+
+    /* Checks if the bitmap entry of a certain block can be trusted.
+     *
+     * This is the case if the root block marks the bitmap as valid and refers
+     * to the bitmap block at the location where we expect it.
+     */
+    [[nodiscard]] bool isTrusted(BlockNr nr) const noexcept;
+
     // Returns the number of allocated or unallocated blocks
     [[nodiscard]] isize numUnallocated() const noexcept;
     [[nodiscard]] isize numAllocated() const noexcept;
@@ -82,6 +103,9 @@ public:
     void markAsAllocated(BlockNr nr) { setAllocBit(nr, 0); }
     void markAsFree(BlockNr nr) { setAllocBit(nr, 1); }
     void setAllocBit(BlockNr nr, bool value);
+
+    // Updates the checksum of the bitmap block managing a certain block
+    void updateChecksum(BlockNr nr);
 
     /* Marks a whole range of blocks, 'from' and 'to' included.
      *

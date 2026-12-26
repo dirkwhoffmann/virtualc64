@@ -1634,6 +1634,12 @@ FSBlock::writeBootBlock(BootBlockId id, isize page)
 }
 
 bool
+FSBlock::hasValidBitmap() const
+{
+    return type == FSBlockType::ROOT && get32(-50) == 0xFFFFFFFF;
+}
+
+bool
 FSBlock::addBitmapBlockRefs(std::vector<BlockNr> &refs)
 {
     assert(type == FSBlockType::ROOT);
@@ -1650,7 +1656,7 @@ FSBlock::addBitmapBlockRefs(std::vector<BlockNr> &refs)
     auto *ext = getNextBmExtBlock();
     while (ext && it != refs.end()) {
         ext->mutate().addBitmapBlockRefs(refs, it);
-        ext = getNextBmExtBlock();
+        ext = ext->getNextBmExtBlock();
     }
     return it == refs.end();
 }

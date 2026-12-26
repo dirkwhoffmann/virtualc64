@@ -136,7 +136,7 @@ PosixAdapter::open(const fs::path &path, u32 flags)
 
     // Evaluate flags
     if ((flags & O_TRUNC) && (flags & (O_WRONLY | O_RDWR))) {
-        fs.resize(node, 0);
+        resizeFile(node, 0);
     }
     if (flags & O_APPEND) {
         handle.offset = lseek(ref, 0, SEEK_END);
@@ -214,8 +214,7 @@ PosixAdapter::getHandle(HandleRef ref)
 BlockNr
 PosixAdapter::ensureFile(const fs::path &path)
 {
-    // TODO
-    return 0;
+    return fs.seek(path);
 }
 
 /*
@@ -312,7 +311,16 @@ PosixAdapter::resize(const fs::path &path, isize size)
 {
     if (wp) throw FSError(FSError::FS_READ_ONLY);
     
-    fs.resize(ensureFile(path), size);
+    resizeFile(ensureFile(path), size);
+}
+
+void
+PosixAdapter::resizeFile(BlockNr node, isize size)
+{
+    fs.resize(node, size);
+
+    // Discard the outdated copy. The file is read from disk again when needed.
+    if (auto *info = getMeta(node); info) info->cache.dealloc();
 }
 
 isize
@@ -363,8 +371,17 @@ PosixAdapter::write(HandleRef ref, std::span<const u8> buffer)
     // Update data
     std::memcpy(meta.cache.ptr + handle.offset, buffer.data(), count);
 
-    // Write back
-    fs.replace(handle.node, meta.cache);
+    try {
+
+        // Write back
+        fs.replace(handle.node, meta.cache);
+
+    } catch(...) {
+
+        // Discard the unsaved data. The file is read from disk again when needed.
+        meta.cache.dealloc();
+        throw;
+    }
 
     return isize(count);
 }

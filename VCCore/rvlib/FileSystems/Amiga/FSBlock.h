@@ -358,6 +358,9 @@ public:
     // Working with bitmap blocks
     //
 
+    // Checks if the root block marks the allocation bitmap as valid
+    bool hasValidBitmap() const;
+
     // Adds bitmap block references to the root block or an extension block
     bool addBitmapBlockRefs(std::vector<BlockNr> &refs);
     void addBitmapBlockRefs(std::vector<BlockNr> &refs,
