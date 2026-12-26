@@ -35,6 +35,11 @@
  *    This command set offers multiple debug command similar to the ones found in
  *    debug monitor. E.g., it is possible to inspect the registers of various
  *    components or generating a memory dump.
+ *
+ * 3. Navigator:
+ *
+ *    This command set allows to import floppy disks and analyze their CBM file
+ *    system.
  */
 
 namespace vc64 {
@@ -96,6 +101,7 @@ public:
 
     bool inCommandShell() const { return commandSet() == CommandSet::Commander; }
     bool inDebugShell() const { return commandSet() == CommandSet::Debugger; }
+    bool inNavigator() const { return commandSet() == CommandSet::Navigator; }
 
     // Returns true while a command is being executed (e.g., inside a script)
     bool isExecuting() const { return running != nullptr; }
@@ -223,6 +229,7 @@ public:
     void enterConsole(CommandSet cs) { nextCommandSet = cs; }
     void enterCommander() { enterConsole(CommandSet::Commander); }
     void enterDebugger() { enterConsole(CommandSet::Debugger); }
+    void enterNavigator() { enterConsole(CommandSet::Navigator); }
 
     // Performs a pending command set switch
     void switchConsole();

@@ -16,11 +16,17 @@
 #include "SubComponent.h"
 #include "RSCommand.h"
 #include "TextStorage.h"
-#include "utl/io/Parser.h"
+#include "FileSystems/CBM/FileSystem.h"
+#include "Images/D64/D64File.h"
+#include "utl/io.h"
 
 namespace vc64 {
 
 class RetroShell;
+class Drive;
+
+using retro::vault::BlockNr;
+using retro::vault::Volume;
 
 class ConsoleDelegate {
 
@@ -64,8 +70,8 @@ public:
 /* The console is the text-based front end of RetroShell. It manages the text
  * storage, the user input line, and the command tree. Which commands are
  * available is determined by the currently active command set. Switching
- * between the different shells (Commander, Debugger) is implemented by
- * rebuilding the command tree from scratch.
+ * between the different shells (Commander, Debugger, Navigator) is implemented
+ * by rebuilding the command tree from scratch.
  */
 class Console final : public SubComponent, public ConsoleDelegate {
 
@@ -122,6 +128,14 @@ protected:
 
     // Commander: Indicates if the welcome message has been printed
     bool welcomed = false;
+
+    // Navigator: The imported volume (a private copy of the disk in the drive)
+    std::unique_ptr<retro::vault::D64File> d64;
+    std::unique_ptr<Volume> cbmVol;
+    std::unique_ptr<retro::vault::cbm::FileSystem> cbmFs;
+
+    // Navigator: Currently observed block
+    BlockNr cb = 0;
 
 
     //
@@ -330,6 +344,7 @@ protected:
 
     // Auto-completes an argument list
     void autoComplete(Tokens &argv);
+    void defaultAutoComplete(Tokens &argv);
 
     // Strips off the command tokens and returns a pointer to the command
     std::pair<RSCommand *, std::vector<string>> seekCommand(const string &argv);
@@ -401,6 +416,7 @@ protected:
     void initCommonCommands(RSCommand &root);
     void initCommanderCommands(RSCommand &root);
     void initDebuggerCommands(RSCommand &root);
+    void initNavigatorCommands(RSCommand &root);
 
     const char *registerComponent(ConfigurableComponent &c, usize flags = 0);
     const char *registerComponent(ConfigurableComponent &c, RSCommand &root, usize flags = 0);
@@ -421,6 +437,7 @@ protected:
 
     // Displays a help text for a (partially typed in) command
     void help(std::ostream &os, const string &cmd, isize tabs);
+    void defaultHelp(std::ostream &os, const string &cmd, isize tabs);
 
     // Creates a textual description of an error
     void describe(const std::exception &exc, isize line = 0, const string &cmd = "");
@@ -458,6 +475,45 @@ protected:
 
     string debuggerPrompt();
     void debuggerPause();
+
+
+    //
+    // Command set: Navigator
+    //
+
+protected:
+
+    string navPrompt();
+    void navAutoComplete(Tokens &argv);
+    void navHelp(std::ostream &os, const string &argv, isize tabs);
+    string navAutoCompleteFilename(const string &input, usize flags) const;
+
+    BlockNr navParseBlock(const string &arg);
+    BlockNr navParseBlock(const Arguments &argv, const string &token);
+    BlockNr navParseBlock(const Arguments &argv, const string &token, BlockNr fallback);
+    BlockNr navParseFile(const string &arg);
+    BlockNr navParseFile(const Arguments &argv, const string &token);
+    BlockNr navParseFile(const Arguments &argv, const string &token, BlockNr fallback);
+    BlockNr navParseFileOrBlock(const string &arg);
+    BlockNr navParseFileOrBlock(const Arguments &argv, const string &token);
+    BlockNr navParseFileOrBlock(const Arguments &argv, const string &token, BlockNr fallback);
+
+    std::pair<utl::DumpOpt,utl::DumpFmt> navParseDumpOpts(const Arguments &argv);
+
+public:
+
+    // Imports the file system from a floppy drive (creates a copy)
+    void navImport(Drive &drive);
+
+    // Imports a file or a folder from the host file system
+    void navImport(const fs::path &path);
+
+    // Inserts a disk with the current file system into a floppy drive
+    void navExport(Drive &drive);
+
+    // Throws an exception if the file system fails to match the condition
+    void navRequireFS() const;
+    void navRequireFormattedFS() const;
 };
 
 }

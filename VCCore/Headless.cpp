@@ -641,6 +641,10 @@ Headless::smokeTestScript[] = {
 
     "server",
 
+    // Enter the navigator
+    "navigator",
+    "commander",
+
     "shutdown",
 
     nullptr

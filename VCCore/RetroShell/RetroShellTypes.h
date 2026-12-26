@@ -28,13 +28,14 @@ namespace vc64 {
 enum class CommandSet
 {
     Commander,                           ///< Commands for controlling the emulator
-    Debugger                             ///< Commands for debugging the emulator
+    Debugger,                            ///< Commands for debugging the emulator
+    Navigator                            ///< Commands for browsing CBM file systems
 };
 
 struct CommandSetEnum : utl::Reflectable<CommandSetEnum, CommandSet>
 {
     static constexpr long minVal = 0;
-    static constexpr long maxVal = long(CommandSet::Debugger);
+    static constexpr long maxVal = long(CommandSet::Navigator);
 
     static const char *_key(CommandSet value)
     {
@@ -42,6 +43,7 @@ struct CommandSetEnum : utl::Reflectable<CommandSetEnum, CommandSet>
 
             case CommandSet::Commander:     return "COMMANDER";
             case CommandSet::Debugger:      return "DEBUGGER";
+            case CommandSet::Navigator:     return "NAVIGATOR";
         }
         return "???";
     }

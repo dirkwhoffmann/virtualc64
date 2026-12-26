@@ -157,6 +157,7 @@ Console::prompt()
 
         case CommandSet::Commander:     return commanderPrompt();
         case CommandSet::Debugger:      return debuggerPrompt();
+        case CommandSet::Navigator:     return navPrompt();
     }
     return "";
 }
@@ -192,6 +193,7 @@ Console::initCommands()
 
         case CommandSet::Commander:     initCommanderCommands(root); break;
         case CommandSet::Debugger:      initDebuggerCommands(root); break;
+        case CommandSet::Navigator:     initNavigatorCommands(root); break;
     }
 }
 
@@ -631,6 +633,16 @@ Console::autoComplete(const string& userInput)
 void
 Console::autoComplete(Tokens &argv)
 {
+    switch (commandSet) {
+
+        case CommandSet::Navigator:     navAutoComplete(argv); break;
+        default:                        defaultAutoComplete(argv); break;
+    }
+}
+
+void
+Console::defaultAutoComplete(Tokens &argv)
+{
     RSCommand *current = &getRoot();
     string prefix, token;
 
@@ -997,6 +1009,16 @@ Console::argUsage(const RSCommand& current, const string &prefix)
 void
 Console::help(std::ostream &os, const string& userInput, isize tabs)
 {
+    switch (commandSet) {
+
+        case CommandSet::Navigator:     navHelp(os, userInput, tabs); break;
+        default:                        defaultHelp(os, userInput, tabs); break;
+    }
+}
+
+void
+Console::defaultHelp(std::ostream &os, const string& userInput, isize tabs)
+{
     if (auto [cmd, args] = seekCommand(userInput); cmd) {
         cmd->printHelp(os);
     }
@@ -1090,6 +1112,16 @@ Console::initCommonCommands(RSCommand &root)
             }
         });
 
+        root.add({
+
+            .tokens = { "navigator" },
+            .chelp  = { "Enter the file system console" },
+
+            .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+                shell.enterNavigator();
+            }
+        });
 
         root.add({
 

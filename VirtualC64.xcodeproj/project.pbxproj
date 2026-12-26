@@ -87,6 +87,8 @@
 		5033EFAB2E92A07000C3E0EE /* MyToolbarItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5033EFAA2E92A06B00C3E0EE /* MyToolbarItems.swift */; };
 		5033EFAD2E92A0CE00C3E0EE /* Symbol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5033EFAC2E92A0CA00C3E0EE /* Symbol.swift */; };
 		5036E0B7261AEF000048E66A /* Console.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5036E0AF261AEF000048E66A /* Console.cpp */; };
+		50C64A022FF0000100A1B2C3 /* NavigatorConsole.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50C64A012FF0000100A1B2C3 /* NavigatorConsole.cpp */; };
+		50C64A032FF0000100A1B2C3 /* NavigatorConsole.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50C64A012FF0000100A1B2C3 /* NavigatorConsole.cpp */; };
 		5036E0B9261AEF000048E66A /* RSCommand.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5036E0B2261AEF000048E66A /* RSCommand.cpp */; };
 		5036E0BA261AEF000048E66A /* RetroShell.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5036E0B3261AEF000048E66A /* RetroShell.cpp */; };
 		5038CA8F20B6C263000D9193 /* CPUInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5038CA8E20B6C263000D9193 /* CPUInspector.swift */; };
@@ -884,6 +886,7 @@
 		5033EFAC2E92A0CA00C3E0EE /* Symbol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Symbol.swift; sourceTree = "<group>"; };
 		5036E0AE261AEF000048E66A /* RetroShell.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = RetroShell.h; sourceTree = "<group>"; };
 		5036E0AF261AEF000048E66A /* Console.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Console.cpp; sourceTree = "<group>"; };
+		50C64A012FF0000100A1B2C3 /* NavigatorConsole.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = NavigatorConsole.cpp; sourceTree = "<group>"; };
 		5036E0B1261AEF000048E66A /* Console.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Console.h; sourceTree = "<group>"; };
 		5036E0B2261AEF000048E66A /* RSCommand.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = RSCommand.cpp; sourceTree = "<group>"; };
 		5036E0B3261AEF000048E66A /* RetroShell.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = RetroShell.cpp; sourceTree = "<group>"; };
@@ -1969,6 +1972,7 @@
 				5036E0B3261AEF000048E66A /* RetroShell.cpp */,
 				5036E0B1261AEF000048E66A /* Console.h */,
 				5036E0AF261AEF000048E66A /* Console.cpp */,
+				50C64A012FF0000100A1B2C3 /* NavigatorConsole.cpp */,
 				50B7E26B2813F8C400A405A3 /* TextStorage.h */,
 				50B7E26A2813F8C400A405A3 /* TextStorage.cpp */,
 				5036E0B4261AEF000048E66A /* RSCommand.h */,
@@ -3613,6 +3617,7 @@
 				50726F852961C9F10031F2F5 /* CartridgeRom.cpp in Sources */,
 				50726FAD2961CA1C0031F2F5 /* CRTFile.cpp in Sources */,
 				50726FB62961CA290031F2F5 /* Console.cpp in Sources */,
+				50C64A032FF0000100A1B2C3 /* NavigatorConsole.cpp in Sources */,
 				50726F502961C9940031F2F5 /* CoreComponent.cpp in Sources */,
 				50A194A02BDA84710046849E /* MemoryBase.cpp in Sources */,
 				50726FA72961CA1C0031F2F5 /* D64File.cpp in Sources */,
@@ -4265,6 +4270,7 @@
 				50C72DE61BC7F42100F1863B /* MachineShaders.metal in Sources */,
 				21008330D795CBC9805F886A /* Shaders.metal in Sources */,
 				5036E0B7261AEF000048E66A /* Console.cpp in Sources */,
+				50C64A022FF0000100A1B2C3 /* NavigatorConsole.cpp in Sources */,
 				50A92A202EC85E1B00F90519 /* Transport.cpp in Sources */,
 				504C439D24AF29AC00E69CAE /* version.cc in Sources */,
 				506A8A8C2B89DAF800B95383 /* SID.cpp in Sources */,
