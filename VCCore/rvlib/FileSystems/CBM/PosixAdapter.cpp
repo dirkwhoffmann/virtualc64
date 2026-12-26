@@ -170,17 +170,15 @@ PosixAdapter::unlink(const fs::path &path)
 
     auto node = fs.seek(path);
 
-    if (auto *info = getMeta(node); info) {
+    // Remove directory entry
+    auto &info = ensureMeta(node);
+    fs.unlink(node);
 
-        // Remove directory entry
-        fs.unlink(node);
+    // Decrement link count
+    if (info.linkCount > 0) info.linkCount--;
 
-        // Decrement link count
-        if (info->linkCount > 0) info->linkCount--;
-
-        // Maybe delete
-        tryReclaim(node);
-    }
+    // Maybe delete
+    tryReclaim(node);
 }
 
 void
@@ -264,8 +262,15 @@ isize
 PosixAdapter::lseek(HandleRef ref, isize offset, u16 whence)
 {
     auto &handle  = getHandle(ref);
-    // auto &node    = fs.fetch(handle.node);
-    auto fileSize = 0; // TODO // isize(node.getFileSize());
+
+    auto fileSize = [&]() {
+
+        // Cache the file if necessary
+        auto &meta = ensureMeta(handle.node);
+        if (meta.cache.empty()) { fs.extractData(handle.node, meta.cache); }
+
+        return meta.cache.size;
+    };
 
     isize newOffset;
 
@@ -273,7 +278,7 @@ PosixAdapter::lseek(HandleRef ref, isize offset, u16 whence)
 
         case SEEK_SET:  newOffset = offset; break;
         case SEEK_CUR:  newOffset = handle.offset + offset; break;
-        case SEEK_END:  newOffset = fileSize + offset; break;
+        case SEEK_END:  newOffset = fileSize() + offset; break;
 
         default:
             throw FSError(FSError::FS_INVALID_ARGUMENT, "whence: " + std::to_string(whence));

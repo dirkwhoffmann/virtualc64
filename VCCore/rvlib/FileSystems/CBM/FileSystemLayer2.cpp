@@ -163,7 +163,16 @@ FileSystem::unlink(BlockNr node)
         for (auto &b : dirBlocks) {
 
             forEachDirEntry(b, [&](FSDirEntry *e) {
-                if (e->firstDataTrack == ts->t && e->firstDataSector == ts->s) *e = {};
+
+                if (e->firstDataTrack == ts->t && e->firstDataSector == ts->s) {
+
+                    // The first entry holds the link to the next directory block
+                    auto track = e->nextDirTrack, sector = e->nextDirSector;
+
+                    *e = {};
+                    e->nextDirTrack  = track;
+                    e->nextDirSector = sector;
+                }
             });
         }
     }

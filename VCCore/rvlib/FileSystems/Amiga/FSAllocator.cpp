@@ -227,7 +227,7 @@ FSAllocator::allocateFileBlocks(isize bytes,
     isize refsPerBlock          = (traits.bsize / 4) - 56;
     isize refsInHeaderBlock     = std::min(numDataBlocks, refsPerBlock);
     isize refsInListBlocks      = numDataBlocks - refsInHeaderBlock;
-    isize refsInLastListBlock   = refsInListBlocks % refsPerBlock;
+    isize refsInLastListBlock   = refsInListBlocks - std::max(isize(0), numListBlocks - 1) * refsPerBlock;
 
     logmsg(LOG_FS, "                   Data bytes : %td\n", bytes);
     logmsg(LOG_FS, "         Required data blocks : %td\n", numDataBlocks);
