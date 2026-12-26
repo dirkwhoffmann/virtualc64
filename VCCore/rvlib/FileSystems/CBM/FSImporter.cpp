@@ -93,8 +93,18 @@ FSImporter::import(const fs::directory_entry &entry)
     const auto name = entry.path().filename();
     auto fsname = PETName<16>(name);
 
-    // Skip hidden files
+    // Skip hidden files and folders
     if (isHidden(name)) return;
+
+    if (entry.is_directory()) {
+
+        // CBM file systems are flat. Add the files inside the folder instead.
+        // Linked folders are skipped, because they may form a cycle.
+        if (!entry.is_symlink()) {
+            for (const auto &child : fs::directory_iterator(entry)) import(child);
+        }
+        return;
+    }
 
     logmsg(LOG_FS, "  Importing file %s\n", path.c_str());
 
