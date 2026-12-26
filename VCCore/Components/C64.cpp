@@ -602,17 +602,17 @@ C64::presetOptions(ModelPreset model)
 
             case ModelPreset::NTSC:
 
-                return { VICIIRev::NTSC_6567, false, CIARev::MOS_6526, false,
+                return { VICIIRev::NTSC_6567, false, CIARev::MOS_6526, true,
                          SIDRevision::MOS_6581, PowerGrid::STABLE_60HZ, GlueLogic::DISCRETE };
 
             case ModelPreset::NTSC_II:
 
-                return { VICIIRev::NTSC_8562, true, CIARev::MOS_8521, true,
+                return { VICIIRev::NTSC_8562, true, CIARev::MOS_8521, false,
                          SIDRevision::MOS_8580, PowerGrid::STABLE_60HZ, GlueLogic::IC };
 
             case ModelPreset::NTSC_OLD:
 
-                return { VICIIRev::NTSC_6567_R56A, false, CIARev::MOS_6526, false,
+                return { VICIIRev::NTSC_6567_R56A, false, CIARev::MOS_6526, true,
                          SIDRevision::MOS_6581, PowerGrid::STABLE_60HZ, GlueLogic::DISCRETE };
         }
         fatalError;

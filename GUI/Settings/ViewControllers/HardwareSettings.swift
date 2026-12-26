@@ -218,7 +218,7 @@ class HardwareSettingsViewController: SettingsViewController {
             config?.vicRevision = vc64.VICIIRev.NTSC_6567.rawValue
             config?.vicGrayDotBug = false
             config?.ciaRevision = vc64.CIARev.MOS_6526.rawValue
-            config?.ciaTimerBBug = false
+            config?.ciaTimerBBug = true
             config?.sidRevision = vc64.SIDRevision.MOS_6581.rawValue
             config?.glueLogic = vc64.GlueLogic.DISCRETE.rawValue
             config?.powerGrid = vc64.PowerGrid.STABLE_60HZ.rawValue
@@ -227,7 +227,7 @@ class HardwareSettingsViewController: SettingsViewController {
             config?.vicRevision = vc64.VICIIRev.NTSC_8562.rawValue
             config?.vicGrayDotBug = true
             config?.ciaRevision = vc64.CIARev.MOS_8521.rawValue
-            config?.ciaTimerBBug = true
+            config?.ciaTimerBBug = false
             config?.sidRevision = vc64.SIDRevision.MOS_8580.rawValue
             config?.glueLogic = vc64.GlueLogic.IC.rawValue
             config?.powerGrid = vc64.PowerGrid.STABLE_60HZ.rawValue
@@ -236,7 +236,7 @@ class HardwareSettingsViewController: SettingsViewController {
             config?.vicRevision = vc64.VICIIRev.NTSC_6567_R56A.rawValue
             config?.vicGrayDotBug = false
             config?.ciaRevision = vc64.CIARev.MOS_6526.rawValue
-            config?.ciaTimerBBug = false
+            config?.ciaTimerBBug = true
             config?.sidRevision = vc64.SIDRevision.MOS_6581.rawValue
             config?.glueLogic = vc64.GlueLogic.DISCRETE.rawValue
             config?.powerGrid = vc64.PowerGrid.STABLE_60HZ.rawValue
