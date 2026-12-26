@@ -140,11 +140,24 @@ FSAllocator::advance(TSLink ts)
         s = next[traits.speedZone(ts)][s];
 
         // Move to the next track if we've wrapped over
-        if (s == 0) t = t >= traits.numTracks() ? 1 : t == 17 ? 19 : t + 1;
+        if (s == 0) t = t >= std::min(traits.numTracks(), numMappedTracks) ? 1 : t == 17 ? 19 : t + 1;
     }
 
     assert(traits.isValidLink(TSLink{t,s}));
     return TSLink{t,s};
+}
+
+bool
+FSAllocator::isMapped(TSLink ts) const noexcept
+{
+    return ts.t >= 1 && ts.t <= numMappedTracks;
+}
+
+bool
+FSAllocator::isMapped(BlockNr nr) const noexcept
+{
+    auto ts = traits.tsLink(nr);
+    return ts && isMapped(*ts);
 }
 
 bool
@@ -162,6 +175,9 @@ bool
 FSAllocator::isFree(TSLink ts) const noexcept
 {
     assert(traits.isValidLink(ts));
+
+    // Never hand out blocks that are not covered by the BAM
+    if (!isMapped(ts)) return false;
 
     auto &bam       = fs.fetchBAM();
     auto *data      = bam.data();
@@ -210,6 +226,9 @@ FSAllocator::setAllocBit(TSLink ts, bool value)
 {
     assert(traits.isValidLink(ts));
 
+    // The BAM has no entry for this block (the disk name is stored there)
+    if (!isMapped(ts)) return;
+
     auto &bam       = fs.fetchBAM().mutate();
     auto *data      = bam.data();
     auto *entry     = data + (4 * ts.t);
@@ -241,6 +260,10 @@ std::vector<bool>
 FSAllocator::readBitmap(TrackNr t) const
 {
     auto numSectors = traits.numSectors(t);
+
+    // Report all blocks as allocated if the BAM has no entry for this track
+    if (t >= numMappedTracks) return std::vector<bool>(numSectors, false);
+
     auto &bam       = fs.fetchBAM();
     auto *data      = bam.data();
     auto *entry     = data + 4 + (4 * t);
@@ -282,6 +305,9 @@ FSAllocator::readBitmap() const
 void
 FSAllocator::writeBitmap(TrackNr t, const std::vector<bool> &bitmap)
 {
+    // Only proceed if the BAM has an entry for this track
+    if (t >= numMappedTracks) return;
+
     auto numSectors = traits.numSectors(t);
     auto &bam       = fs.fetchBAM().mutate();
     auto *data      = bam.data();

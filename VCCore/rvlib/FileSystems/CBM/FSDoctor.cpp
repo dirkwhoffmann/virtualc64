@@ -36,8 +36,10 @@ EXPECT_MIN(min); EXPECT_MAX(max) }
 #define EXPECT_TRACK_REF(s) \
 EXPECT_RANGE(0, traits.numTracks() + 1)
 
+// Note: 't' is a CBM track number (counted from 1). If it is 0, there is no link
+// and the sector field may contain any value.
 #define EXPECT_SECTOR_REF(t) { \
-if (isize num = traits.numSectors(t)) \
+if (isize num = traits.numSectors(isize(t) - 1)) \
 EXPECT_RANGE(0,num) else if (strict) EXPECT_MAX(255) }
 
 
@@ -169,6 +171,9 @@ FSDoctor::xrayBitmap(bool strict)
     // Check all blocks
     for (isize i = 0; i < fs.blocks(); ++i) {
 
+        // Skip blocks that are not covered by the BAM
+        if (!allocator.isMapped(BlockNr(i))) continue;
+
         bool allocated = !bitmap[i];
         bool contained = used.contains(BlockNr(i));
 
@@ -291,7 +296,8 @@ FSDoctor::xray8(BlockNr ref, isize pos, bool strict,
                 if (pos == 0) EXPECT_TRACK_REF (data[pos + 1]);
                 if (pos == 1) EXPECT_SECTOR_REF(data[pos - 1]);
 
-                if (!utl::isZero(data + pos, 0x20)) {
+                // Only check directory entries that are in use
+                if (!utl::isZero(data + (pos & ~0x1F), 0x20)) {
 
                     switch (pos & 0x1F) {
 

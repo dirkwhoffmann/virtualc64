@@ -69,7 +69,7 @@ FileSystem::formatBAM(FSFormat dos, const PETName<16> &name) {
 
         } else {
 
-            p[0] = (u8)traits.numSectors(k);
+            p[0] = (u8)traits.numSectors(k - 1); // Tracks are counted from 0 here
             p[1] = 0xFF;
             p[2] = 0xFF;
             p[3] = p[0] == 21 ? 0x1F : p[0] == 19 ? 0x07 : p[0] == 18 ? 0x03 : 0x01;

@@ -64,6 +64,16 @@ private:
 
 public:
 
+    /* Number of tracks covered by the BAM. Disks with more tracks exist, but the
+     * standard BAM has no room for them. As in the original DOS, new files are
+     * stored on tracks 1 to 35, only.
+     */
+    static constexpr isize numMappedTracks = 35;
+
+    // Checks if a block is covered by the BAM
+    [[nodiscard]] bool isMapped(BlockNr nr) const noexcept;
+    [[nodiscard]] bool isMapped(TSLink ts) const noexcept;
+
     // Checks if a block is allocated or unallocated
     bool isFree(BlockNr nr) const noexcept;
     bool isFree(TSLink ts) const noexcept;
