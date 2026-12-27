@@ -313,14 +313,14 @@ extension MyController {
             configIsDirty = true
             if let exception = exception {
 
-                // Tell the user why the request has been rejected
+                // This is an internal error, which only goes to the log
                 let cfg = msg.config
                 var item = "configuration scheme"
                 if cfg.option >= 0 {
                     item = EmulatorProxy.key(forOption: Int(cfg.option)) + " = \(cfg.value)"
                     if cfg.id >= 0 { item += " (component \(cfg.id))" }
                 }
-                showAlert(.cantConfigure, what: item + ": " + exception.what, async: true)
+                warn("Failed to change the configuration. \(item): \(exception.what)")
 
             } else if msg.config.option < 0 || emu!.c64.isWorkspaceOption(Int(msg.config.option)) {
 
