@@ -565,9 +565,9 @@ Emulator::callAsync(std::function<void()> fn, CmdQueue::Completion done)
     auto holder = std::make_shared<std::function<void()>>(std::move(fn));
 
     put(Command(Cmd::CALL, i64(0), i64(holder.get())), "",
-        [holder, done = std::move(done)](std::exception_ptr error) {
+        [holder, handler = std::move(done)](std::exception_ptr error) {
 
-        if (done) done(error);
+        if (handler) handler(error);
     });
 }
 

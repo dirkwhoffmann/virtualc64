@@ -144,7 +144,7 @@ RomManager::identify(std::span<const u8> image) const
         // Look up the database, by either checksum
         std::optional<RomTraits> traits;
         if (auto it = crc32Info.find(crc); it != crc32Info.end()) traits = it->second;
-        else if (auto it = fnv64Info.find(fnv); it != fnv64Info.end()) traits = it->second;
+        else if (auto it2 = fnv64Info.find(fnv); it2 != fnv64Info.end()) traits = it2->second;
 
         if (traits) {
 
@@ -184,7 +184,7 @@ RomManager::learn(std::span<const u8> image, u32 crc, u64 fnv)
     // Look up the database, by either checksum
     std::optional<RomTraits> traits;
     if (auto it = crc32Info.find(crc); it != crc32Info.end()) traits = it->second;
-    else if (auto it = fnv64Info.find(fnv); it != fnv64Info.end()) traits = it->second;
+    else if (auto it2 = fnv64Info.find(fnv); it2 != fnv64Info.end()) traits = it2->second;
 
     // Ask the recognizers, and add the Rom to the database if one knows it
     if (!traits && (traits = recognize(image, crc, fnv))) database.push_back(*traits);

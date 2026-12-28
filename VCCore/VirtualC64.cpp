@@ -1173,6 +1173,12 @@ CPUDebuggerAPI::disassemble(u16 addr, const string &fmt, const DasmStyle &style,
 }
 
 string
+CPUDebuggerAPI::disassemble(u16 addr, const string &fmt, DasmNumbers numbers, isize *len) const
+{
+    return disassemble(addr, fmt, cpu->dasmStyle(numbers), len);
+}
+
+string
 CPUDebuggerAPI::disassembleRecorded(isize nr, const string &fmt, const DasmStyle &style, isize *len) const
 {
     VC64_PUBLIC
@@ -1183,6 +1189,12 @@ CPUDebuggerAPI::disassembleRecorded(isize nr, const string &fmt, const DasmStyle
     if (len) *len = length;
 
     return result;
+}
+
+string
+CPUDebuggerAPI::disassembleRecorded(isize nr, const string &fmt, DasmNumbers numbers, isize *len) const
+{
+    return disassembleRecorded(nr, fmt, cpu->dasmStyle(numbers), len);
 }
 
 string

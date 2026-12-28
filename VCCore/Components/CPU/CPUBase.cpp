@@ -231,6 +231,24 @@ CPU::checkOption(Opt opt, i64 value)
     }
 }
 
+DasmStyle
+CPU::dasmStyle(DasmNumbers numbers) const
+{
+    DasmNumberFormat format = {
+
+        .prefix = "",
+        .radix = u8(numbers == DasmNumbers::HEX || numbers == DasmNumbers::HEX0 ? 16 : 10),
+        .upperCase = true,
+        .fill = numbers == DasmNumbers::HEX0 || numbers == DasmNumbers::DEC0 ? '0' : '\0',
+        .plainZero = false
+    };
+
+    auto style = getDasmStyle();
+    style.instr = format;
+    style.data = format;
+    return style;
+}
+
 void
 CPU::setOption(Opt opt, i64 value)
 {
@@ -241,41 +259,7 @@ CPU::setOption(Opt opt, i64 value)
         case Opt::DASM_NUMBERS:
         {
             config.dasmNumbers = (DasmNumbers)value;
-            
-            u8 radix; char fill;
-            
-            switch (config.dasmNumbers) {
-                    
-                case DasmNumbers::HEX:  radix = 16; fill = '\0'; break;
-                case DasmNumbers::HEX0: radix = 16; fill = '0';  break;
-                case DasmNumbers::DEC:  radix = 10; fill = '\0'; break;
-                case DasmNumbers::DEC0: radix = 10; fill = '0';  break;
-                    
-                default:
-                    fatalError;
-            }
-            
-            DasmNumberFormat instrFormat = {
-                
-                .prefix = "",
-                .radix = radix,
-                .upperCase = true,
-                .fill = fill,
-                .plainZero = false
-            };
-            DasmNumberFormat dataFormat = {
-                
-                .prefix = "",
-                .radix = radix,
-                .upperCase = true,
-                .fill = fill,
-                .plainZero = false
-            };
-            
-            auto style = getDasmStyle();
-            style.instr = instrFormat;
-            style.data = dataFormat;
-            setDasmStyle(style);
+            setDasmStyle(dasmStyle(config.dasmNumbers));
             return;
         }
         default:
