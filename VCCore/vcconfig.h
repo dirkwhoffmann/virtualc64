@@ -36,10 +36,10 @@ static constexpr int VER_SUBMINOR   = 0;
 static constexpr int VER_BETA       = 1;
 
 // Snapshot version number
-static constexpr int SNP_MAJOR      = 6;
-static constexpr int SNP_MINOR      = 2;
-static constexpr int SNP_SUBMINOR   = 3;
-static constexpr int SNP_BETA       = 0;
+static constexpr int SNP_MAJOR      = 7;
+static constexpr int SNP_MINOR      = 0;
+static constexpr int SNP_SUBMINOR   = 0;
+static constexpr int SNP_BETA       = 1;
 
 
 //
