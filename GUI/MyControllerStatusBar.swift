@@ -497,8 +497,6 @@ extension MyController {
     @IBAction
     func infoAction(_ sender: Any!) {
         
-        print("infoAction")
-        
         if let emu = emu, let info = infoText {
             
             // Get some auxiliary debug information from the emulator

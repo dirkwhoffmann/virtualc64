@@ -6520,7 +6520,6 @@
                         <outlet property="rshInfo" destination="6vX-2b-thO" id="eDC-Wc-Sm5"/>
                         <outlet property="rshPath" destination="D9k-dw-Y2U" id="AIL-8u-Nhr"/>
                         <outlet property="rshPort" destination="ZhW-jN-iF7" id="ZEK-mV-bGL"/>
-                        <outlet property="rshStatus" destination="tn3-jv-buQ" id="ADw-YB-bAq"/>
                         <outlet property="rshStatusIcon" destination="7cX-VD-4fP" id="Vpo-W9-zxy"/>
                         <outlet property="rshStatusText" destination="tn3-jv-buQ" id="fjK-hl-nAE"/>
                         <outlet property="rshTransport" destination="W6h-e0-sQj" id="DaS-39-IeG"/>

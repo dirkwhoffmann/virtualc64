@@ -179,7 +179,7 @@ extension URL {
         loginfo(.exec, "args = \(args)")
         
         let result = FileManager.exec(launchPath: exec, arguments: args)
-        print("\(result)")
+        loginfo(.exec, "result = \(result)")
         
         // Collect all extracted URLs with a supported file type
         let urls = try tmp.contents(allowedTypes: URL.unpackableTypes)

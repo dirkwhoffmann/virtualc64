@@ -1871,8 +1871,6 @@ static NSString *padded(const string &dump, NSInteger pads)
 
 - (instancetype) initWithDrive:(DriveProxy *)drive
 {
-    NSLog(@"DiskAnalyzerProxy::initWithDrive");
-
     if (!(self = [super init])) return self;
     obj = new DiskAnalyzer(((VirtualC64 *)drive->emu)->getDrive([drive info].id));
 
@@ -1881,8 +1879,6 @@ static NSString *padded(const string &dump, NSInteger pads)
 
 - (void)dealloc
 {
-    NSLog(@"DiskAnalyzerProxy::dealloc");
-    
     if (obj) delete (DiskAnalyzer *)obj;
 }
 

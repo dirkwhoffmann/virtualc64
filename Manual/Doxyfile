@@ -5,7 +5,7 @@
 # Everything below them (components, internals) is deliberately left out.
 
 PROJECT_NAME           = "VirtualC64"
-PROJECT_NUMBER         = "v5.0 beta"
+PROJECT_NUMBER         = "v7.0b1"
 PROJECT_BRIEF          = "Commodore 64 Emulator"
 OUTPUT_DIRECTORY       = build/doxygen
 CREATE_SUBDIRS         = NO
