@@ -118,6 +118,7 @@ public:
     //
 
     void loadChip(isize nr, const CRTFile &crt) override;
+    std::vector<ChipPacket> chipPackets() const override;
 
 
     //

@@ -12,6 +12,7 @@
 
 #include "vcconfig.h"
 #include "FlashRom.h"
+#include <algorithm>
 
 namespace vc64 {
 
@@ -58,6 +59,20 @@ FlashRom::loadBank(isize bank, u8 *data)
 {
     assert(data);
     memcpy(rom + (u32)bank * 0x2000, data, 0x2000);
+}
+
+const u8 *
+FlashRom::bankData(isize bank) const
+{
+    assert(isBankNumber(bank));
+    return rom + bank * 0x2000;
+}
+
+bool
+FlashRom::isErased(isize bank) const
+{
+    auto *data = bankData(bank);
+    return std::all_of(data, data + 0x2000, [](u8 value) { return value == 0xFF; });
 }
 
 void

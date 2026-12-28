@@ -98,6 +98,34 @@ EasyFlash::loadChip(isize nr, const CRTFile &crt)
     }
 }
 
+std::vector<Cartridge::ChipPacket>
+EasyFlash::chipPackets() const
+{
+    std::vector<ChipPacket> result;
+
+    auto add = [&](const FlashRom &flash, isize bank, u16 addr) {
+
+        // Skip erased banks. They are restored when the cartridge is created.
+        if (flash.isErased(bank)) return;
+
+        result.push_back({
+
+            .type           = 2,
+            .bank           = u16(bank),
+            .loadAddress    = addr,
+            .size           = 0x2000,
+            .data           = flash.bankData(bank)
+        });
+    };
+
+    for (isize bank = 0; FlashRom::isBankNumber(bank); bank++) {
+
+        add(flashRomL, bank, 0x8000);
+        add(flashRomH, bank, 0xA000);
+    }
+    return result;
+}
+
 u8
 EasyFlash::peek(u16 addr)
 {

@@ -1054,9 +1054,6 @@ extension MyController: NSMenuItemValidation {
 
         if let emu = emu {
 
-            // Ask user to continue if the tape contains modified data (TODO)
-            // if !proceedWithUnsavedFloppyDisk(drive: drive) { return }
-
             mySavePanel.configure(types: [ .tap ], prompt: "Export")
             mySavePanel.open(for: window, { result in
 
@@ -1199,9 +1196,6 @@ extension MyController: NSMenuItemValidation {
     @IBAction func exportCartridgeAction(_ sender: Any!) {
 
         if let emu = emu {
-
-            // Ask user to continue if the cartridge contains modified data (TODO)
-            // if !proceedWithUnsavedFloppyDisk(drive: drive) { return }
 
             mySavePanel.configure(types: [ .crt ], prompt: "Export")
             mySavePanel.open(for: window, { result in

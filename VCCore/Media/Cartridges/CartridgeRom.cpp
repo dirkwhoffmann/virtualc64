@@ -35,6 +35,23 @@ CartridgeRom::~CartridgeRom()
     delete[] rom;
 }
 
+CartridgeRom&
+CartridgeRom::operator= (const CartridgeRom& other)
+{
+    // Reallocate memory if the size differs
+    if (!rom || size != other.size) {
+
+        delete[] rom;
+        rom = new u8[other.size];
+    }
+    memcpy(rom, other.rom, other.size);
+
+    CLONE(size)
+    CLONE(loadAddress)
+
+    return *this;
+}
+
 void
 CartridgeRom::operator << (SerCounter &worker)
 {

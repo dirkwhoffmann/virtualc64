@@ -59,6 +59,8 @@ public:
     CartridgeRom(C64 &ref, u16 _size, u16 _loadAddress, const u8 *buf = nullptr);
     ~CartridgeRom();
 
+    CartridgeRom& operator= (const CartridgeRom& other);
+
 
     //
     // Methods from Serializable

@@ -478,6 +478,19 @@ public:
     // Exporting
     //
 
+    // A chip packet as it is stored in a CRT file
+    struct ChipPacket {
+
+        u16 type;           // 0 = ROM, 1 = RAM, 2 = Flash ROM
+        u16 bank;
+        u16 loadAddress;
+        u16 size;
+        const u8 *data;
+    };
+
+    // Returns the chip packets to export
+    virtual std::vector<ChipPacket> chipPackets() const;
+
     // MediaFile *exportCRT() const;
     void exportCRT(Buffer<u8> &buffer) const;
     void exportCRT(const fs::path &path) const;

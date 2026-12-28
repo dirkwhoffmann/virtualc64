@@ -82,6 +82,7 @@ public:
 
         CLONE(state)
         CLONE(baseState)
+        memcpy(rom, other.rom, romSize);
 
         return *this;
     }
@@ -144,6 +145,12 @@ public:
      * loading the contents from a CRT file.
      */
     void loadBank(isize bank, u8 *data);
+
+    // Returns a pointer to the contents of a bank
+    const u8 *bankData(isize bank) const;
+
+    // Checks if a bank is erased (all bytes are $FF)
+    bool isErased(isize bank) const;
 
 
     //

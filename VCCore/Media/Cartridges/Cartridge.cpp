@@ -228,31 +228,28 @@ Cartridge::resetCartConfig() {
 void
 Cartridge::cloneRomAndRam(const Cartridge& other)
 {
-    // Clone ROM
-    if (numPackets != other.numPackets) {
+    // Remove surplus chip packets
+    for (isize i = other.numPackets; i < numPackets; i++) {
 
-        dealloc();
-
-        for (isize i = 0; i < other.numPackets; i++) {
-
-            assert(other.packet[i] != nullptr);
-            packet[i] = new CartridgeRom(c64);
-            packet[i] = other.packet[i];
-        }
+        delete packet[i];
+        packet[i] = nullptr;
     }
 
+    // Clone ROM (each cartridge owns its chip packets)
+    for (isize i = 0; i < other.numPackets; i++) {
+
+        assert(other.packet[i] != nullptr);
+        if (!packet[i]) packet[i] = new CartridgeRom(c64);
+        *packet[i] = *other.packet[i];
+    }
+    numPackets = other.numPackets;
+
     // Clone RAM
-    if (other.ramCapacity) {
+    bool resized = ramCapacity != other.ramCapacity;
+    if (resized) setRamCapacity(other.ramCapacity);
 
-        if (!externalRam) {
-
-            externalRam = new u8[other.ramCapacity];
-            memcpy(externalRam, other.externalRam, ramCapacity);
-
-        } else if (writes != other.writes) {
-
-            memcpy(externalRam, other.externalRam, ramCapacity);
-        }
+    if (externalRam && (resized || writes != other.writes)) {
+        memcpy(externalRam, other.externalRam, ramCapacity);
     }
 }
 
@@ -558,14 +555,33 @@ Cartridge::exportCRT(const fs::path &path) const
     CRTFile(buffer.ptr, buffer.size).writeToFile(path);
 }
 
+std::vector<Cartridge::ChipPacket>
+Cartridge::chipPackets() const
+{
+    std::vector<ChipPacket> result;
+
+    for (isize i = 0; i < numPackets; i++) {
+
+        result.push_back({
+
+            .type           = 0,
+            .bank           = u16(i),
+            .loadAddress    = packet[i]->loadAddress,
+            .size           = packet[i]->size,
+            .data           = packet[i]->rom
+        });
+    }
+    return result;
+}
+
 void
 Cartridge::exportCRT(Buffer<u8> &buffer) const
 {
+    auto chips = chipPackets();
+
     // Initialize the buffer with the proper size
     isize size = 0x40;
-    for (isize i = 0; i < numPackets; i++) {
-        size += 0x10 + packet[i]->size;
-    }
+    for (auto &chip : chips) size += 0x10 + chip.size;
     buffer.init(size, 0);
 
     // Cartridge signature
@@ -594,13 +610,13 @@ Cartridge::exportCRT(Buffer<u8> &buffer) const
 
     // Packets
     ptr += 0x40;
-    for (isize i = 0; i < numPackets; i++) {
+    for (auto &chip : chips) {
 
         // ROM signature
         strcpy((char *)ptr, "CHIP");
 
         // Length
-        isize length = packet[i]->size;
+        isize length = chip.size;
         isize totalLength = length + 0x10;
         ptr[0x4] = BYTE3(totalLength);
         ptr[0x5] = BYTE2(totalLength);
@@ -608,23 +624,23 @@ Cartridge::exportCRT(Buffer<u8> &buffer) const
         ptr[0x7] = BYTE0(totalLength);
 
         // Chip type
-        ptr[0x8] = 0x00;
-        ptr[0x9] = 0x00;
+        ptr[0x8] = HI_BYTE(chip.type);
+        ptr[0x9] = LO_BYTE(chip.type);
 
         // Bank number
-        ptr[0xA] = HI_BYTE(i);
-        ptr[0xB] = LO_BYTE(i);
+        ptr[0xA] = HI_BYTE(chip.bank);
+        ptr[0xB] = LO_BYTE(chip.bank);
 
         // Starting load address
-        ptr[0xC] = HI_BYTE(packet[i]->loadAddress);
-        ptr[0xD] = LO_BYTE(packet[i]->loadAddress);
+        ptr[0xC] = HI_BYTE(chip.loadAddress);
+        ptr[0xD] = LO_BYTE(chip.loadAddress);
 
         // ROM image size
         ptr[0xE] = HI_BYTE(length);
         ptr[0xF] = LO_BYTE(length);
 
         // Data
-        memcpy(ptr + 0x10, packet[i]->rom, length);
+        memcpy(ptr + 0x10, chip.data, length);
 
         ptr += totalLength;
     }
