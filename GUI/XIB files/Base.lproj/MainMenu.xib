@@ -340,13 +340,13 @@
                             <menuItem title="Finish line" id="EIy-tF-ngZ">
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <connections>
-                                    <action selector="stepIntoAction:" target="-1" id="XB2-CF-U3x"/>
+                                    <action selector="finishLineAction:" target="-1" id="XB2-CF-U3x"/>
                                 </connections>
                             </menuItem>
                             <menuItem title="Finish frame" id="OxB-ce-XbO">
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <connections>
-                                    <action selector="stepIntoAction:" target="-1" id="w1t-8q-JH2"/>
+                                    <action selector="finishFrameAction:" target="-1" id="w1t-8q-JH2"/>
                                 </connections>
                             </menuItem>
                             <menuItem isSeparatorItem="YES" id="qq8-Qm-VmD"/>

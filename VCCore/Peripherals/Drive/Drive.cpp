@@ -679,4 +679,15 @@ Drive::processDiskChangeEvent(EventID id)
     terminate();
 }
 
+void
+Drive::finishDiskChange()
+{
+    auto pending = [&]() {
+        return isDrive8() ? c64.eventid[SLOT_DC8] : c64.eventid[SLOT_DC9];
+    };
+
+    // The last step clears the event slot
+    while (auto id = pending()) processDiskChangeEvent(id);
+}
+
 }

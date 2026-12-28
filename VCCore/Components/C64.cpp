@@ -315,6 +315,19 @@ C64::prefix(long level, const std::source_location &loc) const
     }
 }
 
+void
+C64::_willReset(bool hard)
+{
+    /* A hard reset clears all event slots. If a disk change is in progress,
+     * finish it. Otherwise, the drive would wait for the next step forever.
+     */
+    if (hard) {
+
+        drive8.finishDiskChange();
+        drive9.finishDiskChange();
+    }
+}
+
 void 
 C64::_didReset(bool hard)
 {

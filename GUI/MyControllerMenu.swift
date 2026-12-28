@@ -532,6 +532,20 @@ extension MyController: NSMenuItemValidation {
         }
     }
     
+    @IBAction func finishLineAction(_ sender: Any!) {
+        
+        if let emu = emu {
+            emu.finishLine()
+        }
+    }
+    
+    @IBAction func finishFrameAction(_ sender: Any!) {
+        
+        if let emu = emu {
+            emu.finishFrame()
+        }
+    }
+    
     @IBAction func resetAction(_ sender: Any!) {
         
         if let emu = emu {

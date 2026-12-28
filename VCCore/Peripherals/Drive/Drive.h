@@ -615,6 +615,9 @@ public:
 
     // Carries out the disk change procedure
     void processDiskChangeEvent(EventID id);
+
+    // Carries out all remaining steps of a pending disk change at once
+    void finishDiskChange();
 };
 
 }
