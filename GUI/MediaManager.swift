@@ -35,13 +35,19 @@ class MediaManager {
     var drive9ExportRecent: NSMenuItem! { return myAppDelegate.drive9ExportRecent }
     
     // Shared list of recently inserted tapes
-    static var insertedTapes: [URL] = []
+    static var insertedTapes = UserDefaults.standard.recentFiles("Recent.Tapes") {
+        didSet { UserDefaults.standard.setRecentFiles(insertedTapes, "Recent.Tapes") }
+    }
     
     // Shared list of recently attached cartridges
-    static var attachedCartridges: [URL] = []
+    static var attachedCartridges = UserDefaults.standard.recentFiles("Recent.Cartridges") {
+        didSet { UserDefaults.standard.setRecentFiles(attachedCartridges, "Recent.Cartridges") }
+    }
     
     // Shared list of recently inserted floppy disks
-    static var insertedFloppyDisks: [URL] = []
+    static var insertedFloppyDisks = UserDefaults.standard.recentFiles("Recent.FloppyDisks") {
+        didSet { UserDefaults.standard.setRecentFiles(insertedFloppyDisks, "Recent.FloppyDisks") }
+    }
     
     // Unshared list of recently exported floppy disks
     var exportedFloppyDisks: [[URL]] = [[URL]](repeating: [URL](), count: 2)
@@ -56,7 +62,8 @@ class MediaManager {
         self.mydocument = document
         
         initUrlMenus([drive8InsertRecent, drive9InsertRecent], count: 10,
-                     action: #selector(MyController.insertRecentDiskAction(_:)))
+                     action: #selector(MyController.insertRecentDiskAction(_:)),
+                     clearAction: #selector(MyController.clearRecentlyInsertedDisksAction(_:)))
         initUrlMenus([drive8ExportRecent, drive9ExportRecent], count: 1,
                      action: #selector(MyController.exportRecentDiskAction(_:)))
     }
@@ -95,15 +102,13 @@ class MediaManager {
     //
     
     static func noteRecentlyUsedURL(_ url: URL, to list: inout [URL], size: Int) {
-        
-        if !list.contains(url) {
-            
-            // Shorten the list if it is too large
-            if list.count == size { list.remove(at: size - 1) }
-            
-            // Add new item at the beginning
-            list.insert(url, at: 0)
-        }
+
+        // Move the item to the beginning if it is already in the list
+        list.removeAll { $0 == url }
+        list.insert(url, at: 0)
+
+        // Shorten the list if it is too large
+        if list.count > size { list.removeLast(list.count - size) }
     }
     
     static func getRecentlyUsedURL(_ pos: Int, from list: [URL]) -> URL? {

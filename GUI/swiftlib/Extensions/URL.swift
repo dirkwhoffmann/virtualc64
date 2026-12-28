@@ -261,3 +261,24 @@ extension URL {
         }
     }
 }
+
+//
+// Lists of recently used files
+//
+
+extension UserDefaults {
+
+    // Returns a stored list of files. Files that no longer exist are left out.
+    func recentFiles(_ key: String) -> [URL] {
+
+        return (stringArray(forKey: key) ?? [])
+            .filter { FileManager.default.fileExists(atPath: $0) }
+            .map { URL(fileURLWithPath: $0) }
+    }
+
+    // Stores a list of files
+    func setRecentFiles(_ urls: [URL], _ key: String) {
+
+        set(urls.map { $0.path }, forKey: key)
+    }
+}

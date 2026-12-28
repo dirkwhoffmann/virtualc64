@@ -106,7 +106,7 @@ extension MyController: NSMenuItemValidation {
             return emu.drive9.info.hasDisk && !empty
             
         case #selector(MyController.exportRecentDiskAction(_:)):
-            validateURLlist(mm.exportedFloppyDisks[driveID], image: smallDisk)
+            validateURLlist(mm.exportedFloppyDisks[item.tag >> 16], image: smallDisk)
             return true
 
         case #selector(MyController.writeProtectAction(_:)):
@@ -757,8 +757,9 @@ extension MyController: NSMenuItemValidation {
     
     @IBAction func insertRecentDiskAction(_ sender: NSMenuItem!) {
         
-        let drive = sender.tag < 10 ? DRIVE8 : DRIVE9
-        let slot  = sender.tag % 10
+        // The tag contains the drive and the slot (see MediaManager.initUrlMenu)
+        let drive = sender.tag >> 16
+        let slot  = sender.tag & 0xFFFF
         
         insertRecentDiskAction(drive: drive, slot: slot)
     }
@@ -781,8 +782,9 @@ extension MyController: NSMenuItemValidation {
     
     @IBAction func exportRecentDiskAction(_ sender: NSMenuItem!) {
         
-        let drive = sender.tag < 10 ? DRIVE8 : DRIVE9
-        let slot = sender.tag % 10
+        // The tag contains the drive and the slot (see MediaManager.initUrlMenu)
+        let drive = sender.tag >> 16
+        let slot = sender.tag & 0xFFFF
         
         exportRecentDiskAction(drive: drive, slot: slot)
     }
